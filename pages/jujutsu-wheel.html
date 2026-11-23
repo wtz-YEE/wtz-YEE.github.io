@@ -20,6 +20,11 @@ button{cursor:pointer}
 .top .en{display:block;font:10px/1.4 Consolas,monospace;letter-spacing:.16em;color:var(--soft);margin-top:5px}
 .top .issue{margin-left:auto;text-align:right;font:10px/1.7 Consolas,monospace;letter-spacing:.08em;color:var(--soft)}
 .top .issue b{display:block;font:700 15px/1.2 "Noto Sans SC",sans-serif;color:var(--ink);letter-spacing:.1em}
+.musicline{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font:10px/1.4 Consolas,monospace;color:var(--soft)}
+.musicline .mlabel{color:var(--red);font-weight:700;letter-spacing:.12em;flex:0 0 auto}
+.musicline b{flex:1;min-width:0;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.musicline button{border:1px solid var(--ink);background:#fff;color:var(--ink);padding:3px 8px;font-size:9px;letter-spacing:.05em;cursor:pointer;flex:0 0 auto}
+.musicline button:hover{background:var(--ink);color:#fff}
 .iconbtn{border:1px solid var(--ink);background:#fff;color:var(--ink);padding:8px 12px;font-size:11px;letter-spacing:.08em;border-radius:0;transition:.18s}
 .iconbtn:hover{background:var(--ink);color:#fff}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:20px 0 10px}
@@ -134,6 +139,7 @@ repeating-linear-gradient(90deg,transparent 0 22px,#f3f3f3 22px 23px) border-box
 .opt{border:1px solid #ddd;padding:4px 6px;font-size:10px;color:#555;background:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
 .opt:hover{border-color:#111;color:#111}
 .opt .debtag{display:inline-block;margin-left:5px;padding:0 3px;border:1px solid #e11d2e;color:#e11d2e;font:700 9px/1.3 Consolas,monospace;vertical-align:1px}
+.opt .pcttag{display:inline-block;margin-left:4px;padding:0 3px;border:1px solid #2c6fe4;color:#2c6fe4;font:700 9px/1.3 Consolas,monospace;vertical-align:1px}
 .side .memo{font-size:11px;color:var(--soft);line-height:1.7;border-top:1px dashed #ddd;margin-top:10px;padding-top:8px}
 .btnrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .smallbtn{border:1px solid #111;background:#fff;padding:7px 9px;font-size:10px;letter-spacing:.04em}
@@ -293,6 +299,7 @@ repeating-linear-gradient(90deg,transparent 0 22px,#f3f3f3 22px 23px) border-box
   <button class="iconbtn" id="savesBtn">存档 <span id="saveCount">0</span></button>
   <button class="iconbtn" id="resetBtn">重开</button>
 </header>
+<div class="musicline" id="musicLine"><span class="mlabel">MUSIC</span><b id="musicNow">随机播放 · 点击开启</b><button id="musicBtn" type="button">开启</button></div>
 <div class="hero">
   <div><div class="kicker">RANDOM / JUJUTSU / LIFE</div><h2>投一次，活一生。</h2><p>从穿越身份到 68 年后，所有维度都在轮盘上。最后生成你的十维面板。</p></div>
   <div class="stamp">DIMENSIONS<br><b id="dimTotal">00</b><br>OPTIONS <span id="optTotal">000</span></div>
@@ -347,13 +354,13 @@ repeating-linear-gradient(90deg,transparent 0 22px,#f3f3f3 22px 23px) border-box
       <div class="panelactions"><button class="mini" id="exportBtn">导出战报</button><button class="mini" id="cardBtn">导出战报卡 PNG</button><button class="smallbtn" id="copyBtn">复制文字战报</button><button class="smallbtn" id="cardTextBtn">复制角色卡</button><button class="smallbtn" id="fateBtn">复制命运码</button><button class="smallbtn" id="loadFateBtn">载入命运码</button><button class="smallbtn" id="debateBtn">以此角色开战</button><button class="smallbtn" id="childBtn" style="display:none">开启子代</button><button class="smallbtn" id="foldBtn">折叠长面板</button><button class="smallbtn" id="againBtn">再来一局</button></div>
     </div>
     <div>
-      <div class="radarbox"><div class="radartop"><b>十维属性雷达</b><small>STATUS / FINAL</small></div><div class="radarwrap"><canvas id="radar"></canvas></div><div class="legend"><span><i style="background:#e11d2e"></i>68年后</span><span><i style="background:#2c6fe4"></i>新宿决战</span><span><i style="background:#999"></i>剧情开始时</span><span><i style="background:#d8c79a"></i>400年前</span></div><div class="legendnote">十维：声望 / 咒力总量 / 咒力操纵 / 体术 / 体质 / 天赋 / 咒力效率 / 道德 / 颜值 / 本质</div></div>
+      <div class="radarbox"><div class="radartop"><b>十维属性雷达</b><small>STATUS / FINAL</small></div><div class="radarwrap"><canvas id="radar"></canvas></div><div class="legend"><span><i style="background:#e11d2e"></i>68年后</span><span><i style="background:#2c6fe4"></i>新宿决战</span><span><i style="background:#999"></i>剧情开始时</span></div><div class="legendnote">十维：声望 / 咒力总量 / 咒力操纵 / 体术 / 体质 / 天赋 / 咒力效率 / 道德 / 颜值 / 本质</div></div>
       <div class="timeline"><h4>命途摘要 / FATE LOG</h4><div id="timeline"></div></div>
       <div class="panel"><div class="ph"><b>战斗摘要</b><span>BATTLE</span></div><div class="body" id="battleSummary"></div></div>
     </div>
   </div>
 </section>
-<div class="footnote">粉丝二创 · 无官方素材 · 所有结果由本地轮盘随机生成。数值面板用于叙事，不代表官方设定。</div>
+<div class="footnote">粉丝二创 · 无官方视觉素材 · 背景音乐为《咒术回战》主题曲完整版（本地音频，版权归原作者；本地缺失时回退到在线完整音频），无网络时自动静音。所有结果由本地轮盘随机生成，数值面板用于叙事，不代表官方设定。</div>
 </div>
 <footer class="dock"><div class="dockin">
 <button data-dock="wheel" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg><span>转盘</span></button>
@@ -364,7 +371,7 @@ repeating-linear-gradient(90deg,transparent 0 22px,#f3f3f3 22px 23px) border-box
 </div></footer>
 <dialog class="dialog" id="libDialog"><div class="dlghead"><h3>全部维度 / DIMENSION LIBRARY</h3><button id="closeLib">关闭</button></div><div class="dlgbody"><div style="display:flex;gap:8px;margin-bottom:12px"><input id="libSearch" placeholder="搜索维度或选项" style="flex:1;border:1px solid #111;padding:8px 10px;font-size:12px;outline:none"><span id="libCount" style="font:10px/1.4 Consolas,monospace;color:#666;align-self:center"></span></div><div class="libgrid" id="libGrid"></div></div></dialog>
 <dialog class="dialog" id="logDialog"><div class="dlghead"><h3>抽取记录 / PULL LOG</h3><button id="closeLog">关闭</button></div><div class="dlgbody"><div id="fullLog"></div></div></dialog>
-<dialog class="dialog" id="helpDialog"><div class="dlghead"><h3>玩法 / HOW TO</h3><button id="closeHelp">关闭</button></div><div class="dlgbody" style="font-size:12px;line-height:1.9;color:#444"><p>① 每个维度点击「点击旋转」，轮盘会抽出一个结果。</p><p>② 开局先抽「降临身份」，再抽体质、颜值、发色、瞳色等身体与外貌维度；身份、时间、阵营会改变后续分支（咒灵身份会多出诞生、智力、成长上限等维度）。只有「新宿决战·打法」会发 3 张牌让你任选 1，其余维度都是轮盘直接抽。</p><p>③ 抽完命运线后进入「新宿决战」，三方抽招、领域判定、伤势与死亡。</p><p>④ 最后生成十维雷达面板，可导出 JSON 战报、PNG 战报卡、复制文字 / 角色卡 / 命运码。</p><p>④-1 十维（总量/操纵/体术/体质/效率/天赋）加权直接决定新宿决战的初始胜率；抽招还会按属性追加胜率。</p><p>④-2 每次抽到带评级的结果会累积「实力」：EX / 特级 +3、S/SS/SSS / 一级 +2、A / 二级 +1、B / 三级 0、C 及以下 / 四级 -1。实力直接加决战胜率（每点约 +1.5，范围 -12 ~ +30）；抽得越好，胜率越高。实力只累积、不能用来改写或重抽任何维度。</p><p>④-3 命运码带校验位，可贴到论战或论坛复现同一角色；「载入命运码」能在另一台浏览器还原。</p><p>④-4 「以此角色开战」会把角色卡预填到论战页，并把卡送进 AI 研判 prompt。</p><p>④-5 死亡结局可「开启子代」，继承部分属性与 60% 实力。</p><p>④-6 跑完一局、导出战报、AI 生成术式各给一次探索位格；位格只加不扣，记录在本机。</p><p>⑤ 术式、咒骸、咒具、领域效果等数量维度，会在轮盘右上显示剩余抽取次数。</p><p>⑥ 顶部「保存」会把当前结果存入本地存档，点「存档」可载入或删除。</p><p>⑦ 术式先判来源：75% 自定义，25% 从原著术式池抽取；抽完后面板会用 AI 生成术式详情，云端不可用时自动走本地说明。</p><p>⑧ 高级技巧抽到「咒骸制作／咒具制作」才会出现对应池子；好感对象按参与过的事件切换；死灭开启、十影归属与新宿打法会跟随前面结果变化。</p><p style="margin-top:10px;color:#888">「自动抽完」会按当前分支跑完全部维度，直接看最终面板。</p></div></dialog>
+<dialog class="dialog" id="helpDialog"><div class="dlghead"><h3>玩法 / HOW TO</h3><button id="closeHelp">关闭</button></div><div class="dlgbody" style="font-size:12px;line-height:1.9;color:#444"><p>① 每个维度点击「点击旋转」，轮盘会抽出一个结果。</p><p>② 开局顺序：身份 → 时间 → 地点（日本 50%）→ 年龄 → 身份特殊盘 → 性别 → 颜值 → 道德 → 身高 → 发色/瞳色 → 性格 → 爱好数量/爱好/水平 → 生得术式 → 高层家传术式 → 术式类型/风格 → 六维面板 → 高级技巧 → 领域 → 特殊天赋 → 社交 → 等级。之后按时间点逐个跑事件，每个事件后接伤势、成长与相关角色好感。</p><p>③ 抽完命运线后进入「新宿决战」，三方抽招、领域判定、三回合手牌结算；胜率最高者获胜，战败不自动等于死亡。</p><p>④ 最后生成十维雷达面板，可导出 JSON 战报、PNG 战报卡、复制文字 / 角色卡 / 命运码。</p><p>④-1 十维（总量/操纵/体术/体质/效率/天赋）加权直接决定新宿决战的初始胜率；抽招还会按属性追加胜率。</p><p>④-2 每次抽到带评级的结果会累积「实力」：EX / 特级 +3、S/SS/SSS / 一级 +2、A / 二级 +1、B / 三级 0、C 及以下 / 四级 -1。实力直接加决战胜率（每点约 +1.5，范围 -12 ~ +30）；抽得越好，胜率越高。实力只累积、不能用来改写或重抽任何维度。</p><p>④-3 命运码带校验位，可贴到论战或论坛复现同一角色；「载入命运码」能在另一台浏览器还原。</p><p>④-4 「以此角色开战」会把角色卡预填到论战页，并把卡送进 AI 研判 prompt。</p><p>④-5 只有明确判死时才可「开启子代」，继承部分属性与 60% 实力。</p><p>④-6 跑完一局、导出战报、AI 生成术式各给一次探索位格；位格只加不扣，记录在本机。</p><p>⑤ 术式、咒骸、咒具、领域效果等数量维度，会在轮盘右上显示剩余抽取次数。</p><p>⑥ 顶部「保存」会把当前结果存入本地存档，点「存档」可载入或删除。</p><p>⑦ 术式先判来源：75% 自定义，25% 从原著术式池抽取；抽到自定义术式时直接进入类型 / 风格 / 效果抽取。抽完后面板会用 AI 生成术式详情，云端不可用时自动走本地说明。</p><p>⑧ 高级技巧池已收窄为主要项；抽到「咒骸制作／咒具制作」才会出现对应池子，未抽到「领域展开」不会出现领域类型、领域效果和领域展开次数。好感对象按参与过的事件切换；死灭开启、十影归属与新宿打法会跟随前面结果变化。</p><p>⑨ 背景音乐默认随机播放；时间点恢复为原著各篇章 + 一番外（68年后外传），选中篇章时优先播放对应主题曲，没有对应曲目则继续随机。浏览器要求首次点击页面后才能出声。</p><p>⑩ 带概率权重的维度，轮盘扇区面积按抽中概率分配，右侧选项也会标出百分比。</p><p>⑪ 时间事件盘先抽「是否发生」，再抽「是否参与」和「结果/原因」；每个小事件固定接伤势盘，有伤势才接成长盘，再接相关角色好感与主角看法。时间点恢复为原著各篇章 + 一番外：怀玉、0卷、剧情开始、涩谷、死灭、新宿、现代日常、68年后外传；选哪个就从哪个开始，前面的篇章跳过，后续依次遍历；番外直接进入 68 年后。原著篇章「是否发生」为 90% 是 / 10% 否；「否」会记入「本篇偏离」并在面板显示。地点为灵界 / 西姆利亚星时跳过全部原著事件。</p><p style="margin-top:10px;color:#888">「自动抽完」会按当前分支跑完全部维度，直接看最终面板。</p></div></dialog>
 <dialog class="dialog" id="saveDialog"><div class="dlghead"><h3>抽取存档 / SAVES</h3><button id="closeSaves">关闭</button></div><div class="dlgbody"><div id="saveList" class="savegrid"></div></div></dialog>
 <script>
 var D={
@@ -373,9 +380,17 @@ fear:["自然灾害类（风暴、雷霆）","人类社会现象（征服、阶�
 birth:["咒胎","受肉诞生（咒物）","完全体","九相图类"],
 intel:["只会说同一句话","不会说话但存在复仇意愿","有正常逻辑能对话","高智商正常策划阴谋","正常人水平","和咒灵有壁","天才水平"],
 growth:["永无止境越久越强","超越特级","准特级","普通特级","四级"],
-time:["400年前","平安时代","灵界","怀玉","0卷时期","剧情开始时期","涩谷事变时期","死灭回游时期","新宿决战时期","68年后外传","江户时代","明治维新时期","大正时代","现代日常"],
-place:["日本","中国","美国","英国","法国","德国","俄罗斯","韩国","印度","埃及","欧洲","非洲","北美洲","南美洲","澳洲","南极洲","其他／不在地球","灵界","西姆利亚星·自动刷新在南极洲"],
-gender:["男","女","不男不女","武装直升机"],
+time:["平安时代","怀玉","0卷时期","剧情开始时期","涩谷事变时期","死灭回游时期","新宿决战时期","现代日常","68年后外传"],
+place:["日本","中国","美国","英国","法国","德国","俄罗斯","韩国","印度","埃及","灵界","西姆利亚星·自动刷新在南极洲"],
+gender:["男","女","男梁","假小子","武装直升机"],
+height:["150cm以下","150–160cm","160–170cm","170–180cm","180–190cm","190cm以上","非人尺度"],
+hobbyCount:["1","2","3"],
+clan:["五条家","禅院家","加茂家","没落分家","无家族（平民晋升）"],
+inherit:["是（继承家传术式）","否（未继承）"],
+eventOccur:["是（发生）","否（未发生）"],
+eventJoin:["是（参与）","否（旁观）"],
+eventInjury:["无伤","轻伤","重伤","濒死"],
+eventGrowth:["无成长（休养）","小成长（B）","中成长（A）","大成长（S）","觉醒（SS）"],
 face:["EX（咒术魅魔）","SSS（倾国倾城）","SS（沉鱼落雁）","S（国色天香）","A（花容月貌）","B（眉清目秀）","C（其貌不扬）","D（尖嘴猴腮）","E（面目可憎）","F（秽土转生）"],
 moral:["EX（超凡入圣）","SSS（高风亮节）","SS（圣人般的存在）","S（乐善好施）","A（安分守己）","B（见利忘义）","C（见风使舵）","D（作恶多端）","E（丧心病狂）"],
 age:["刚出生的婴儿","6岁小孩子","11岁小学生","14岁初中生","16岁未成年","刚满18岁","24大好青年","30壮年巅峰期","40岁中年人","55年过半百","66老年人","75古稀之年","88耄耋之年"],
@@ -446,8 +461,8 @@ body:["EX（五宿咒力强化后水平）","SSS（天与暴君）","SS（入学
 eff:["EX（使出六倍效果）","SSS（比翼六眼）","SS（宿傩）","S（特等）","A（一级）","B（二级）","C（三级）","D（四级）","E（漏气水平）","F（漏一半）"],
 talent:["SSS（五条·宿傩）","SS（乙骨）","S（特等）","A（一般一级术师）","B（一般二级术师）","C（一般三级术师）","D（普通人）","E（是否开外挂都不好说）"],
 advCount:["1","2","3","4","5","6","7"],
-advList:["领域展延","咒具制作","术式对象扩张","领域展开","简易领域","普通咒术（咒力弹／黑闪）","黑闪","正拳","束缚契约","极之番","反转术式","术式反转","反转术式外放","咒骸制作","超级结界术（天元）","黑闪（68虎水平）","帐","咒力强化","落花之情","术式公开","领域展延·改","黑闪·连击","结界术·帐","反转术式·治愈","咒力输出","束缚·自我","简易领域·改","咒具使·简易领域"],
-domainType:["未完成","开放式","封闭式"],
+advList:["领域展开","领域展延","简易领域","黑闪","反转术式","术式反转","术式公开","束缚契约","极之番","咒具制作","咒骸制作"],
+domainType:["开放式","未完成","自由切换"],
 domainFxCount:["1","2","3"],
 domainFx:["必中","自动攻击（宿傩）","增幅自身类（秤金次）","增幅咒术类（乙骨）","打击灵魂类（虎杖）","强控类（五条）","规则类（日车）","领域内咒力压制","领域内术式复制","领域内时间延缓","领域内空间封闭","领域内治疗反转","领域内即死判定","领域内束缚强化","领域内术式公开","领域内黑闪增幅","领域内式神强化","领域内术式对象扩张"],
 corpseCount:["1","2","3","4"],
@@ -460,28 +475,22 @@ toolEffect:["反弹效果（天逆鉾）","没有效果，纯武器","封印效�
 special:["是","否"],
 specialTalent:["六眼","天与咒缚·肉体强化","咒力操作天赋","黑闪直觉","领域构建天才","束缚契约专家","术式解析","异常咒力储量","灵魂感知","咒具亲和"],
 grade:["特级","准一级","不入评级","四级","三级","二级","一级"],
-go400:["是","否"],
-event400Count:["1","2","3","4","5","6"],
-event400:["遇见十影","遇见雷神·鹿紫云一","遇见石流云","遇见宿傩","遇见六眼","遇见苍一","学到／领悟天元级结界术"],
-battleYesNo:["是","否"],
-kashimoPhantom:["是","否"],
 rematch:["是","否"],
-timeGrowth:["稳步提升（抽2次成长）","艰苦修行（抽3次成长）","摆鱼享乐（抽1次成长）","灾祸横行（抽2次？看命）"],
 modernFull:["是","否"],
 fullGrowth:["体术+1","效率+1","咒力总量+1","高级技巧+1","1+评级","体质+1"],
 faction:["加入宿傩方","加入高专方","独立第三方"],
 invite:["是","否"],
 accept:["是（转为羂索方）","否（维持第三方）"],
-hidden:["是（是要干嘛？）","否（没兴趣）","否（压根不知道此事）"],
-activity:["在旅行（见识+1）","在打怪（经验+1）","在闭馆（心境+1）","在修行（道德+1）","在学习（智商+1）","在打扮自己（颜值+1）","在狩猎（战利品+1）（是哪种狩猎？）","在做慈善（声望+1）","在躺平（心情+1）","在放歌兽（声望+）"],
-hyakki:["是（是要干嘛？）","否（没兴趣）"],
-mainEvent:["是（要干嘛？）","否（压根不知道此事）","否（没兴趣）"],
+hidden:["是（参与）","否（旁观）"],
+activity:["在旅行（见识+1）","在打怪（经验+1）","在闭馆（心境+1）","在修行（道德+1）","在学习（智商+1）","在打扮自己（颜值+1）","在狩猎（战利品+1）","在做慈善（声望+1）","在躺平（心情+1）","在演出（声望+1）"],
+hyakki:["是（参与）","否（旁观）"],
+mainEvent:["是（参与）","否（旁观）"],
 shibuya:["是","否"],
 cullingOpen:["是（五条被封印，羂索立刻开启）","是（趁五条不在，提前开启）","是（不顾封印失败，羂索强行开启）","否（忌惮五条，暂时潜伏）","否（等待五条与宿傩两败）","否（先消化狱门疆，暂缓开启）"],
 cullingJoin:["是","否"],
 cullingPlace:["东京","樱岛","仙台"],
 cullingCount:["1","2","3","4","5","6"],
-cullingFoes:["秤金次","日车","伏黑惠","鹿紫云一","虎杖","宿傩","乌鹭亨子","一之濑","三尾"],
+cullingFoes:["秤金次","日车宽见","伏黑惠","鹿紫云一","虎杖悠仁","宿傩","乌鹭亨子","石流龙","多鲁沃"],
 puppetGrowth:["技术进步（咒骸实力+1）","技术革新（咒骸实力+2）","（1+亿买好东西）基础属性+1"],
 domainCount:["1","2"],
 tenShadows:["能（五条不在，无人阻止）","能（伏黑惠被夺舍，十影易手）","能（趁五条分心，抢到十影）","能（天意发力）","否（五条出手）","否（伏黑惠拼死保住十影）","否（魔虚罗反噬，宿傩重创）"],
@@ -532,7 +541,6 @@ identity:{
 },
 curse:["以恐惧为食","以咒力为食","以人类为食","不靠进食"],
 era:{
-"400年前":["与宿傩同期","与天元同期","与五条家先祖同期","独自发育"],
 "平安时代":["成为源氏咒术师","加入藤原氏","隐居山林","刺杀天皇"],
 "灵界":["灵界法则","与死者交易","吞噬灵魂","借尸还魂"],
 "怀玉":["见证五条悟","与星浆体事件擦肩","被盘星教招募","保护星浆体"],
@@ -721,18 +729,232 @@ EV.zero.roleBy={sorc:EV.zero.role,curse:["加入百鬼夜行","反噬夏油","�
 EV.school.roleBy={sorc:EV.school.role,curse:["占据少年院","阻止高专回收九相图","被虎杖祓除"]};
 EV.shibuya.roleBy={sorc:EV.shibuya.role,curse:["参与涩谷封锁","被真人改造利用","与漏瑚花御陀艮协同","被宿傩顺手斩"]};
 EV.shinjuku.roleBy={sorc:EV.shinjuku.role,curse:["被宿傩征召当炮灰","趁乱吞食","逃离新宿"]};
+EV.culling.roleBy={sorc:EV.culling.role,curse:["被当成猎物","被玩家猎杀","躲在结界外","被羂索回收"]};
+EV.post68.roleBy={sorc:EV.post68.role,curse:["以咒灵传说现身","收编残存咒灵","隐入结界","调查咒术衰退"]};
+Object.assign(EV.culling.act,{
+  "被当成猎物":["逃出结界","反杀猎手","向羂索求援","被玩家围猎"],
+  "被玩家猎杀":["躲进结界缝隙","反杀低级玩家","夺走式神","被祓除"],
+  "躲在结界外":["吞食落单玩家","观察规则漏洞","被羂索回收","逃向新宿"],
+  "被羂索回收":["被重新编队","替羂索守结界","吞食同族","反叛羂索"]
+});
+
+EV.yuzhe={
+  role:["陪夏油追查村庄","替五条处理善后","劝阻夏油","冷眼旁观"],
+  roleBy:{curse:["吞食盘星教残党","被夏油收服","趁乱盘踞村庄"]},
+  act:{
+    "陪夏油追查村庄":["查村民事件的真相","把责任推给高层","帮夏油掩盖","向高层举报夏油"],
+    "替五条处理善后":["处理现场","安抚五条","隐瞒夏油动向","向高层汇报"],
+    "劝阻夏油":["当面劝阻","带夏油见五条","替夏油找退路","放弃劝阻"],
+    "冷眼旁观":["记录经过","等夏油自己选","向高层告密","离开村庄"],
+    "吞食盘星教残党":["吞掉盘星教残党","趁夏油失控吞食村庄","被夏油收服","逃进废墟"],
+    "被夏油收服":["成为夏油的新咒灵","替夏油监视五条","反噬夏油","被夏油调伏"],
+    "趁乱盘踞村庄":["占据村庄","吞食村民","被高专讨伐","跟着夏油离开"]
+  },
+  result:["夏油叛逃，成为诅咒师","五条成为最强","两人分道","夏油被高层通缉"]
+};
+EV.kaishu={
+  role:["目击额头缝合线","被羂索试探","加入百鬼夜行残党","向高专告密"],
+  roleBy:{curse:["被羂索收编","拒绝被占用","吞掉夏油残骸"]},
+  act:{
+    "目击额头缝合线":["跟踪羂索","偷走狱门疆线索","把情报卖给高专","假装没看见"],
+    "被羂索试探":["和羂索交易","替羂索传话","反咬羂索","向五条求救"],
+    "加入百鬼夜行残党":["接管残党","替夏油收尸","和羂索分道","被高专清剿"],
+    "向高专告密":["把缝合线报告高层","带高专围捕羂索","被羂索灭口","换到高专保护"],
+    "被羂索收编":["成为羂索的手","替羂索守狱门疆","吞掉夏油残骸","反叛羂索"],
+    "拒绝被占用":["拒绝交出身体","和羂索开战","逃进结界","被羂索强行接管"],
+    "吞掉夏油残骸":["吞食夏油尸体","继承咒灵操术","被羂索剖开","逃离现场"]
+  },
+  result:["羂索接管夏油身体","狱门疆入手","高专蒙在鼓里","主角被标记","羂索换体失败"]
+};
+EV.koryu={
+  role:["东京校一员","京都校一员","搅局第三方","旁观"],
+  roleBy:{curse:["随花御袭击会场","被当作交流会靶子","趁乱吞食学生"]},
+  act:{
+    "东京校一员":["和东堂交手","保护学生撤离","替花御开路","争夺咒具"],
+    "京都校一员":["和虎杖交手","和东堂联手","偷袭东京校","保护京都校学生"],
+    "搅局第三方":["趁乱夺咒具","放咒灵进场","挑拨两校","记录全场"],
+    "旁观":["观察两校","救受伤学生","向高层汇报","提前离场"],
+    "随花御袭击会场":["和花御一起袭击","吞食学生","被东堂拦下","趁乱逃走"],
+    "被当作交流会靶子":["被两校围攻","反杀一名学生","装死脱身","被花御救走"],
+    "趁乱吞食学生":["吞食落单学生","被虎杖发现","被五条祓除","逃进森林"]
+  },
+  result:["虎杖与东堂结盟","花御袭击被挡","交流会中断","主角被高专注意"]
+};
+EV.hashi={
+  role:["随虎杖调查","和钉崎同行","追猎九相图","旁观"],
+  roleBy:{curse:["九相图血脉觉醒","被当成失败品","逃出实验场","吞噬兄弟"]},
+  act:{
+    "随虎杖调查":["进入八十八桥","和坏相交手","救下钉崎","回收九相图残骸"],
+    "和钉崎同行":["替钉崎挡刀","和钉崎一起觉醒","追坏相","被九相图记恨"],
+    "追猎九相图":["猎杀九相图","夺走残骸","和高专交易","被反杀"],
+    "旁观":["记录战斗","救平民","向高专汇报","离开八十八桥"],
+    "九相图血脉觉醒":["觉醒共鸣","吞噬兄弟","反杀追兵","逃出实验场"],
+    "被当成失败品":["证明自己","吞噬兄弟","被高专回收","逃离八十八桥"],
+    "逃出实验场":["逃进森林","吞食路人","被钉崎追上","和高专谈条件"],
+    "吞噬兄弟":["吞掉坏相","继承九相图","被虎杖打断","逃回地下"]
+  },
+  result:["九相图残骸被高专回收","主角被九相图记恨","伏黑取得宿傩手指","钉崎重伤","九相图被猎杀"]
+};
+EV.kaihou={
+  role:["保护天使","抢夺天使","阻止解封","旁观"],
+  roleBy:{curse:["替羂索守狱门疆","吞食天使","逃出结界"]},
+  act:{
+    "保护天使":["护送天使穿过结界","和宿傩抢时间","挡下羂索","向高专求援"],
+    "抢夺天使":["抢走来栖华","逼天使解封","和羂索交易","失败撤退"],
+    "阻止解封":["破坏解封仪式","拖住天使","把狱门疆交给宿傩","和五条残党开战"],
+    "旁观":["等解封结果","记录仪式","救被波及的人","离开结界"],
+    "替羂索守狱门疆":["守住宿傩手指","吞食天使","和宿傩抢时间","被五条解封"],
+    "吞食天使":["吞掉天使咒力","被解封反噬","逃出结界","替羂索传话"],
+    "逃出结界":["逃向新宿","被宿傩征召","躲进废墟","向高专投降"]
+  },
+  result:["五条解封","解封失败","天使被夺","宿傩提前入场"]
+};
+EV.crules={
+  role:["遵守规则","钻规则漏洞","改写规则","拒绝参赛"],
+  roleBy:{curse:["被当成猎物","被玩家猎杀","躲在结界外","被羂索回收"]},
+  act:{
+    "遵守规则":["背下全部规则","收集点数","保护平民","向裁判举报"],
+    "钻规则漏洞":["利用漏洞刷分","隐藏真实分数","和日车交易","把规则卖给玩家"],
+    "改写规则":["公开隐藏规则","破坏结界节点","抢在羂索前改规则","让点数膨胀"],
+    "拒绝参赛":["躲在结界外","猎杀落单玩家","向高专求援","逃离死灭回游"],
+    "被当成猎物":["逃出结界","反杀猎手","向羂索求援","被玩家围猎"],
+    "被玩家猎杀":["躲进结界缝隙","反杀低级玩家","夺走式神","被祓除"],
+    "躲在结界外":["吞食落单玩家","观察规则漏洞","被羂索回收","逃向新宿"],
+    "被羂索回收":["被重新编队","替羂索守结界","吞食同族","反叛羂索"]
+  },
+  result:["追加规则生效","点数膨胀","结界扩张","规则崩坏"]
+};
+EV.sj1={
+  role:["站五条","站宿傩","等两败","救伏黑"],
+  roleBy:{curse:["被宿傩当炮灰","趁乱吞食","逃离新宿"]},
+  act:{
+    "站五条":["和五条并肩","替五条挡魔虚罗","偷袭宿傩","保护伏黑惠"],
+    "站宿傩":["帮宿傩适应无下限","猎杀高专援军","抢十影","背刺宿傩"],
+    "等两败":["等五条宿傩两败","保存实力","记录决战","准备抢十影"],
+    "救伏黑":["冲进战场救伏黑","替伏黑挡宿傩","抢回十影","撤离新宿"]
+  },
+  result:["五条败","宿傩重创","魔虚罗适应无下限","五条胜"]
+};
+EV.sj2={
+  role:["加入车轮战","保存实力","救伏黑","掩护撤退"],
+  roleBy:{curse:["被宿傩征召","趁乱吞食","逃离战场"]},
+  act:{
+    "加入车轮战":["和鹿紫云一起上","替乙骨挡刀","消耗宿傩","被宿傩击溃"],
+    "保存实力":["等宿傩被削弱","偷袭魔虚罗","抢十影","带人撤离"],
+    "救伏黑":["冲进伏黑战场","替伏黑解围","和宿傩抢人","被宿傩重创"],
+    "掩护撤退":["掩护伤员","断后","带走伏黑","向高专求援"]
+  },
+  result:["车轮崩溃","宿傩被削弱","鹿紫云战死","乙骨重伤"]
+};
+EV.sj3={
+  role:["和虎杖并肩","旁观","抢最后一击"],
+  roleBy:{curse:["趁乱吞食","被虎杖祓除","逃离终局"]},
+  act:{
+    "和虎杖并肩":["和虎杖一起上","替虎杖挡宿傩","解开宿傩束缚","救下伏黑"],
+    "旁观":["等两人两败","记录终局","保护平民","准备抢宿傩残骸"],
+    "抢最后一击":["偷袭宿傩","抢宿傩手指","和虎杖争功","被宿傩反杀"]
+  },
+  result:["虎杖胜","宿傩胜","两败俱伤","主角渔利"]
+};
+EV.next68={
+  role:["以传说身份现身","收徒","建校","隐姓埋名","调查咒术衰退"],
+  roleBy:{curse:["以咒灵传说现身","收编残存咒灵","隐入结界","调查咒术衰退"]},
+  act:{
+    "以传说身份现身":["接受朝圣","拒绝崇拜","清理冒名者","留下传承"],
+    "收徒":["只教一个学生","公开全部术式","把传承写成书","考验弟子"],
+    "建校":["建立咒术学校","收留流浪术师","和旧高专对立","把学校交给学生"],
+    "隐姓埋名":["开小店","写回忆录","暗中救人","彻底消失"],
+    "调查咒术衰退":["追查衰退原因","研究宿傩残骸","公布真相","封存危险咒物"],
+    "以咒灵传说现身":["接受咒灵朝圣","吞食冒名者","留下咒灵传承","消失于结界"],
+    "收编残存咒灵":["收编残党","重建咒灵秩序","和人类谈判","被咒灵反噬"],
+    "隐入结界":["躲进结界","观察新时代","救下被追杀者","彻底隐没"]
+  },
+  result:["新一代崛起","咒术复兴","咒术彻底消失","主角被写进教科书"]
+};
+
+EV.heian={
+  role:["随咒术师联军讨伐","替宿傩收尸","旁观里梅与宿傩","被宿傩随手斩"],
+  roleBy:{curse:["被宿傩收编","吞食战败术师","逃进山林"]},
+  act:{
+    "随咒术师联军讨伐":["参与讨伐","夺走宿傩手指","封印宿傩残骸","被宿傩诅咒"],
+    "替宿傩收尸":["偷走宿傩手指","封印宿傩残骸","向联军邀功","被宿傩诅咒"],
+    "旁观里梅与宿傩":["记录宿傩的战斗","夺走宿傩手指","抢先逃命","被宿傩记住"],
+    "被宿傩随手斩":["硬撑一口气","夺走宿傩手指","被宿傩诅咒","装死苟活"],
+    "被宿傩收编":["替宿傩收集手指","吞食战败术师","背叛宿傩","逃进山林"],
+    "吞食战败术师":["吞食联军术师","夺走宿傩手指","被宿傩诅咒","逃进山林"],
+    "逃进山林":["躲进深山","夺走宿傩手指","被宿傩诅咒","封印宿傩残骸"]
+  },
+  result:["宿傩被讨伐","宿傩留下手指","联军覆灭","主角被宿傩记住"]
+};
+EV.tengen={
+  role:["加入结界维护","潜入天元居所","替羂索破坏结界","旁观"],
+  roleBy:{curse:["吞食结界节点","替羂索开路","躲在天元结界内"]},
+  act:{
+    "加入结界维护":["修补结界","守住结界核心","向天元汇报","被羂索策反"],
+    "潜入天元居所":["偷走结界核心","向高专告密","和羂索交易","被天元同化"],
+    "替羂索破坏结界":["拆掉结界节点","给咒灵开路","把天元位置交出去","反咬羂索"],
+    "旁观":["记录结界变化","救下结界术师","向高层汇报","提前撤离"],
+    "吞食结界节点":["吞掉结界节点","让结界出现裂缝","被天元净化","躲进结界缝隙"],
+    "替羂索开路":["替羂索带路","吞食守结界术师","反叛羂索","被结界绞杀"],
+    "躲在天元结界内":["躲进天元结界","吞食落单术师","被天元发现","趁乱逃走"]
+  },
+  result:["结界稳固","结界出现裂缝","天元暴露","羂索得手"]
+};
+EV.rika={
+  role:["陪乙骨回国","替乙骨担保","争夺特级名额","旁观"],
+  roleBy:{curse:["吞食里香残留","跟踪乙骨","躲进高专结界"]},
+  act:{
+    "陪乙骨回国":["向高层作证","压下里香残留","替乙骨挡质疑","被高层审问"],
+    "替乙骨担保":["以名誉担保乙骨","压下里香残留","抢特级名额","卖情报给高层"],
+    "争夺特级名额":["抢特级名额","举报乙骨私藏咒灵","和高层交易","被乙骨击败"],
+    "旁观":["记录评定过程","向乙骨示好","卖情报给高层","离开高专"],
+    "吞食里香残留":["吞掉里香残留咒力","袭击乙骨","被五条祓除","躲进高专结界"],
+    "跟踪乙骨":["跟踪乙骨回国","吞食乙骨咒力","被里香反噬","向羂索通风"],
+    "躲进高专结界":["躲进高专结界","吞食落单学生","被五条发现","趁评级混乱逃走"]
+  },
+  result:["乙骨被评特级","主角被评特级","里香残留咒力","高专内斗"]
+};
+EV.nyugaku={
+  role:["和虎杖同班","阻止虎杖吞指","抢先接触宿傩手指","旁观"],
+  roleBy:{curse:["被手指吸引","袭击校园","被五条祓除"]},
+  act:{
+    "和虎杖同班":["和虎杖一起被困","替虎杖挡咒灵","夺走手指","通知高专"],
+    "阻止虎杖吞指":["抢在虎杖前吞指","拖走虎杖","封印手指","被咒灵袭击"],
+    "抢先接触宿傩手指":["吞下手指","带走手指","交给羂索","当场封印"],
+    "旁观":["记录吞指现场","疏散同学","通知高专","直接离开"],
+    "被手指吸引":["袭击校园","抢夺宿傩手指","吞下手指","被五条祓除"],
+    "袭击校园":["吞食学生","抢手指","被虎杖打倒","被五条祓除"],
+    "被五条祓除":["拖五条下水","临死放出咒力","被祓除前自爆","侥幸逃走"]
+  },
+  result:["虎杖吞下手指","手指被高专收走","主角成为容器","入学中止"]
+};
+
+EV.post68.act["以咒灵传说现身"]=["接受咒灵朝圣","吞食冒名者","留下咒灵传承","消失于结界"];
+EV.post68.act["收编残存咒灵"]=["收编残党","重建咒灵秩序","和人类谈判","被咒灵反噬"];
+EV.post68.act["隐入结界"]=["躲进结界","观察新时代","救下被追杀者","彻底隐没"];
+EV.sj1.act["被宿傩当炮灰"]=["冲在最前消耗五条","替宿傩挡无下限","被五条祓除","临阵逃跑"];
+EV.sj1.act["趁乱吞食"]=["吞食新宿平民","吞食高专伤员","被五条发现","躲进废墟"];
+EV.sj1.act["逃离新宿"]=["从地下通道逃走","伪装成普通人","带走一批咒灵","被宿傩处决"];
+EV.sj2.act["被宿傩征召"]=["替宿傩挡攻击","消耗鹿紫云","被乙骨祓除","反叛宿傩"];
+EV.sj2.act["趁乱吞食"]=["吞食伤员","吞食咒灵残骸","被真希祓除","躲进废墟"];
+EV.sj2.act["逃离战场"]=["从结界缺口逃出","伪装成伤员","带走伏黑","被宿傩处决"];
+EV.sj3.act["趁乱吞食"]=["吞食宿傩残骸","吞食虎杖的同伴","被虎杖祓除","逃出终局"];
+EV.sj3.act["被虎杖祓除"]=["正面袭击虎杖","试图吞虎杖咒力","被虎杖一拳打散","临死前自爆"];
+EV.sj3.act["逃离终局"]=["逃进废墟","伪装成平民","向高专投降","被宿傩收编"];
 
 EV.star.act["受盘星教雇佣袭击"]=["伏击护送队伍","把星浆体位置卖给甚尔","和甚尔分赃","被五条当场打散"];
 EV.star.act["被甚尔当道具"]=["替甚尔吸引五条注意","被甚尔用来试探无下限","趁乱逃走","反咬甚尔"];
 EV.star.act["被五条当场祓除"]=["试图拖五条下水","临死前诅咒五条","被祓除前自爆","侥幸留一口气"];
 EV.star.act["趁星浆体之乱吞噬咒力"]=["吞掉星浆体残存咒力","趁乱吃掉盘星教成员","被夏油收服","逃回黑暗中"];
 EV.zero.act["加入百鬼夜行"]=["随夏油进攻高专","在新宿站释放咒灵","背刺高专术师","被乙骨祓除"];
+EV.zero.act["夏油方残党"]=["替夏油收拢残党","在百鬼夜行外围接应","向高专复仇","趁乱抢咒具"];
 EV.zero.act["反噬夏油"]=["咬断夏油的咒灵操术","夺走百鬼夜行指挥权","被夏油重新调伏","趁乱吞掉同伴"];
 EV.zero.act["趁乱吞噬平民"]=["在新宿站大开杀戒","被乙骨拦下","吞掉大量恐惧","伪装成平民撤离"];
 EV.school.act["占据少年院"]=["把少年院变成咒灵巢穴","吞掉少年院幸存者","阻挡高专调查","被虎杖发现"];
 EV.school.act["阻止高专回收九相图"]=["抢走九相图残骸","破坏封印","和伏黑惠交手","被高专回收"];
 EV.school.act["被虎杖祓除"]=["正面袭击虎杖","拖虎杖一起下水","临死前放出九相图","被宿傩顺手斩杀"];
 EV.shibuya.act["参与涩谷封锁"]=["在帐内猎杀术师","守住封锁边界","和咒灵一起围攻五条","被五条突破"];
+EV.shibuya.act["羂索（夏油身体）"]=["在帐内指挥封锁","用夏油的脸骗术师","转移狱门疆","向宿傩递刀"];
 EV.shibuya.act["被真人改造利用"]=["被真人改造成监视器","替真人试探五条","被改造后失控","反噬真人"];
 EV.shibuya.act["与漏瑚花御陀艮协同"]=["和漏瑚一起放火","替花御挡刀","随陀艮封锁地铁","被宿傩斩开"];
 EV.shibuya.act["被宿傩顺手斩"]=["挡在宿傩面前","试图吞宿傩咒力","被斩后残存","临死前逃进帐内"];
@@ -759,9 +981,63 @@ EV.star.resultBy={
 "逃回黑暗中":["夏油开始动摇","天内理子死亡，五条暴走","甚尔被击退"]
 };
 EV.shibuya.resultBy={"尝试提前破封（失败）":["五条被封印","羂索夺走狱门疆","涩谷全灭"]};
+EV.zero.resultBy={
+  "替乙骨挡刀":["乙骨觉醒","夏油败走","里香成佛"],
+  "和里香并肩":["乙骨觉醒","夏油败走","里香成佛"],
+  "追击夏油":["夏油败走","乙骨觉醒","咒物落入主角手中"],
+  "抢走宿傩手指":["咒物落入主角手中","夏油败走","乙骨觉醒"],
+  "抢走狱门疆":["咒物落入主角手中","夏油败走","乙骨觉醒"],
+  "收编夏油残党":["夏油败走","咒物落入主角手中","乙骨觉醒"],
+  "解除里香束缚":["里香成佛","乙骨觉醒","夏油败走"],
+  "吞噬里香咒力":["里香成佛","咒物落入主角手中","夏油败走"]
+};
+EV.school.resultBy={
+  "替虎杖挡咒灵":["虎杖成为宿傩容器","任务失败","手指被封印"],
+  "救下少年院幸存者":["虎杖成为宿傩容器","任务失败","手指被封印"],
+  "掩护伏黑撤退":["虎杖成为宿傩容器","任务失败","手指被封印"],
+  "夺走手指":["手指被封印","任务失败","虎杖成为宿傩容器"],
+  "说服虎杖撤退":["任务失败","手指被封印","虎杖成为宿傩容器"],
+  "直接打晕虎杖":["任务失败","手指被封印","虎杖成为宿傩容器"],
+  "吞下手指":["主角成为容器","手指被封印","任务失败"],
+  "当场封印":["手指被封印","任务失败","虎杖成为宿傩容器"],
+  "交给羂索":["手指被封印","任务失败","主角成为容器"]
+};
+EV.shibuya.resultBy=Object.assign(EV.shibuya.resultBy||{},{
+  "随五条救人":["五条获救","五条被封印","涩谷全灭"],
+  "守外围":["五条获救","五条被封印","涩谷全灭"],
+  "挡":["五条获救","五条被封印","涩谷全灭"],
+  "参与涩谷封锁":["五条被封印","羂索夺走狱门疆","涩谷全灭"],
+  "羂索":["五条被封印","羂索夺走狱门疆","涩谷全灭"],
+  "真人改造":["五条被封印","羂索夺走狱门疆","涩谷全灭"],
+  "直奔五条":["五条获救","五条被封印","羂索夺走狱门疆"],
+  "趁乱夺物":["羂索夺走狱门疆","五条被封印","涩谷全灭"],
+  "假合作":["羂索夺走狱门疆","五条被封印","涩谷全灭"],
+  "撤离涩谷":["涩谷全灭","五条被封印","五条获救"]
+});
 
-function rolePool(ev){return curse()&&ev.roleBy&&ev.roleBy.curse?ev.roleBy.curse:ev.role}
+function rolePool(ev){
+  var a=(curse()&&ev.roleBy&&ev.roleBy.curse?ev.roleBy.curse:ev.role);
+  if(ev===EV.zero&&S.flags&&S.flags['夏油叛逃'])a=a.concat(['夏油方残党']);
+  if(ev===EV.shibuya&&S.flags&&S.flags['羂索注视'])a=a.concat(['羂索（夏油身体）']);
+  return uniqList(a);
+}
 function uniqList(a){var out=[];(a||[]).forEach(function(x){if(x&&out.indexOf(x)<0)out.push(x)});return out}
+/* 世界默认走向：主角没参与 / 时代在起点之前，世界仍按原著推进 */
+var JOIN_KEY={star:'hidden',zero:'hyakki',school:'main_event',shibuya:'shibuya',culling:'culling_join'};
+var OCCUR_KEY={star:'star_occur',zero:'zero_occur',school:'school_occur',shibuya:'shibuya_occur',culling:'culling_open'};
+var ERA_KEY={star:'怀玉',zero:'0卷时期',school:'剧情开始时期',shibuya:'涩谷事变时期',culling:'死灭回游时期'};
+var WORLD_DEFAULT={star:['理子死亡','夏油动摇'],zero:['夏油败走'],school:['虎杖容器'],shibuya:['五条被封印','羂索得手'],culling:['宿傩入场']};
+function applyWorldDefault(k){
+  if(S.vals.time==='平安时代')return;
+  var o=S.vals[OCCUR_KEY[k]],j=S.vals[JOIN_KEY[k]];
+  var skipped=!eventOpen(ERA_KEY[k]);
+  var happened=(k==='culling')?/^是/.test(String(o||'')):String(o||'')==='是（发生）';
+  if(!skipped&&!happened)return;
+  if(!skipped&&String(j||'')==='是')return;
+  S.flags=S.flags||{};
+  (WORLD_DEFAULT[k]||[]).forEach(function(f){S.flags[f]=true});
+}
+function applyWorldDefaults(){for(var k in WORLD_DEFAULT)applyWorldDefault(k)}
 function eventResultDefault(ev,act){
   var s=String(act||''),b=ev.result||[];
   if(ev===EV.star){
@@ -803,6 +1079,93 @@ function eventResultDefault(ev,act){
     if(/调查|研究|真相|追查/.test(s))return [b[2],b[3],b[0]];
     if(/离开|月球|外星/.test(s))return [b[1],b[3],b[2]];
   }
+  if(ev===EV.yuzhe){
+    if(/劝阻|退路|真相|举报/.test(s))return [b[2],b[0],b[3]];
+    if(/吞食|盘踞|收服|反噬|占据/.test(s))return [b[0],b[3],b[1]];
+    if(/替五条|处理|安抚|隐瞒|汇报/.test(s))return [b[1],b[2],b[0]];
+    return [b[0],b[2],b[3]];
+  }
+  if(ev===EV.kaishu){
+    if(/接管|收编|吞掉|占用|继承/.test(s))return [b[0],b[1],b[3]];
+    if(/告密|围捕|报告|卖/.test(s))return [b[2],b[0],b[3]];
+    if(/拒绝|反叛|开战/.test(s))return [b[3],b[2],b[4]];
+    return [b[0],b[2],b[3]];
+  }
+  if(ev===EV.koryu){
+    if(/东堂|联手|保护|救/.test(s))return [b[0],b[1],b[3]];
+    if(/花御|吞食|袭击|放咒灵/.test(s))return [b[1],b[2],b[3]];
+    if(/夺咒具|挑拨|偷袭/.test(s))return [b[2],b[3],b[0]];
+    return [b[0],b[1],b[3]];
+  }
+  if(ev===EV.hashi){
+    if(/救|挡|同行|调查|回收/.test(s))return [b[0],b[2],b[3]];
+    if(/血脉|吞噬|觉醒|兄弟/.test(s))return [b[1],b[0],b[3]];
+    if(/猎杀|追猎|夺走/.test(s))return [b[0],b[1],b[4]];
+    return [b[0],b[2],b[3]];
+  }
+  if(ev===EV.kaihou){
+    if(/保护|护送|求援/.test(s))return [b[0],b[2],b[3]];
+    if(/阻止|破坏|交给宿傩|抢夺/.test(s))return [b[2],b[3],b[0]];
+    if(/吞食|守狱门疆|被解封/.test(s))return [b[3],b[0],b[1]];
+    return [b[0],b[1],b[3]];
+  }
+  if(ev===EV.crules){
+    if(/遵守|收集点数|保护/.test(s))return [b[0],b[1],b[3]];
+    if(/漏洞|交易|隐藏/.test(s))return [b[1],b[0],b[3]];
+    if(/改写|破坏|公开/.test(s))return [b[3],b[2],b[0]];
+    return [b[0],b[1],b[3]];
+  }
+  if(ev===EV.sj1){
+    if(/站五条|并肩|挡|救/.test(s))return [b[0],b[2],b[3]];
+    if(/站宿傩|猎杀|抢十影|背刺/.test(s))return [b[0],b[2],b[1]];
+    if(/等两败|保存/.test(s))return [b[2],b[0],b[3]];
+    return [b[0],b[2],b[3]];
+  }
+  if(ev===EV.sj2){
+    if(/车轮|一起上|消耗/.test(s))return [b[0],b[2],b[3]];
+    if(/保存|偷袭|抢/.test(s))return [b[1],b[0],b[2]];
+    if(/救|挡|掩护|断后/.test(s))return [b[3],b[2],b[1]];
+    return [b[0],b[1],b[3]];
+  }
+  if(ev===EV.sj3){
+    if(/并肩|一起上|挡|救/.test(s))return [b[0],b[2],b[3]];
+    if(/旁观|记录|保护/.test(s))return [b[2],b[3],b[0]];
+    if(/偷袭|抢/.test(s))return [b[3],b[2],b[0]];
+    return [b[0],b[2],b[3]];
+  }
+  if(ev===EV.next68){
+    if(/传说|现身|朝圣/.test(s))return [b[0],b[1],b[3]];
+    if(/收徒|建校|教|传承/.test(s))return [b[0],b[1],b[2]];
+    if(/隐姓|消失|结界/.test(s))return [b[2],b[0],b[3]];
+    if(/调查|研究|追查/.test(s))return [b[1],b[3],b[0]];
+    return [b[0],b[1],b[3]];
+  }
+  if(ev===EV.heian){
+    if(/参与讨伐|讨伐|联军/.test(s))return [b[0],b[1],b[3]];
+    if(/夺|手指|收尸|残骸/.test(s))return [b[1],b[0],b[3]];
+    if(/吞食|收编|背叛|逃进/.test(s))return [b[1],b[2],b[3]];
+    if(/诅咒|记住/.test(s))return [b[3],b[1],b[0]];
+    return [b[0],b[1],b[2]];
+  }
+  if(ev===EV.tengen){
+    if(/修补|核心|守/.test(s))return [b[0],b[2],b[1]];
+    if(/拆|破坏|开路|节点/.test(s))return [b[1],b[3],b[0]];
+    if(/告密|汇报|交易|策反/.test(s))return [b[2],b[0],b[3]];
+    if(/吞|吃/.test(s))return [b[3],b[1],b[0]];
+    return [b[0],b[1],b[2]];
+  }
+  if(ev===EV.rika){
+    if(/作证|担保|挡质疑|示好/.test(s))return [b[0],b[2],b[1]];
+    if(/抢|举报|交易|卖/.test(s))return [b[1],b[3],b[0]];
+    if(/吞|吃|残留/.test(s))return [b[2],b[1],b[0]];
+    return [b[0],b[3],b[1]];
+  }
+  if(ev===EV.nyugaku){
+    if(/吞下|吞指|吞掉|抢/.test(s))return [b[2],b[0],b[1]];
+    if(/带走|交给|封印|收走/.test(s))return [b[1],b[3],b[0]];
+    if(/挡|救|疏散|通知/.test(s))return [b[0],b[1],b[2]];
+    return [b[3],b[1],b[0]];
+  }
   return b.slice(0,3);
 }
 function actResults(ev,role,act){
@@ -817,12 +1180,12 @@ function initResultBy(ev){
     });
   }
 }
-[EV.star,EV.zero,EV.school,EV.shibuya,EV.culling,EV.shinjuku,EV.post68].forEach(initResultBy);
+[EV.star,EV.zero,EV.school,EV.shibuya,EV.culling,EV.shinjuku,EV.post68,EV.yuzhe,EV.kaishu,EV.koryu,EV.hashi,EV.kaihou,EV.crules,EV.sj1,EV.sj2,EV.sj3,EV.next68,EV.heian,EV.tengen,EV.rika,EV.nyugaku].forEach(initResultBy);
 function collect(o){var a=[];for(var k in o)a=a.concat(o[k]);return a}
 function groupFace(s){s=String(s||'');if(/^EX/.test(s))return 'EX';if(/^SSS/.test(s))return 'SSS';if(/^SS/.test(s))return 'SS';if(/^S/.test(s))return 'S';if(/^[AB]/.test(s))return 'AB';return 'CDEF'}
 function groupMoral(s){s=String(s||'');if(/^EX/.test(s))return 'EX';if(/^SSS/.test(s))return 'SSS';if(/^SS/.test(s))return 'SS';if(/^S/.test(s))return 'S';if(/^A/.test(s))return 'A';if(/^B/.test(s))return 'B';if(/^C/.test(s))return 'C';if(/^D/.test(s))return 'D';return 'E'}
 function st(key,label,ch,opts,extra){var o={key:key,label:label,ch:ch,opts:opts};if(extra){for(var k in extra)o[k]=extra[k]}return o}
-var CHOICE_KEYS={shinjuku_tactic:1};
+var CHOICE_KEYS={};
 function isChoiceStep(step){return !!(step&&CHOICE_KEYS[step.key])}
 function choiceOptions(opts){
   var a=(opts||[]).slice();
@@ -839,7 +1202,7 @@ var PICK_GROUPS={
  },
  time:{
   "古代":["400年前","平安时代"],
-  "近代":["江户时代","明治维新时期","大正时代"],
+  "近代":["江户时代"],
   "主线":["怀玉","0卷时期","剧情开始时期","涩谷事变时期","死灭回游时期","新宿决战时期","现代日常"],
   "外传":["68年后外传","灵界"]
  },
@@ -899,7 +1262,6 @@ function ensurePicks(){
     if(!S.picks[k].debt)S.picks[k].debt=0;
   });
   if(!Array.isArray(S.picks.battle))S.picks.battle=[];
-  if(S.picks.tech_seed==null)S.picks.tech_seed='';
   return S.picks;
 }
 function recordPick(key,val,cards){
@@ -937,16 +1299,14 @@ function compactPicks(){
   ['identity','time','faction','shinjuku_tactic'].forEach(function(k){
     if(p[k]&&p[k].picked)o[k]={p:p[k].picked,o:p[k].offered||[],d:p[k].debt||0};
   });
-  if(p.tech_seed)o.sd=String(p.tech_seed).slice(0,12);
   return o;
 }
-function normalizePicks(src,sd){
+function normalizePicks(src){
   src=src||{};var p={};
   ['identity','time','faction','shinjuku_tactic'].forEach(function(k){
     var x=src[k]||{};
     p[k]={picked:String((x.p!=null?x.p:x.picked)||''),offered:Array.isArray(x.o)?x.o:(Array.isArray(x.offered)?x.offered:[]),debt:x.d||x.debt||0};
   });
-  p.tech_seed=String(src.tech_seed||src.sd||sd||'');
   p.battle=Array.isArray(src.battle)?src.battle:[];
   return p;
 }
@@ -967,10 +1327,11 @@ function rejectedBrief(){
 }
 function curse(){return ["咒灵","九相图类","咒灵·完全体","受肉诞生（咒物）"].indexOf(S.vals.identity)>=0}
 function recruiterFor(){
-  var f=S.vals.faction||'';
-  if(f==='宿傩方')return '裏梅';
-  if(curse()&&f!=='高专方')return '羂索';
-  if(!curse()&&f==='独立第三方')return '高专高层';
+  var f=String(S.vals.faction||'');
+  if(/宿傩/.test(f))return '裏梅';
+  if(/高专/.test(f))return '';
+  if(curse())return '羂索';
+  if(f==='独立第三方')return '高专高层';
   return '';
 }
 function acceptPool(){
@@ -985,9 +1346,16 @@ function domainFxPool(){
   if(t==='未完成')a=a.filter(function(x){return ['必中','领域内即死判定','领域内空间封闭','领域内时间延缓','领域内术式复制'].indexOf(x)<0});
   return a;
 }
-var ERA_ORDER={"平安时代":0,"400年前":1,"江户时代":2,"明治维新时期":3,"大正时代":4,"怀玉":5,"0卷时期":6,"剧情开始时期":7,"涩谷事变时期":8,"死灭回游时期":9,"新宿决战时期":10,"现代日常":11,"68年后外传":12,"灵界":99};
-function eventOpen(e){var t=S.vals.time||'';var a=ERA_ORDER[t],b=ERA_ORDER[e];if(a==null||b==null)return false;return a<=b}
-function post68Open(){return S.vals.time==='68年后外传'||S.vals.live68==='是'}
+function eventOpen(e){
+  if(/灵界|西姆利亚/.test(String(S.vals.place||'')))return false;
+  if(S.vals.time==='平安时代')return e==='宿傩时代'||e==='平安时代';
+  if(S.vals.time==='68年后外传')return e==='68年后'||e==='post68'||e==='68年后外传';
+  var starts={'怀玉':0,'0卷时期':1,'剧情开始时期':2,'涩谷事变时期':3,'死灭回游时期':4,'新宿决战时期':5,'现代日常':6};
+  var events={'怀玉':0,'0卷':0,'0卷时期':1,'剧情开始时期':2,'少年院':2,'涩谷事变时期':3,'涩谷':3,'死灭回游时期':4,'死灭':4,'新宿决战时期':5,'新宿':5,'现代日常':6,'68年后外传':7,'宿傩时代':-1};
+  var start=starts[S.vals.time],idx=events[e];
+  return start!=null&&idx!=null&&idx>=start&&idx<7;
+}
+function post68Open(){return !isDead()&&(S.vals.time==='68年后外传'||S.vals.live68==='是')}
 function hasAdv(x){return (S.adv||[]).some(function(v){return String(v).indexOf(x)>=0})}
 function curseBondTargets(){
   var a=['真人','漏瑚','花御','陀艮','夏油杰'];
@@ -999,8 +1367,8 @@ function bondTargets(){
   if(curse())return curseBondTargets();
   var a=['钉崎野蔷薇','禅院真希','狗卷棘','胖达','七海建人','东堂葵','伏黑甚尔'];
   if(S.vals.star_role)a=a.concat(['天内理子','五条悟','夏油杰']);
-  if(S.vals.hyakki==='是（是要干嘛？）')a=a.concat(['乙骨忧太','祈本里香','夏油杰']);
-  if(S.vals.main_event==='是（要干嘛？）')a=a.concat(['虎杖悠仁','伏黑惠','五条悟']);
+  if(S.vals.hyakki==='是（参与）')a=a.concat(['乙骨忧太','祈本里香','夏油杰']);
+  if(S.vals.main_event==='是（参与）')a=a.concat(['虎杖悠仁','伏黑惠','五条悟']);
   if(S.vals.shibuya==='是')a=a.concat(['五条悟','伏黑惠','真人','羂索']);
   if(S.vals.culling_join==='是')a=a.concat(['秤金次','日车宽见','鹿紫云一']);
   if(!a.length)a=['五条悟','夏油杰','伏黑惠'];
@@ -1018,149 +1386,248 @@ function tenShadowsOpts(){
   if(open||lost)return ['能（五条不在，无人阻止）','能（伏黑惠被夺舍，十影易手）','能（趁五条分心，抢到十影）','否（魔虚罗反噬，宿傩重创）'];
   return ['能（天意发力）','能（趁五条分心）','否（五条出手）','否（伏黑惠拼死保住十影）'];
 }
-function shinjukuActs(){
-  var a=(EV.shinjuku.act[S.vals.shinjuku_role]||[]).slice(),t=String(S.vals.shinjuku_tactic||'');
-  if(/主角代替/.test(t))a.unshift('主角替五条上阵，硬撼宿傩','主角先手，五条压阵');
-  if(/车轮/.test(t))a.unshift('主角方轮流上阵，消耗宿傩');
-  if(/原著/.test(t))a.unshift('按原著节奏，五条先上');
-  if(/全员围攻/.test(t))a.unshift('主角、五条、伏黑惠围攻宿傩');
-  if(/抢十影/.test(t))a.unshift('先抢十影／魔虚罗，再打宿傩');
-  if(/保存实力/.test(t))a.unshift('保存实力，等五条宿傩两败');
-  return a;
+function highLayer(){return S.vals.identity==='高层及普通人'||!!(S.flags&&S.flags['高层背景'])}
+function placeWeights(){var n=D.place.length;if(n<2)return null;var rest=.5/(n-1);return D.place.map(function(x){return x==='日本'?.5:rest})}
+function advCountOpts(){
+  var t=String(S.vals.talent||'');
+  if(/SSS|SS|S/.test(t))return ['4','5','6','7'];
+  if(/^A/.test(t))return ['3','4','5','6'];
+  if(/^B/.test(t))return ['2','3','4','5'];
+  if(/^C/.test(t))return ['1','2','3','4'];
+  return ['1','2','3'];
 }
-function shinjukuResults(){
-  var a=actResults(EV.shinjuku,S.vals.shinjuku_role,S.vals.shinjuku_act),t=String(S.vals.shinjuku_tactic||'');
-  if(/主角代替/.test(t))a.unshift('主角代替五条，击退宿傩','主角代替五条，被宿傩重创');
-  if(/车轮/.test(t))a.unshift('车轮战耗尽宿傩','车轮战被宿傩击溃');
-  if(/抢十影/.test(t))a.unshift('抢十影成功，宿傩败','抢十影失败，魔虚罗暴走');
-  if(/保存实力/.test(t))a.unshift('两败俱伤，主角渔利');
-  return uniqList(a).slice(0,4);
+function gradeOpts(){
+  var d=S.power||0;
+  if(d>=14)return ['特级','准一级','一级'];
+  if(d>=8)return ['准一级','一级','二级'];
+  if(d>=3)return ['一级','二级','三级'];
+  if(d>=0)return ['二级','三级','四级'];
+  return ['三级','四级','不入评级'];
 }
+function hobbyPool(){
+  var used=S.vals.hobbies||[];
+  var a=D.hobby.filter(function(x){return used.indexOf(x)<0});
+  return a.length?a:D.hobby.slice();
+}
+function injectHobbies(n){
+  n=Math.max(1,parseInt(n,10)||1);var q=[];
+  for(var i=0;i<n;i++){
+    (function(i){
+      q.push(st('hobby','爱好 #'+pad(i+1),'穿越 / 生活',hobbyPool,{onPick:function(x){if(!S.vals.hobbies)S.vals.hobbies=[];S.vals.hobbies.push(x);S.vals.hobby=x}}));
+      q.push(st('hobby_level',function(){return (S.vals.hobby||'爱好')+'水平'},'穿越 / 造诣',function(){return D.hobbyLevel[S.vals.hobby]||['初学入阶','小有功底','精通','大师']},{onPick:function(x){if(!S.vals.hobbyLevels)S.vals.hobbyLevels=[];S.vals.hobbyLevels.push(S.vals.hobby+'：'+x);S.vals.hobby_level=x}}));
+    })(i);
+  }
+  Q.unshift.apply(Q,q);
+}
+var EVENT_LABEL={star:'怀玉',zero:'0卷',school:'少年院',shibuya:'涩谷',culling:'死灭回游',shinjuku:'新宿决战',post68:'68年后',yuzhe:'怀玉·玉折',kaishu:'羂索接管',koryu:'京都姊妹校',hashi:'八十八桥',kaihou:'狱门疆解封',crules:'死灭规则',sj1:'新宿·五条vs宿傩',sj2:'新宿·车轮战',sj3:'新宿·虎杖终局',next68:'68年后·新一代',heian:'平安·宿傩时代',tengen:'天元与结界',rika:'里香成佛后',nyugaku:'虎杖入学'};
+function eventBondTargets(key){
+  var m={
+    star:['天内理子','五条悟','夏油杰'],
+    zero:['乙骨忧太','祈本里香','五条悟'],
+    school:['虎杖悠仁','伏黑惠','五条悟'],
+    shibuya:['五条悟','伏黑惠','真人'],
+    culling:['秤金次','日车宽见','鹿紫云一','伏黑惠'],
+    shinjuku:['五条悟','宿傩','伏黑惠'],
+    post68:['虎杖悠仁','伏黑惠','五条悟'],
+    yuzhe:['夏油杰','五条悟','天内理子'],
+    kaishu:['羂索','夏油杰','五条悟'],
+    koryu:['东堂葵','三轮霞','虎杖悠仁'],
+    hashi:['钉崎野蔷薇','虎杖悠仁','坏相'],
+    kaihou:['五条悟','天使','来栖华'],
+    crules:['日车宽见','秤金次','羂索'],
+    sj1:['五条悟','宿傩','伏黑惠'],
+    sj2:['鹿紫云一','乙骨忧太','伏黑惠'],
+    sj3:['虎杖悠仁','宿傩','五条悟'],
+    next68:['虎杖悠仁','新一代','咒术界'],
+    heian:['宿傩','里梅','咒术师联军'],
+    tengen:['天元','羂索','五条悟'],
+    rika:['乙骨忧太','祈本里香','五条悟'],
+    nyugaku:['虎杖悠仁','伏黑惠','五条悟']
+  };
+  var a=(m[key]||['五条悟','夏油杰','伏黑惠']).slice();
+  if(curse())a=a.concat(['真人','漏瑚','花御','陀艮']);
+  return uniqList(a);
+}
+function eventBondName(key){
+  var k='event_'+key+'_bond_who';
+  return S.vals[k]||eventBondTargets(key)[0]||(curse()?'真人':'五条悟');
+}
+function eventAfter(key){
+  var label=EVENT_LABEL[key]||key;
+  Q.unshift(
+    st('event_'+key+'_injury',label+'·伤势','事件 / 伤势',D.eventInjury,{after:function(v){if(v!=='无伤')Q.unshift(st('event_'+key+'_growth',label+'·伤势后的成长','事件 / 成长',D.eventGrowth))}}),
+    st('event_'+key+'_bond_who',label+'·相关角色','事件 / 关系',eventBondTargets(key),{onPick:function(x){S.vals['event_'+key+'_bond_who']=x}}),
+    st('event_'+key+'_bond',function(){return eventBondName(key)+'对主角的好感'},'事件 / 关系',D.bond),
+    st('event_'+key+'_view',function(){return '主角对'+eventBondName(key)+'的看法'},'事件 / 关系',D.view)
+  );
+}
+function socialTargets(){return ['五条悟','五条家','夏油杰','高层']}
+function socialName(){return S.vals.social_who||'五条悟'}
 var FLOW=[
 st("identity","降临身份","穿越 / 身份",D.identity),
-st("identity_branch","身份带来的因果","分支 / 身份",function(){return BCH.identity[S.vals.identity]||[]},{branchKey:'identity'}),
 st("fear","由什么恐惧诞生的·咒灵","穿越 / 咒灵",D.fear,{when:curse}),
 st("birth","诞生时什么状态·咒灵","穿越 / 咒灵",D.birth,{when:curse}),
 st("intel","智力·咒灵","穿越 / 咒灵",D.intel,{when:curse}),
 st("growthcap","成长上限·咒灵","穿越 / 咒灵",D.growth,{when:curse}),
 st("curse_law","咒灵·进食与存在方式","分支 / 咒灵",BCH.curse,{when:curse,branchKey:'curse'}),
-st("place","穿越后的地点","穿越 / 地点",D.place),
-st("place_branch","地点带来的势力与地形","分支 / 地点",function(){return BCH.place[S.vals.place]||[]},{branchKey:'place'}),
-st("time","穿越后的时间点","穿越 / 时间",D.time),
-st("era_branch","时间点带来的时代因果","分支 / 时代",function(){return BCH.era[S.vals.time]||[]},{branchKey:'era'}),
+st("place","穿越后的地点","穿越 / 地点",D.place,{weights:placeWeights()}),
+st("time","穿越后的时间点","穿越 / 时间",D.time,{weights:[4,16,14,16,13,13,12,7,5]}),
 st("age","穿越后的年龄","穿越 / 身体",D.age),
-st("gender","穿越后的性别","穿越 / 身份",D.gender),
+st("identity_clan","身份特殊盘·高层家族","身份 / 特殊",D.clan,{when:highLayer}),
+st("gender","穿越后的性别","穿越 / 身份",D.gender,{weights:[.35,.35,.1,.1,.1]}),
 st("face","穿越后的颜值","穿越 / 面板",D.face),
-st("face_branch","颜值带来的社会反应","分支 / 颜值",function(){return BCH.face[groupFace(S.vals.face)]||[]},{branchKey:'face'}),
 st("moral","道德水平","穿越 / 面板",D.moral),
-st("moral_branch","道德带来的立场","分支 / 道德",function(){return BCH.moral[groupMoral(S.vals.moral)]||[]},{branchKey:'moral'}),
+st("height","身高","穿越 / 外貌",D.height),
 st("personality","性格","穿越 / 人格",D.personality),
 st("hair","发色","穿越 / 外貌",D.hair),
 st("eye","瞳色","穿越 / 外貌",D.eye),
-st("hobby","爱好","穿越 / 生活",D.hobby),
-st("hobby_level",function(){return (S.vals.hobby||'爱好')+"水平"},"穿越 / 造诣",function(){return D.hobbyLevel[S.vals.hobby]||["初学入阶","小有功底","精通","大师"]}),
-st("tech_seed","术式构想（可留空）","能力 / 术式",null),
+st("hobby_count","爱好数量","穿越 / 生活",D.hobbyCount),
 st("tech_gate","是否拥有生得术式","能力 / 术式",function(){return curse()?["是（生得术式×2）"]:["是","否"]},{after:function(v){var n=curse()?2:(v==='是'?1:0);S.vals.technique_count=String(n);if(n)injectTech(n)}}),
-st("tech_branch","多术式带来的副作用","分支 / 术式",BCH.tech,{when:function(){return parseInt(S.vals.technique_count||0,10)>1},branchKey:'tech'}),
+st("clan_inherit","高层身份·是否继承家传术式","身份 / 术式",D.inherit,{when:function(){return highLayer()&&S.vals.identity_clan!=='无家族（平民晋升）'},after:function(v){if(String(v).indexOf('是')===0)addInheritedTech()}}),
 st("energy","咒力总量","能力 / 面板",D.energy),
 st("control","咒力操纵","能力 / 面板",D.control),
 st("taijutsu","体术水平","能力 / 面板",D.taijutsu),
 st("body","基础体质","能力 / 面板",D.body),
 st("eff","咒力效率","能力 / 面板",D.eff),
 st("talent","天赋","能力 / 面板",D.talent),
-st("adv_count","高级技巧会几个·天赋中等","能力 / 技巧",D.advCount),
-st("domain_type","领域类型","能力 / 领域",D.domainType),
-st("domain_fx_count","有几个领域效果","能力 / 领域",D.domainFxCount),
-st("domain_branch","领域代价与破绽","分支 / 领域",function(){return BCH.domain[S.vals.domain_type]||[]},{branchKey:'domain'}),
+st("adv_count","高级技巧会几个·按天赋","能力 / 技巧",advCountOpts),
+st("domain_type","领域类型","能力 / 领域",D.domainType,{when:function(){return hasAdv('领域展开')},weights:[.85,.1,.05]}),
+st("domain_fx_count","有几个领域效果","能力 / 领域",D.domainFxCount,{when:function(){return hasAdv('领域展开')&&!!S.vals.domain_type}}),
 st("corpse_count","咒骸数量","能力 / 咒骸",D.corpseCount,{when:function(){return hasAdv('咒骸制作')}}),
 st("tool_count","咒具数量","能力 / 咒具",D.toolCount,{when:function(){return hasAdv('咒具制作')}}),
-st("tool_branch","咒具与主人的关系","分支 / 咒具",BCH.tool,{when:function(){return S.vals.tool_count&&S.vals.tool_count!=='0'},branchKey:'tool'}),
 st("special_talent","是否有特殊天赋","能力 / 判定",D.special),
 st("special_talent_pick","特殊天赋的具体内容","能力 / 判定",D.specialTalent,{when:function(){return S.vals.special_talent==="是"}}),
-st("grade","等级评定","身份 / 结算",D.grade),
-st("grade_branch","等级带来的责任","分支 / 等级",BCH.grade,{branchKey:'grade'}),
-st("go400","400年前·是否前往日本","时间线 / 400年前",D.go400,{when:function(){return S.vals.time==="400年前"}}),
-st("event400_count","400年前·遇见事件数","时间线 / 400年前",D.event400Count,{when:function(){return S.vals.time==="400年前"&&S.vals.go400==="是"}}),
-st("time_growth","时间成长·到现代·极高上限","时间线 / 现代",D.timeGrowth,{when:function(){return S.vals.time==="400年前"}}),
+st("social_who","身份特殊盘·社交对象","身份 / 社交",socialTargets,{when:highLayer}),
+st("social_bond",function(){return socialName()+"与主角的关系"},'身份 / 社交',D.bond,{when:highLayer}),
+st("social_view",function(){return socialName()+"与主角的互相评价"},'身份 / 社交',D.view,{when:highLayer}),
+st("grade","等级评定·按实力","身份 / 结算",gradeOpts),
 st("modern_full","现代·是否成长为完全体","时间线 / 现代",D.modernFull,{when:function(){return curse()&&S.vals.birth==="咒胎"&&S.vals.identity!=="咒灵·完全体"}}),
 st("full_growth","完全体·能力成长","时间线 / 现代",D.fullGrowth,{when:function(){return curse()&&S.vals.birth==="咒胎"&&S.vals.identity!=="咒灵·完全体"&&S.vals.modern_full==="是"}}),
 st("modern_adv","现代·会哪个高级技巧","时间线 / 现代",function(){return advPool()}),
 st("faction","来到现代·阵营","时间线 / 阵营",D.faction),
-st("faction_branch","阵营带来的任务","分支 / 阵营",function(){var a=(BCH.faction[S.vals.faction]||[]).slice();if(S.flags['宿傩标记'])a.unshift('宿傩亲自招募');if(S.flags['高专记录'])a.unshift('高专下达密令');return a},{branchKey:'faction'}),
 st("invite",function(){var r=recruiterFor();return "特殊事件·"+r+"是否邀请主角加入"},'时间线 / 阵营',D.invite,{when:function(){return !!recruiterFor()}}),
-st("accept",function(){var r=recruiterFor();return r+"邀请·是否答应"},'时间线 / 阵营',acceptPool,{when:function(){return S.vals.invite==="是"}}),
-st("hidden","是否参与怀玉时期事件","时间线 / 怀玉",D.hidden,{when:function(){return eventOpen('怀玉')&&String(S.vals.accept||'').charAt(0)!=="是"}}),
-st("activity1","未参与事件·在干嘛","时间线 / 怀玉",D.activity,{when:function(){return S.vals.hidden&&S.vals.hidden!=="是（是要干嘛？）"}}),
-st("star_role","怀玉·星浆体事件：你的立场","事件 / 怀玉",function(){return rolePool(EV.star)},{when:function(){return S.vals.hidden==="是（是要干嘛？）"}}),
-st("star_act","怀玉·关键行动","事件 / 怀玉",function(){return EV.star.act[S.vals.star_role]||[]},{when:function(){return S.vals.hidden==="是（是要干嘛？）"&&S.vals.star_role}}),
-st("star_result","怀玉·事件结果","事件 / 怀玉",function(){return actResults(EV.star,S.vals.star_role,S.vals.star_act)},{when:function(){return S.vals.hidden==="是（是要干嘛？）"&&S.vals.star_role}}),
-st("hyakki","是否参与百鬼夜行·0卷","时间线 / 0卷",D.hyakki,{when:function(){return eventOpen('0卷时期')}}),
-st("activity2","未参与事件·在干嘛（0卷）","时间线 / 0卷",D.activity,{when:function(){return S.vals.hyakki&&S.vals.hyakki!=="是（是要干嘛？）"}}),
-st("zero_role","0卷·百鬼夜行：你的立场","事件 / 0卷",function(){return rolePool(EV.zero)},{when:function(){return S.vals.hyakki==="是（是要干嘛？）"}}),
-st("zero_act","0卷·关键行动","事件 / 0卷",function(){return EV.zero.act[S.vals.zero_role]||[]},{when:function(){return S.vals.hyakki==="是（是要干嘛？）"&&S.vals.zero_role}}),
-st("zero_result","0卷·事件结果","事件 / 0卷",function(){return actResults(EV.zero,S.vals.zero_role,S.vals.zero_act)},{when:function(){return S.vals.hyakki==="是（是要干嘛？）"&&S.vals.zero_role}}),
-st("main_event","是否参与剧情开始·少年院事件","时间线 / 剧情开始",D.mainEvent,{when:function(){return eventOpen('剧情开始时期')}}),
-st("activity3","未参与事件·在干嘛（剧情开始）","时间线 / 剧情开始",D.activity,{when:function(){return S.vals.main_event&&S.vals.main_event!=="是（要干嘛？）"}}),
-st("school_role","少年院·你的立场","事件 / 剧情开始",function(){return rolePool(EV.school)},{when:function(){return S.vals.main_event==="是（要干嘛？）"}}),
-st("school_act","少年院·关键行动","事件 / 剧情开始",function(){return EV.school.act[S.vals.school_role]||[]},{when:function(){return S.vals.main_event==="是（要干嘛？）"&&S.vals.school_role}}),
-st("school_result","少年院·事件结果","事件 / 剧情开始",function(){return actResults(EV.school,S.vals.school_role,S.vals.school_act)},{when:function(){return S.vals.main_event==="是（要干嘛？）"&&S.vals.school_role}}),
-st("shibuya","是否参与涩谷事变","时间线 / 涩谷",D.shibuya,{when:function(){return eventOpen('涩谷事变时期')}}),
+st("accept",function(){var r=recruiterFor();return r+"邀请·是否答应"},'时间线 / 阵营',acceptPool,{when:function(){return S.vals.invite==="是"},after:function(v){if(/高专/.test(v))S.vals.faction='加入高专方';else if(/宿傩/.test(v))S.vals.faction='加入宿傩方';else if(/羂索/.test(v)){S.flags=S.flags||{};S.flags['羂索方']=true}}}),
+st("heian_role","平安·宿傩时代：你的立场","事件 / 平安",function(){return rolePool(EV.heian)},{when:function(){return eventOpen('宿傩时代')}}),
+st("heian_act","平安·宿傩时代·关键行动","事件 / 平安",function(){return EV.heian.act[S.vals.heian_role]||[]},{when:function(){return !!S.vals.heian_role}}),
+st("heian_result","平安·宿傩时代·结果","事件 / 平安",function(){return actResults(EV.heian,S.vals.heian_role,S.vals.heian_act)},{when:function(){return !!S.vals.heian_role},after:function(){eventAfter('heian')}}),
+st("star_occur","怀玉·星浆体事件是否发生","事件 / 怀玉",D.eventOccur,{when:function(){return eventOpen('怀玉')}}),
+st("hidden","怀玉·是否参与星浆体事件","事件 / 怀玉",D.eventJoin,{when:function(){return S.vals.star_occur==="是（发生）"&&!(S.flags&&S.flags['羂索方'])}}),
+st("activity1","未参与事件·在干嘛","时间线 / 怀玉",D.activity,{when:function(){return S.vals.hidden==="否（旁观）"}}),
+st("star_role","怀玉·星浆体事件：你的立场","事件 / 怀玉",function(){return rolePool(EV.star)},{when:function(){return S.vals.hidden==="是（参与）"}}),
+st("star_act","怀玉·关键行动","事件 / 怀玉",function(){return EV.star.act[S.vals.star_role]||[]},{when:function(){return S.vals.hidden==="是（参与）"&&S.vals.star_role}}),
+st("star_result","怀玉·事件结果","事件 / 怀玉",function(){return actResults(EV.star,S.vals.star_role,S.vals.star_act)},{when:function(){return S.vals.hidden==="是（参与）"&&S.vals.star_role},after:function(){eventAfter('star')}}),
+st("yuzhe_role","怀玉·玉折：你的立场","事件 / 怀玉",function(){return rolePool(EV.yuzhe)},{when:function(){return eventOpen('怀玉')&&(/天内理子死亡/.test(S.vals.star_result||'')||!!(S.flags&&S.flags['理子死亡'])||(S.vals.star_occur==='是（发生）'&&S.vals.hidden==='否（旁观）'))}}),
+st("yuzhe_act","怀玉·玉折·关键行动","事件 / 怀玉",function(){return EV.yuzhe.act[S.vals.yuzhe_role]||[]},{when:function(){return eventOpen('怀玉')&&!!S.vals.yuzhe_role}}),
+st("yuzhe_result","怀玉·玉折·结果","事件 / 怀玉",function(){return actResults(EV.yuzhe,S.vals.yuzhe_role,S.vals.yuzhe_act)},{when:function(){return eventOpen('怀玉')&&!!S.vals.yuzhe_role},after:function(){eventAfter('yuzhe')}}),
+st("zero_occur","0卷·百鬼夜行是否发生","事件 / 0卷",D.eventOccur,{when:function(){return eventOpen('0卷时期')}}),
+st("hyakki","0卷·是否参与百鬼夜行","事件 / 0卷",D.eventJoin,{when:function(){return S.vals.zero_occur==="是（发生）"}}),
+st("activity2","未参与事件·在干嘛（0卷）","时间线 / 0卷",D.activity,{when:function(){return S.vals.hyakki==="否（旁观）"}}),
+st("zero_role","0卷·百鬼夜行：你的立场","事件 / 0卷",function(){return rolePool(EV.zero)},{when:function(){return S.vals.hyakki==="是（参与）"}}),
+st("zero_act","0卷·关键行动","事件 / 0卷",function(){return EV.zero.act[S.vals.zero_role]||[]},{when:function(){return S.vals.hyakki==="是（参与）"&&S.vals.zero_role}}),
+st("zero_result","0卷·事件结果","事件 / 0卷",function(){return actResults(EV.zero,S.vals.zero_role,S.vals.zero_act)},{when:function(){return S.vals.hyakki==="是（参与）"&&S.vals.zero_role},after:function(){eventAfter('zero')}}),
+st("kaishu_role","夏油尸体·羂索接管：你的立场","事件 / 0卷后",function(){return rolePool(EV.kaishu)},{when:function(){return eventOpen('0卷时期')&&(/夏油败走/.test(S.vals.zero_result||'')||S.vals.zero_occur==='是（发生）')&&(!!(S.flags&&S.flags['夏油叛逃'])||S.vals.time!=='怀玉')}}),
+st("kaishu_act","羂索接管·关键行动","事件 / 0卷后",function(){return EV.kaishu.act[S.vals.kaishu_role]||[]},{when:function(){return !!S.vals.kaishu_role}}),
+st("kaishu_result","羂索接管·结果","事件 / 0卷后",function(){return actResults(EV.kaishu,S.vals.kaishu_role,S.vals.kaishu_act)},{when:function(){return !!S.vals.kaishu_role},after:function(){eventAfter('kaishu')}}),
+st("rika_role","里香成佛后·特级评定：你的立场","事件 / 0卷后",function(){return rolePool(EV.rika)},{when:function(){return eventOpen('0卷时期')&&/里香成佛/.test(S.vals.zero_result||'')}}),
+st("rika_act","里香成佛后·关键行动","事件 / 0卷后",function(){return EV.rika.act[S.vals.rika_role]||[]},{when:function(){return !!S.vals.rika_role}}),
+st("rika_result","里香成佛后·结果","事件 / 0卷后",function(){return actResults(EV.rika,S.vals.rika_role,S.vals.rika_act)},{when:function(){return !!S.vals.rika_role},after:function(){eventAfter('rika')}}),
+st("nyugaku_role","虎杖入学·吞手指之前：你的立场","事件 / 剧情开始",function(){return rolePool(EV.nyugaku)},{when:function(){return eventOpen('剧情开始时期')}}),
+st("nyugaku_act","虎杖入学·关键行动","事件 / 剧情开始",function(){return EV.nyugaku.act[S.vals.nyugaku_role]||[]},{when:function(){return !!S.vals.nyugaku_role}}),
+st("nyugaku_result","虎杖入学·结果","事件 / 剧情开始",function(){return actResults(EV.nyugaku,S.vals.nyugaku_role,S.vals.nyugaku_act)},{when:function(){return !!S.vals.nyugaku_role},after:function(){eventAfter('nyugaku')}}),
+st("school_occur","剧情开始·少年院事件是否发生","事件 / 剧情开始",D.eventOccur,{when:function(){return eventOpen('剧情开始时期')}}),
+st("main_event","少年院·是否参与","事件 / 剧情开始",D.eventJoin,{when:function(){return S.vals.school_occur==="是（发生）"}}),
+st("activity3","未参与事件·在干嘛（剧情开始）","时间线 / 剧情开始",D.activity,{when:function(){return S.vals.main_event==="否（旁观）"}}),
+st("school_role","少年院·你的立场","事件 / 剧情开始",function(){return rolePool(EV.school)},{when:function(){return S.vals.main_event==="是（参与）"}}),
+st("school_act","少年院·关键行动","事件 / 剧情开始",function(){return EV.school.act[S.vals.school_role]||[]},{when:function(){return S.vals.main_event==="是（参与）"&&S.vals.school_role}}),
+st("school_result","少年院·事件结果","事件 / 剧情开始",function(){return actResults(EV.school,S.vals.school_role,S.vals.school_act)},{when:function(){return S.vals.main_event==="是（参与）"&&S.vals.school_role},after:function(){eventAfter('school')}}),
+st("koryu_role","京都姊妹校交流会：你的立场","事件 / 剧情开始",function(){return rolePool(EV.koryu)},{when:function(){return eventOpen('剧情开始时期')&&(!!S.vals.school_result||S.vals.school_occur==='是（发生）')}}),
+st("koryu_act","京都姊妹校·关键行动","事件 / 剧情开始",function(){return EV.koryu.act[S.vals.koryu_role]||[]},{when:function(){return !!S.vals.koryu_role}}),
+st("koryu_result","京都姊妹校·结果","事件 / 剧情开始",function(){return actResults(EV.koryu,S.vals.koryu_role,S.vals.koryu_act)},{when:function(){return !!S.vals.koryu_role},after:function(){eventAfter('koryu')}}),
+st("hashi_role","八十八桥·九相图：你的立场","事件 / 剧情开始",function(){return rolePool(EV.hashi)},{when:function(){return eventOpen('剧情开始时期')&&(!!S.vals.koryu_result||S.vals.identity==='九相图类')}}),
+st("hashi_act","八十八桥·关键行动","事件 / 剧情开始",function(){return EV.hashi.act[S.vals.hashi_role]||[]},{when:function(){return !!S.vals.hashi_role}}),
+st("hashi_result","八十八桥·结果","事件 / 剧情开始",function(){return actResults(EV.hashi,S.vals.hashi_role,S.vals.hashi_act)},{when:function(){return !!S.vals.hashi_role},after:function(){eventAfter('hashi')}}),
+st("shibuya_occur","涩谷事变·是否发生","事件 / 涩谷",D.eventOccur,{when:function(){return eventOpen('涩谷事变时期')}}),
+st("shibuya","涩谷事变·是否参与","事件 / 涩谷",D.shibuya,{when:function(){return S.vals.shibuya_occur==="是（发生）"}}),
 st("shibuya_role","涩谷事变·你的位置","事件 / 涩谷",function(){return rolePool(EV.shibuya)},{when:function(){return S.vals.shibuya==="是"}}),
 st("shibuya_act","涩谷事变·关键行动","事件 / 涩谷",function(){return EV.shibuya.act[S.vals.shibuya_role]||[]},{when:function(){return S.vals.shibuya==="是"&&S.vals.shibuya_role}}),
-st("shibuya_result","涩谷事变·结果","事件 / 涩谷",function(){return actResults(EV.shibuya,S.vals.shibuya_role,S.vals.shibuya_act)},{when:function(){return S.vals.shibuya==="是"&&S.vals.shibuya_role}}),
-st("bond_who",function(){return curse()?'咒灵同伴对主角的好感·对象':'角色对主角的好感·对象'},"关系 / 事件角色",bondTargets),
-st("bond",function(){return bondName()+'对主角的好感'},"关系 / 事件角色",D.bond),
-st("view",function(){return '主角对'+bondName()+'的看法'},"关系 / 事件角色",D.view),
+st("shibuya_result","涩谷事变·结果","事件 / 涩谷",function(){return actResults(EV.shibuya,S.vals.shibuya_role,S.vals.shibuya_act)},{when:function(){return S.vals.shibuya==="是"&&S.vals.shibuya_role},after:function(){eventAfter('shibuya')}}),
+st("tengen_role","天元与结界：你的立场","事件 / 涩谷后",function(){return rolePool(EV.tengen)},{when:function(){return eventOpen('涩谷事变时期')&&!!S.vals.shibuya_result}}),
+st("tengen_act","天元与结界·关键行动","事件 / 涩谷后",function(){return EV.tengen.act[S.vals.tengen_role]||[]},{when:function(){return !!S.vals.tengen_role}}),
+st("tengen_result","天元与结界·结果","事件 / 涩谷后",function(){return actResults(EV.tengen,S.vals.tengen_role,S.vals.tengen_act)},{when:function(){return !!S.vals.tengen_role},after:function(){eventAfter('tengen')}}),
 st("culling_open","特殊事件·死灭回游是否开启","时间线 / 死灭回游",function(){return cullingOpenOpts()},{when:function(){return eventOpen('死灭回游时期')}}),
+st("crules_role","死灭回游·规则公布：你的立场","事件 / 死灭回游",function(){return rolePool(EV.crules)},{when:function(){return eventOpen('死灭回游时期')&&/^是/.test(S.vals.culling_open||'')}}),
+st("crules_act","死灭回游·规则公布·关键行动","事件 / 死灭回游",function(){return EV.crules.act[S.vals.crules_role]||[]},{when:function(){return !!S.vals.crules_role}}),
+st("crules_result","死灭回游·规则公布·结果","事件 / 死灭回游",function(){return actResults(EV.crules,S.vals.crules_role,S.vals.crules_act)},{when:function(){return !!S.vals.crules_role},after:function(){eventAfter('crules')}}),
 st("culling_join","是否参与死灭回游","时间线 / 死灭回游",D.cullingJoin,{when:function(){return eventOpen('死灭回游时期')&&/是/.test(S.vals.culling_open||'')}}),
 st("culling_role","死灭回游·你的角色","事件 / 死灭回游",function(){return rolePool(EV.culling)},{when:function(){return S.vals.culling_join==="是"}}),
 st("culling_act","死灭回游·关键行动","事件 / 死灭回游",function(){return EV.culling.act[S.vals.culling_role]||[]},{when:function(){return S.vals.culling_join==="是"&&S.vals.culling_role}}),
 st("culling_place","参与死灭回游地点","事件 / 死灭回游",D.cullingPlace,{when:function(){return S.vals.culling_join==="是"}}),
 st("culling_count","死灭回游·对手数","事件 / 死灭回游",D.cullingCount,{when:function(){return S.vals.culling_join==="是"}}),
 st("culling_foes","死灭回游·对手","事件 / 死灭回游",D.cullingFoes,{when:function(){return S.vals.culling_join==="是"}}),
-st("culling_result","死灭回游·结果","事件 / 死灭回游",function(){return actResults(EV.culling,S.vals.culling_role,S.vals.culling_act)},{when:function(){return S.vals.culling_join==="是"}}),
+st("culling_result","死灭回游·结果","事件 / 死灭回游",function(){return actResults(EV.culling,S.vals.culling_role,S.vals.culling_act)},{when:function(){return S.vals.culling_join==="是"},after:function(){eventAfter('culling')}}),
+st("kaihou_role","狱门疆解封：你的立场","事件 / 死灭回游后",function(){return rolePool(EV.kaihou)},{when:function(){applyWorldDefaults();if(!eventOpen('死灭回游时期'))return false;if(!/^是/.test(S.vals.culling_open||''))return false;if(S.flags&&S.flags['五条获救'])return false;return /五条被封印/.test(S.vals.shibuya_result||'')||!!(S.flags&&S.flags['五条被封印'])||S.vals.shibuya_occur==='是（发生）'}}),
+st("kaihou_act","狱门疆解封·关键行动","事件 / 死灭回游后",function(){return EV.kaihou.act[S.vals.kaihou_role]||[]},{when:function(){return !!S.vals.kaihou_role}}),
+st("kaihou_result","狱门疆解封·结果","事件 / 死灭回游后",function(){return actResults(EV.kaihou,S.vals.kaihou_role,S.vals.kaihou_act)},{when:function(){return !!S.vals.kaihou_role},after:function(){eventAfter('kaihou')}}),
 st("puppet_growth","咒骸制作·2次·成长","时间线 / 成长",D.puppetGrowth,{when:function(){return hasAdv('咒骸制作')}}),
-st("domain_count","领域展开·目前累计次数","时间线 / 领域",D.domainCount),
-st("ten_shadows","特殊事件·宿傩能否抢到十影","时间线 / 决战",function(){return tenShadowsOpts()},{when:function(){return eventOpen('死灭回游时期')||/五条被封印/.test(S.vals.shibuya_result||'')}}),
-st("shinjuku_role","新宿决战·你的立场","事件 / 新宿决战",function(){return rolePool(EV.shinjuku)},{when:function(){return eventOpen('新宿决战时期')},after:function(v){S.vals.final_faction=/五条|平民/.test(v)?'高专方':(/宿傩/.test(v)?'宿傩方':'第三方')}}),
-st("shinjuku_tactic","新宿决战·打法","事件 / 新宿决战",D.shinjukuTactics,{when:function(){return eventOpen('新宿决战时期')&&!!S.vals.shinjuku_role}}),
-st("shinjuku_act","新宿决战·关键行动","事件 / 新宿决战",function(){return shinjukuActs()},{when:function(){return eventOpen('新宿决战时期')&&!!S.vals.shinjuku_role},after:function(v){S.vals.insert=/记录|旁观|保存/.test(v)?'否（看爽了）':'是（等很久了，开启三方混战！）'}}),
-st("shinjuku_result","新宿决战·结果","事件 / 新宿决战",function(){return shinjukuResults()},{when:function(){return eventOpen('新宿决战时期')&&!!S.vals.shinjuku_role}}),
-st("initial_win","初始胜率","时间线 / 决战",D.winInitial,{when:function(){return eventOpen('新宿决战时期')}}),
-st("battle_gate","新宿决战","时间线 / 决战",null,{battle:true,when:function(){return eventOpen('新宿决战时期')}}),
-st("after_curse","咒灵主角胜·战后","结局 / 68年后",D.afterCurse,{when:function(){return S.vals.final_faction==="第三方"||S.vals.identity==="咒灵"}}),
-st("live68","是否活到68年后","结局 / 68年后",D.live68,{when:function(){return S.vals.time!=='68年后外传'}}),
-st("post68_role","68年后·你的选择","事件 / 68年后",function(){return rolePool(EV.post68)},{when:post68Open}),
-st("post68_act","68年后·关键行动","事件 / 68年后",function(){return EV.post68.act[S.vals.post68_role]||[]},{when:function(){return post68Open()&&S.vals.post68_role}}),
-st("post68_result","68年后·结果","事件 / 68年后",function(){return actResults(EV.post68,S.vals.post68_role,S.vals.post68_act)},{when:function(){return post68Open()&&S.vals.post68_role}}),
-st("where68","68年后·在哪里","结局 / 68年后",D.where68,{when:post68Open}),
-st("fight68","68年后是否参与战斗","结局 / 68年后",D.fight68,{when:post68Open}),
-st("rep68","68年后声望","结局 / 68年后",D.rep68,{when:post68Open})
+st("domain_count","领域展开·目前累计次数","时间线 / 领域",D.domainCount,{when:function(){return hasAdv('领域展开')}}),
+st("ten_shadows","特殊事件·宿傩能否抢到十影","时间线 / 决战",function(){return tenShadowsOpts()},{when:function(){return S.vals.time==='新宿决战时期'||/^是/.test(S.vals.culling_open||'')||/五条被封印/.test(S.vals.shibuya_result||'')||!!(S.flags&&S.flags['五条被封印'])}}),
+st("shinjuku_occur","新宿决战·是否发生","事件 / 新宿决战",["是（五条已归，决战开始）","是（五条未归，宿傩独走）","否（决战被推迟）"],{when:function(){applyWorldDefaults();if(!eventOpen('新宿决战时期'))return false;if(S.vals.time==='新宿决战时期')return true;if(S.flags&&(S.flags['五条解封']||S.flags['五条获救']))return true;if(/五条解封|解封失败|天使被夺/.test(S.vals.kaihou_result||''))return true;return /^是/.test(S.vals.culling_open||'')||S.vals.shibuya_occur==='是（发生）'||!!(S.flags&&(S.flags['宿傩标记']||S.flags['宿傩入场']))}}),
+st("shinjuku_role","决战前夜·你的阵营","事件 / 新宿决战",function(){return rolePool(EV.shinjuku)},{when:function(){return eventOpen('新宿决战时期')&&/^是/.test(S.vals.shinjuku_occur||'')},after:function(v){S.vals.final_faction=/五条|平民/.test(v)?'高专方':(/宿傩/.test(v)?'宿傩方':'第三方')}}),
+st("shinjuku_tactic","决战前夜·打法","事件 / 新宿决战",D.shinjukuTactics,{when:function(){return eventOpen('新宿决战时期')&&/^是/.test(S.vals.shinjuku_occur||'')&&!!S.vals.shinjuku_role},after:function(v){S.vals.insert=/记录|旁观|保存/.test(v)?'否（看爽了）':'是（等很久了，开启三方混战！）'}}),
+st("sj1_role","新宿·五条 vs 宿傩：你的立场","事件 / 新宿决战",function(){return rolePool(EV.sj1)},{when:function(){return eventOpen('新宿决战时期')&&/^是/.test(S.vals.shinjuku_occur||'')}}),
+st("sj1_act","新宿·五条 vs 宿傩·关键行动","事件 / 新宿决战",function(){return EV.sj1.act[S.vals.sj1_role]||[]},{when:function(){return !!S.vals.sj1_role}}),
+st("sj1_result","新宿·五条 vs 宿傩·结果","事件 / 新宿决战",function(){return actResults(EV.sj1,S.vals.sj1_role,S.vals.sj1_act)},{when:function(){return !!S.vals.sj1_role},after:function(){eventAfter('sj1')}}),
+st("sj2_role","新宿·车轮战：你的立场","事件 / 新宿决战",function(){return rolePool(EV.sj2)},{when:function(){return eventOpen('新宿决战时期')&&(/五条败|宿傩重创|魔虚罗适应/.test(S.vals.sj1_result||''))}}),
+st("sj2_act","新宿·车轮战·关键行动","事件 / 新宿决战",function(){return EV.sj2.act[S.vals.sj2_role]||[]},{when:function(){return !!S.vals.sj2_role}}),
+st("sj2_result","新宿·车轮战·结果","事件 / 新宿决战",function(){return actResults(EV.sj2,S.vals.sj2_role,S.vals.sj2_act)},{when:function(){return !!S.vals.sj2_role},after:function(){eventAfter('sj2')}}),
+st("sj3_role","新宿·虎杖终局：你的立场","事件 / 新宿决战",function(){return rolePool(EV.sj3)},{when:function(){return eventOpen('新宿决战时期')&&!!S.vals.sj2_result}}),
+st("sj3_act","新宿·虎杖终局·关键行动","事件 / 新宿决战",function(){return EV.sj3.act[S.vals.sj3_role]||[]},{when:function(){return !!S.vals.sj3_role}}),
+st("sj3_result","新宿·虎杖终局·结果","事件 / 新宿决战",function(){return actResults(EV.sj3,S.vals.sj3_role,S.vals.sj3_act)},{when:function(){return !!S.vals.sj3_role},after:function(){eventAfter('sj3')}}),
+st("initial_win","初始胜率","时间线 / 决战",D.winInitial,{when:function(){return eventOpen('新宿决战时期')&&/^是/.test(S.vals.shinjuku_occur||'')}}),
+st("battle_gate","新宿决战","时间线 / 决战",null,{battle:true,when:function(){return eventOpen('新宿决战时期')&&/^是/.test(S.vals.shinjuku_occur||'')&&!/五条胜|虎杖胜/.test((S.vals.sj1_result||'')+(S.vals.sj3_result||''))}})
 ];
-// 开局先抽「降临身份」，再抽身体与外貌；时间线、地点等放到后面；三选一抽牌只保留决战打法。
-(function(){
-  var first=["identity","identity_branch","body","face","face_branch","hair","eye","gender","age"];
-  FLOW.sort(function(a,b){
-    var ia=first.indexOf(a.key),ib=first.indexOf(b.key);
-    ia=ia<0?99:ia;ib=ib<0?99:ib;
-    return ia-ib;
-  });
-})();
+// 抽取顺序：身份 → 时间 → 地点 → 年龄 → 身份特殊盘 → 身体/外貌/性格 → 爱好 → 术式 → 面板 → 领域 → 特殊天赋 → 社交 → 等级 → 时间事件。
+var FLOW_RANK={
+  identity:1,identity_branch:2,
+  fear:3,birth:4,intel:5,growthcap:6,curse_law:7,
+  time:10,era_branch:11,
+  place:12,place_branch:13,
+  age:14,identity_clan:15,gender:16,face:17,face_branch:18,moral:19,moral_branch:20,height:21,hair:22,eye:23,personality:24,hobby_count:25,
+  tech_gate:30,tech_branch:31,clan_inherit:32,
+  energy:35,control:36,taijutsu:37,body:38,eff:39,talent:40,
+  adv_count:41,
+  domain_type:42,domain_fx_count:43,domain_branch:44,
+  corpse_count:45,tool_count:46,tool_branch:47,
+  special_talent:48,special_talent_pick:49,
+  social_who:50,social_bond:51,social_view:52,
+  grade:53,grade_branch:54,
+  modern_full:63,full_growth:64,modern_adv:65,faction:66,faction_branch:67,invite:68,accept:69,  heian_role:69.1,heian_act:69.2,heian_result:69.3,star_occur:70,hidden:71,activity1:72,star_role:73,star_act:74,star_result:75,yuzhe_role:76,yuzhe_act:77,yuzhe_result:78,
+  zero_occur:80,hyakki:81,activity2:82,zero_role:83,zero_act:84,zero_result:85,kaishu_role:86,kaishu_act:87,kaishu_result:88,rika_role:88.1,rika_act:88.2,rika_result:88.3,
+  nyugaku_role:89,nyugaku_act:89.1,nyugaku_result:89.2,school_occur:90,main_event:91,activity3:92,school_role:93,school_act:94,school_result:95,koryu_role:96,koryu_act:97,koryu_result:98,hashi_role:99,hashi_act:100,hashi_result:101,
+  shibuya_occur:102,shibuya:103,shibuya_role:104,shibuya_act:105,shibuya_result:106,tengen_role:107,tengen_act:108,tengen_result:109,
+  culling_open:110,culling_join:111,crules_role:112,crules_act:113,crules_result:114,culling_role:115,culling_act:116,culling_place:117,culling_count:118,culling_foes:119,culling_result:120,kaihou_role:121,kaihou_act:122,kaihou_result:123,
+  puppet_growth:124,domain_count:125,ten_shadows:126,
+  shinjuku_occur:129,shinjuku_role:130,shinjuku_tactic:131,sj1_role:132,sj1_act:133,sj1_result:134,sj2_role:135,sj2_act:136,sj2_result:137,sj3_role:138,sj3_act:139,sj3_result:140,initial_win:143,battle_gate:144
+};
+FLOW.sort(function(a,b){var ia=FLOW_RANK[a.key],ib=FLOW_RANK[b.key];ia=ia==null?999:ia;ib=ib==null?999:ib;return ia-ib});
 var POST_FLOW=[
-st("after_curse","咒灵主角胜·战后","结局 / 战后",D.afterCurse,{when:function(){return S.vals.identity==="咒灵"||S.vals.final_faction==="第三方"}}),
+st("after_curse","决战后的世界","结局 / 战后",D.afterCurse,{when:function(){return !!(S.battle&&!S.battle.skipped&&S.battle.final)&&(S.vals.final_faction==="第三方"||(curse()&&/主角/.test(S.battle.final||'')))}}),
 st("battle_after","决战后的处置","分支 / 战后",function(){var a=BCH.battleAfter.slice();if(S.flags['宿傩标记'])a.unshift('接管宿傩的残党');if(S.flags['高专记录'])a.unshift('被高专推上台前');return a},{when:function(){return S.battle&&!S.battle.skipped},branchKey:'battleAfter'}),
-st("ending_branch","你给世界留下的东西","分支 / 结局",function(){var a=BCH.ending.slice();if(S.flags['宿傩标记'])a.unshift('成为宿傩的继承者');if(S.flags['高专记录'])a.unshift('被写进高专教科书');if(S.flags['羂索注视'])a.unshift('被羂索写进下一局');return a},{branchKey:'ending'}),
-st("live68","是否活到68年后","结局 / 68年后",D.live68,{when:function(){return S.vals.time!=='68年后外传'}}),
+st("live68","是否活到68年后","结局 / 68年后",D.live68,{when:function(){return S.vals.time!=='68年后外传'&&S.vals.time!=='平安时代'&&!isDead()}}),
 st("post68_role","68年后·你的选择","事件 / 68年后",function(){return rolePool(EV.post68)},{when:post68Open}),
 st("post68_act","68年后·关键行动","事件 / 68年后",function(){return EV.post68.act[S.vals.post68_role]||[]},{when:function(){return post68Open()&&S.vals.post68_role}}),
-st("post68_result","68年后·结果","事件 / 68年后",function(){return actResults(EV.post68,S.vals.post68_role,S.vals.post68_act)},{when:function(){return post68Open()&&S.vals.post68_role}}),
+st("post68_result","68年后·结果","事件 / 68年后",function(){return actResults(EV.post68,S.vals.post68_role,S.vals.post68_act)},{when:function(){return post68Open()&&S.vals.post68_role},after:function(){eventAfter('post68')}}),
+st("next68_role","68年后·新一代：你的立场","事件 / 68年后",function(){return rolePool(EV.next68)},{when:function(){return post68Open()&&!!S.vals.post68_result}}),
+st("next68_act","68年后·新一代·关键行动","事件 / 68年后",function(){return EV.next68.act[S.vals.next68_role]||[]},{when:function(){return post68Open()&&!!S.vals.next68_role}}),
+st("next68_result","68年后·新一代·结果","事件 / 68年后",function(){return actResults(EV.next68,S.vals.next68_role,S.vals.next68_act)},{when:function(){return post68Open()&&!!S.vals.next68_role},after:function(){eventAfter('next68')}}),
 st("where68","68年后·在哪里","结局 / 68年后",D.where68,{when:post68Open}),
 st("fight68","68年后是否参与战斗","结局 / 68年后",D.fight68,{when:post68Open}),
-st("rep68","68年后声望","结局 / 68年后",D.rep68,{when:post68Open})
+st("rep68","68年后声望","结局 / 68年后",D.rep68,{when:post68Open}),
+st("ending_branch","你给世界留下的东西","分支 / 结局",function(){var a=BCH.ending.slice();if(S.flags['宿傩标记'])a.unshift('成为宿傩的继承者');if(S.flags['高专记录'])a.unshift('被写进高专教科书');if(S.flags['教科书'])a.unshift('成为教科书里的人');if(S.flags['传承'])a.unshift('把咒术传给下一代');if(S.flags['羂索注视'])a.unshift('被羂索写进下一局');return a},{branchKey:'ending'})
 ];
 var LIB=[
-["穿越后的初始身份",D.identity],["由什么恐惧诞生的·咒灵",D.fear],["诞生时什么状态·咒灵",D.birth],["智力·咒灵",D.intel],["成长上限·咒灵",D.growth],["穿越后的时间点",D.time],["穿越后的地点",D.place],["穿越后的性别",D.gender],["穿越后的年龄",D.age],["性格",D.personality],["穿越后的颜值",D.face],["发色",D.hair],["瞳色",D.eye],["道德水平",D.moral],["爱好",D.hobby],["爱好对应的水平",collect(D.hobbyLevel)],["人类侧好感对象",["天内理子","五条悟","夏油杰","乙骨忧太","祈本里香","虎杖悠仁","伏黑惠","真人","羂索","秤金次","日车宽见","鹿紫云一","钉崎野蔷薇","禅院真希","狗卷棘","胖达","七海建人","东堂葵","伏黑甚尔"]],["角色对主角的好感",D.bond],["主角对好感对象的看法",D.view],["生得术式判定",["有／无","咒灵固定2次"]],["术式来源",["自定义术式（75%）","原著术式（25%）"]],["原著术式池",D.originTech],["术式类型·自定义",D.techType],["术式风格·自定义",D.techStyle],["术式效果·自定义",D.techEffect],["术式咒力要求",D.techCost],["术式全方位威力",D.techPower],["咒力总量",D.energy],["咒力操纵",D.control],["体术水平",D.taijutsu],["基础体质",D.body],["咒力效率",D.eff],["天赋",D.talent],["高级技巧数量",D.advCount],["会哪个高级技巧",D.advList],["领域类型",D.domainType],["领域效果数量",D.domainFxCount],["领域效果",D.domainFx],["咒骸数量",D.corpseCount],["咒骸外形",D.corpseShape],["咒骸实力",D.corpsePower],["咒具数量",D.toolCount],["咒具类型",D.toolType],["咒具分级",D.toolGrade],["咒具效果",D.toolEffect],["是否有特殊天赋",D.special],["特殊天赋的具体内容",D.specialTalent],["等级评定",D.grade],["400年前·是否前往日本",D.go400],["400年前·遇见事件数",D.event400Count],["400年前·事件",D.event400],["遇见六眼·是否发生战斗",D.battleYesNo],["遇见鹿紫云一·是否使用幻兽琥珀",D.kashimoPhantom],["时间成长·到现代",D.timeGrowth],["现代·是否成长为完全体",D.modernFull],["完全体·能力成长",D.fullGrowth],["来到现代·阵营",D.faction],["羂索邀请",D.invite],["羂索邀请·是否答应",D.accept],["怀玉·是否参与",D.hidden],["0卷·是否参与",D.hyakki],["少年院·是否参与",D.mainEvent],["涩谷·是否参与",D.shibuya],["死灭回游·是否开启",D.cullingOpen],["死灭回游·是否参与",D.cullingJoin],["死灭回游·地点",D.cullingPlace],["死灭回游·对手数",D.cullingCount],["死灭回游·对手",D.cullingFoes],["咒骸制作成长",D.puppetGrowth],["领域展开累计次数",D.domainCount],["宿傩能否抢到十影",D.tenShadows],["决战阵营",D.finalFaction],["新宿决战·打法",D.shinjukuTactics],["是否插入五宿对决",D.insert],["初始胜率",D.winInitial],["出招数",D.fightMoveCount],["战斗盘·宿傩",D.sukunaMoves],["战斗盘·五条悟",D.gojoMoves],["战斗盘·主角",D.mcMoves],["领域对抗胜者",D.domainWinner],["领域对抗效果",D.domainResult],["战斗盘·胜负",D.battleWinner],["是否有人死亡",D.death],["伤势·宿傩",D.sukunaInjury],["魔虚罗是否存活",D.mahoragaAlive],["魔虚罗适应无下限",D.mahoragaAdapt],["魔虚罗适应主角术式",D.mahoragaAdapt],["伤势·主角",D.mcInjuryBattle],["主角成长",D.mcGrowthBattle],["主角咒骸是否存活",D.mcCorpseAlive],["伤势·五条",D.gojoInjuryBattle],["五条成长",D.gojoGrowthBattle],["再战高专",D.rematchHigh],["再战高专·少数不降",D.rematchFew],["咒灵主角胜·战后",D.afterCurse],["是否活到68年后",D.live68],["68年后·在哪里",D.where68],["68年后是否参与战斗",D.fight68],["68年后声望",D.rep68],
-["身份带来的因果",collect(BCH.identity)],["咒灵进食方式",BCH.curse],["时代带来的因果",collect(BCH.era)],["地点带来的势力与地形",collect(BCH.place)],["颜值带来的社会反应",collect(BCH.face)],["道德带来的立场",collect(BCH.moral)],["多术式副作用",BCH.tech],["领域代价与破绽",collect(BCH.domain)],["咒具与主人的关系",BCH.tool],["等级带来的责任",BCH.grade],["阵营任务",collect(BCH.faction)],["怀玉·立场",EV.star.role.concat(EV.star.roleBy.curse)],["怀玉·关键行动",collect(EV.star.act)],["怀玉·结果",EV.star.result],["0卷·立场",EV.zero.role.concat(EV.zero.roleBy.curse)],["0卷·关键行动",collect(EV.zero.act)],["0卷·结果",EV.zero.result],["少年院·立场",EV.school.role.concat(EV.school.roleBy.curse)],["少年院·关键行动",collect(EV.school.act)],["少年院·结果",EV.school.result],["涩谷·立场",EV.shibuya.role.concat(EV.shibuya.roleBy.curse)],["涩谷·关键行动",collect(EV.shibuya.act)],["涩谷·结果",EV.shibuya.result],["死灭·角色",EV.culling.role],["死灭·关键行动",collect(EV.culling.act)],["死灭·结果",EV.culling.result],["新宿·立场",EV.shinjuku.role.concat(EV.shinjuku.roleBy.curse)],["新宿·关键行动",collect(EV.shinjuku.act)],["新宿·结果",EV.shinjuku.result],["68年后·选择",EV.post68.role],["68年后·关键行动",collect(EV.post68.act)],["68年后·结果",EV.post68.result],["决战后的处置",BCH.battleAfter],["世界留下的东西",BCH.ending],["咒灵同伴好感对象",["真人","漏瑚","花御","陀艮","夏油杰"]]
+["穿越后的初始身份",D.identity],["由什么恐惧诞生的·咒灵",D.fear],["诞生时什么状态·咒灵",D.birth],["智力·咒灵",D.intel],["成长上限·咒灵",D.growth],["穿越后的时间点",D.time],["穿越后的地点",D.place],["穿越后的性别",D.gender],["穿越后的年龄",D.age],["性格",D.personality],["穿越后的颜值",D.face],["发色",D.hair],["瞳色",D.eye],["道德水平",D.moral],["身高",D.height],["爱好",D.hobby],["爱好数量",D.hobbyCount],["高层家族",D.clan],["家传术式",D.inherit],["事件是否发生",D.eventOccur],["事件是否参与",D.eventJoin],["事件伤势",D.eventInjury],["事件成长",D.eventGrowth],["高层社交对象",["五条悟","五条家","夏油杰","高层"]],["爱好对应的水平",collect(D.hobbyLevel)],["人类侧好感对象",["天内理子","五条悟","夏油杰","乙骨忧太","祈本里香","虎杖悠仁","伏黑惠","真人","羂索","秤金次","日车宽见","鹿紫云一","钉崎野蔷薇","禅院真希","狗卷棘","胖达","七海建人","东堂葵","伏黑甚尔"]],["角色对主角的好感",D.bond],["主角对好感对象的看法",D.view],["生得术式判定",["有／无","咒灵固定2次"]],["术式来源",["自定义术式（75%）","原著术式（25%）"]],["原著术式池",D.originTech],["术式类型·自定义",D.techType],["术式风格·自定义",D.techStyle],["术式效果·自定义",D.techEffect],["术式咒力要求",D.techCost],["术式全方位威力",D.techPower],["咒力总量",D.energy],["咒力操纵",D.control],["体术水平",D.taijutsu],["基础体质",D.body],["咒力效率",D.eff],["天赋",D.talent],["高级技巧数量",D.advCount],["会哪个高级技巧",D.advList],["领域类型",D.domainType],["领域效果数量",D.domainFxCount],["领域效果",D.domainFx],["咒骸数量",D.corpseCount],["咒骸外形",D.corpseShape],["咒骸实力",D.corpsePower],["咒具数量",D.toolCount],["咒具类型",D.toolType],["咒具分级",D.toolGrade],["咒具效果",D.toolEffect],["是否有特殊天赋",D.special],["特殊天赋的具体内容",D.specialTalent],["等级评定",D.grade],["现代·是否成长为完全体",D.modernFull],["完全体·能力成长",D.fullGrowth],["来到现代·阵营",D.faction],["羂索邀请",D.invite],["羂索邀请·是否答应",D.accept],["怀玉·是否参与",D.hidden],["0卷·是否参与",D.hyakki],["少年院·是否参与",D.mainEvent],["涩谷·是否参与",D.shibuya],["死灭回游·是否开启",D.cullingOpen],["死灭回游·是否参与",D.cullingJoin],["死灭回游·地点",D.cullingPlace],["死灭回游·对手数",D.cullingCount],["死灭回游·对手",D.cullingFoes],["咒骸制作成长",D.puppetGrowth],["领域展开累计次数",D.domainCount],["宿傩能否抢到十影",D.tenShadows],["决战阵营",D.finalFaction],["新宿决战·打法",D.shinjukuTactics],["是否插入五宿对决",D.insert],["初始胜率",D.winInitial],["出招数",D.fightMoveCount],["战斗盘·宿傩",D.sukunaMoves],["战斗盘·五条悟",D.gojoMoves],["战斗盘·主角",D.mcMoves],["领域对抗胜者",D.domainWinner],["领域对抗效果",D.domainResult],["战斗盘·胜负",D.battleWinner],["是否有人死亡",D.death],["伤势·宿傩",D.sukunaInjury],["魔虚罗是否存活",D.mahoragaAlive],["魔虚罗适应无下限",D.mahoragaAdapt],["魔虚罗适应主角术式",D.mahoragaAdapt],["伤势·主角",D.mcInjuryBattle],["主角成长",D.mcGrowthBattle],["主角咒骸是否存活",D.mcCorpseAlive],["伤势·五条",D.gojoInjuryBattle],["五条成长",D.gojoGrowthBattle],["再战高专",D.rematchHigh],["再战高专·少数不降",D.rematchFew],["咒灵主角胜·战后",D.afterCurse],["是否活到68年后",D.live68],["68年后·在哪里",D.where68],["68年后是否参与战斗",D.fight68],["68年后声望",D.rep68],
+["咒灵进食方式",BCH.curse],["怀玉·立场",EV.star.role.concat(EV.star.roleBy.curse)],["怀玉·关键行动",collect(EV.star.act)],["怀玉·结果",EV.star.result],["0卷·立场",EV.zero.role.concat(EV.zero.roleBy.curse)],["0卷·关键行动",collect(EV.zero.act)],["0卷·结果",EV.zero.result],["少年院·立场",EV.school.role.concat(EV.school.roleBy.curse)],["少年院·关键行动",collect(EV.school.act)],["少年院·结果",EV.school.result],["涩谷·立场",EV.shibuya.role.concat(EV.shibuya.roleBy.curse)],["涩谷·关键行动",collect(EV.shibuya.act)],["涩谷·结果",EV.shibuya.result],["死灭·角色",EV.culling.role.concat(EV.culling.roleBy.curse)],["死灭·关键行动",collect(EV.culling.act)],["死灭·结果",EV.culling.result],["新宿·立场",EV.shinjuku.role.concat(EV.shinjuku.roleBy.curse)],["新宿·关键行动",collect(EV.shinjuku.act)],["新宿·结果",EV.shinjuku.result],["68年后·选择",EV.post68.role],["68年后·关键行动",collect(EV.post68.act)],["68年后·结果",EV.post68.result],["怀玉·玉折·立场",EV.yuzhe.role.concat(EV.yuzhe.roleBy.curse)],["怀玉·玉折·关键行动",collect(EV.yuzhe.act)],["怀玉·玉折·结果",EV.yuzhe.result],["羂索接管·立场",EV.kaishu.role.concat(EV.kaishu.roleBy.curse)],["羂索接管·关键行动",collect(EV.kaishu.act)],["羂索接管·结果",EV.kaishu.result],["京都姊妹校·立场",EV.koryu.role.concat(EV.koryu.roleBy.curse)],["京都姊妹校·关键行动",collect(EV.koryu.act)],["京都姊妹校·结果",EV.koryu.result],["八十八桥·立场",EV.hashi.role.concat(EV.hashi.roleBy.curse)],["八十八桥·关键行动",collect(EV.hashi.act)],["八十八桥·结果",EV.hashi.result],["死灭规则·立场",EV.crules.role.concat(EV.crules.roleBy.curse)],["死灭规则·关键行动",collect(EV.crules.act)],["死灭规则·结果",EV.crules.result],["狱门疆解封·立场",EV.kaihou.role.concat(EV.kaihou.roleBy.curse)],["狱门疆解封·关键行动",collect(EV.kaihou.act)],["狱门疆解封·结果",EV.kaihou.result],["新宿·五条vs宿傩·立场",EV.sj1.role.concat(EV.sj1.roleBy.curse)],["新宿·五条vs宿傩·关键行动",collect(EV.sj1.act)],["新宿·五条vs宿傩·结果",EV.sj1.result],["新宿·车轮战·立场",EV.sj2.role.concat(EV.sj2.roleBy.curse)],["新宿·车轮战·关键行动",collect(EV.sj2.act)],["新宿·车轮战·结果",EV.sj2.result],["新宿·虎杖终局·立场",EV.sj3.role.concat(EV.sj3.roleBy.curse)],["新宿·虎杖终局·关键行动",collect(EV.sj3.act)],["新宿·虎杖终局·结果",EV.sj3.result],["68年后·新一代·立场",EV.next68.role.concat(EV.next68.roleBy.curse)],["68年后·新一代·关键行动",collect(EV.next68.act)],["68年后·新一代·结果",EV.next68.result],["平安·宿傩时代·立场",EV.heian.role.concat(EV.heian.roleBy.curse)],["平安·宿傩时代·关键行动",collect(EV.heian.act)],["平安·宿傩时代·结果",EV.heian.result],["天元与结界·立场",EV.tengen.role.concat(EV.tengen.roleBy.curse)],["天元与结界·关键行动",collect(EV.tengen.act)],["天元与结界·结果",EV.tengen.result],["里香成佛后·立场",EV.rika.role.concat(EV.rika.roleBy.curse)],["里香成佛后·关键行动",collect(EV.rika.act)],["里香成佛后·结果",EV.rika.result],["虎杖入学·立场",EV.nyugaku.role.concat(EV.nyugaku.roleBy.curse)],["虎杖入学·关键行动",collect(EV.nyugaku.act)],["虎杖入学·结果",EV.nyugaku.result],["决战后的处置",BCH.battleAfter],["世界留下的东西",BCH.ending],["咒灵同伴好感对象",["真人","漏瑚","花御","陀艮","夏油杰"]]
 ];
 
 var S={vals:{},hist:[],tech:[],adv:[],corpses:[],tools:[],events:[],domainFx:[],snaps:{},battleDone:false,postStarted:false,battle:null,power:0,powerLog:[],bonus:0,mods:{},flags:{},branches:[],picks:null,runId:0,generation:1,inherit:null,lineage:[],rankAwarded:{}};
@@ -1182,7 +1649,13 @@ var palette=['#ffe08a','#ffb3a7','#bfe3d0','#a9d6f5','#d7c4f0','#ffd0e0','#f5d6a
 function pad(n){return n<10?'0'+n:String(n)}
 function norm(v){return String(v==null?'':v).replace(/[（）()]/g, function(x){return x==='（'?'(':')'})}
 function shortLabel(s){s=String(s).replace(/\s+/g,'');return s}
-function getOpts(step){if(!step)return[];var o=step.opts;if(typeof o==='function')o=o();return o||[]}
+function eventOccurWeights(opts){
+  if(!opts||opts.length!==2)return null;
+  if(opts[0]!=='是（发生）'||opts[1]!=='否（未发生）')return null;
+  if(S.vals.time==='68年后外传')return null;
+  return [.9,.1];
+}
+function getOpts(step){if(!step)return[];var o=step.opts;if(typeof o==='function')o=o();o=o||[];var w=eventOccurWeights(o);if(w)step.weights=w;return o}
 function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 var RANK_KEY='jujutsu_wheel_rank_v1';
 function readRank(){try{var x=JSON.parse(localStorage.getItem(RANK_KEY)||'{}');return {exp:Math.max(0,+x.exp||0)}}catch(e){return {exp:0}}}
@@ -1288,12 +1761,22 @@ function renderPower(){
     else el.innerHTML=powerHtml({tag:'FINAL'});
   });
 }
+function deviationText(){
+  var keys=Object.keys(S.flags||{}).filter(function(k){return k.indexOf('偏离：')===0});
+  return keys.map(function(k){return k.slice(3)}).join('；');
+}
+function canonRate(){
+  if(S.vals.time==='现代日常'||S.vals.time==='68年后外传')return '番外线';
+  var d=Object.keys(S.flags||{}).filter(function(k){return k.indexOf('偏离：')===0}).length;
+  return Math.max(0,100-d*14)+'% · 偏离 '+d+' 项';
+}
 function isDead(){
   var v=S.vals||{};
-  return v.injury==='死亡'||v.death==='是'||v.rematch_high==='负（死亡）'||(S.battle&&S.battle.mcDead);
+  return v.injury==='死亡'||v.death==='是'||v.rematch_high==='负（死亡）'||(S.battle&&S.battle.mcDead)||(S.flags&&(S.flags['濒死']||S.flags['事件濒死']));
 }
 function migrateVals(v){
   v=(v&&typeof v==='object')?v:{};
+  if(v.accept&&/^是/.test(v.accept)&&v.faction==='加入高专方'&&!v.hidden)v.hidden='是（参与）';
   if(v.yuhito_role!=null&&v.star_role==null)v.star_role=v.yuhito_role;
   if(v.yuhito_act!=null&&v.star_act==null)v.star_act=v.yuhito_act;
   if(v.yuhito_result!=null&&v.star_result==null)v.star_result=v.yuhito_result;
@@ -1307,6 +1790,7 @@ function start(opt){
   runToken++;Q=FLOW.map(function(x){return Object.assign({},x)});cur=null;picked=false;busy=false;techAiPending=false;clearTimeout(techAiTimer);
   S={vals:{},hist:[],tech:[],adv:[],corpses:[],tools:[],events:[],domainFx:[],snaps:{},battleDone:false,postStarted:false,battle:null,power:opt.power||0,powerLog:(opt.powerLog||[]).slice(),bonus:0,mods:{},flags:{},branches:[],lastFx:null,picks:normalizePicks(opt.picks||{}),runId:Date.now(),generation:opt.generation||1,inherit:opt.inherit||null,lineage:(opt.lineage||[]).slice(),rankAwarded:{run:false,export:false,ai:false}};
   B=null;bActor='mc';bRot=0;bBusy=false;mainRot=0;mainSel=-1;updateRankBadge();setView('wheel');advance();
+  if(typeof musicRandom==='function'&&MUSIC.ready)musicRandom();
 }
 var SAVE_KEY='jujutsu_wheel_saves_v1';
 function readSaves(){try{var a=JSON.parse(localStorage.getItem(SAVE_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
@@ -1328,6 +1812,7 @@ function loadSave(id){
   runToken++;Q=[];cur=null;picked=true;busy=false;B=null;
   S={vals:migrateVals(JSON.parse(JSON.stringify(x.vals||{}))),hist:JSON.parse(JSON.stringify(x.hist||[])),tech:JSON.parse(JSON.stringify(x.tech||[])),adv:JSON.parse(JSON.stringify(x.adv||[])),corpses:JSON.parse(JSON.stringify(x.corpses||[])),tools:JSON.parse(JSON.stringify(x.tools||[])),events:JSON.parse(JSON.stringify(x.events||[])),domainFx:JSON.parse(JSON.stringify(x.domainFx||[])),snaps:JSON.parse(JSON.stringify(x.snaps||{})),battleDone:!!x.battleDone,postStarted:!!x.postStarted,battle:x.battle?JSON.parse(JSON.stringify(x.battle)):null,mods:JSON.parse(JSON.stringify(x.mods||{})),flags:JSON.parse(JSON.stringify(x.flags||{})),power:x.power||0,powerLog:JSON.parse(JSON.stringify(x.powerLog||[])),bonus:x.bonus||0,picks:normalizePicks(x.picks||{}),runId:Date.now(),generation:x.gen||1,inherit:x.inherit?JSON.parse(JSON.stringify(x.inherit)):null,lineage:JSON.parse(JSON.stringify(x.lineage||[])),rankAwarded:JSON.parse(JSON.stringify(x.rankAwarded||{run:false,export:false,ai:false}))};
   S.snaps.final=S.snaps.final||buildStats();mainRot=0;mainSel=-1;updateRankBadge();
+  musicSyncTime(S.vals.time||'');
   if(leftChip)leftChip.hidden=true;
   setView('panel');renderQuick();renderRecent();renderPanel();
   if(saveDialog.open)saveDialog.close();
@@ -1339,12 +1824,12 @@ function advance(){
   var s=nextValid();
   if(!s){if(!S.postStarted){Q=POST_FLOW.map(function(x){return Object.assign({},x)});S.postStarted=true;advance();return}openPanel();return}
   if(s.battle){enterBattle();return}
-  cur=s;picked=false;busy=false;currentOpts=getOpts(cur);choiceMode=isChoiceStep(cur);seedMode=cur.key==='tech_seed';if(choiceMode)currentCards=buildPickCards(cur);renderStep();
+  cur=s;picked=false;busy=false;choiceMode=false;seedMode=false;currentOpts=getOpts(cur);currentCards=[];pickHandler=null;renderStep();
 }
 function stepLabel(s){return typeof s.label==='function'?s.label():s.label}
 function updateLeftChip(){
   if(!leftChip)return;
-  var k=cur&&cur.key||'',g=null,groups=[{re:/^adv_pick/,label:'高级技巧'},{re:/^domain_fx/,label:'领域效果'},{re:/^corpse_(shape|power)/,label:'咒骸'},{re:/^tool_(type|grade|effect)/,label:'咒具'},{re:/^tech_(type|style|effect|cost|power)/,label:'术式'},{re:/^event400_pick/,label:'400年前事件'}];
+  var k=cur&&cur.key||'',g=null,groups=[{re:/^adv_pick/,label:'高级技巧'},{re:/^domain_fx/,label:'领域效果'},{re:/^corpse_(shape|power)/,label:'咒骸'},{re:/^tool_(type|grade|effect)/,label:'咒具'},{re:/^tech_(type|style|effect|cost|power)/,label:'术式'}];
   for(var i=0;i<groups.length;i++){if(groups[i].re.test(k)){g=groups[i];break}}
   if(!g){leftChip.hidden=true;return}
   var n=1;Q.forEach(function(s){if(s&&s.key&&g.re.test(s.key))n++});
@@ -1352,34 +1837,32 @@ function updateLeftChip(){
 }
 function renderStep(){
   var opts=currentOpts;
+  var weighted=cur&&cur.weights&&cur.weights.length===opts.length;
   updateLeftChip();
   stageNo.textContent=pad(S.hist.length+1);
   dimTitle.textContent=stepLabel(cur);
-  dimHint.textContent=seedMode?'写一句你想要的术式构想，留空则保留完全随机。':((cur.ch||'命运轮盘')+' · 点击轮盘，决定这一次的结果。');
+  dimHint.textContent=(cur.ch||'命运轮盘')+' · 点击轮盘，决定这一次的结果。';
   stageCount.textContent=pad(S.hist.length+1)+' / '+pad(S.hist.length+1+Q.length);
   var totalSteps=S.hist.length+1+Q.length;progressBar.style.width=Math.min(100,Math.round(S.hist.length/totalSteps*100))+'%';
   wheelChapter.textContent=(cur.ch||'命运轮盘').toUpperCase();
-  wheelCenter.innerHTML=seedMode?'输入<br>构想':(choiceMode?'三选一':'点击<br>旋转');
+  var wtype=document.getElementById('wheelType');if(wtype)wtype.textContent=weighted?'面积=概率':'WHEEL';
+  wheelCenter.innerHTML='点击<br>旋转';
   sideChapter.textContent=cur.ch||'CURRENT DIMENSION';
   sideTitle.textContent=stepLabel(cur);
-  sideMemo.textContent=seedMode?'用 40 字以内描述核心意象。关键词会加权对应术式池，留空就是老随机。':(choiceMode?'跨组抽出三张命运牌：从左到右看后果，选一张，另外两张会进入「放弃的命运」。':'本维度有 '+opts.length+' 个选项。轮盘只是抽取方式，结果会写入档案。');
-  if(seedMode){
-    currentCards=[];pickHandler=chooseSeed;
-    optionList.innerHTML='<div class="seedbox"><input id="seedInput" maxlength="40" placeholder="例如：以影子为媒介的术式"><button data-seed="1">写入构想</button></div>';
-  }else if(choiceMode){
-    renderPick(currentCards,chooseOption);
-  }else{
-    currentCards=[];pickHandler=null;
-    optionList.innerHTML=opts.map(function(o){var dv=powerOf(o);return '<span class="opt">'+escapeHtml(o)+(dv?'<em class="debtag">力'+(dv>0?'+':'')+dv+'</em>':'')+'</span>'}).join('') || '<span class="opt">无选项</span>';
-  }
+  var memo='本维度有 '+opts.length+' 个选项。轮盘只是抽取方式，结果会写入档案。';
+  if(weighted)memo+=' 扇区面积按抽中概率分配。';
+  sideMemo.textContent=memo;
+  currentCards=[];pickHandler=null;
+  var wsum=0;if(weighted)for(var wi=0;wi<cur.weights.length;wi++)wsum+=Math.max(0,+cur.weights[wi]||0);
+  optionList.innerHTML=opts.map(function(o,oi){var dv=powerOf(o);var pc=weighted&&wsum?'<em class="pcttag">'+Math.round(Math.max(0,+cur.weights[oi]||0)/wsum*100)+'%</em>':'';var cross=cur.key==='place'&&/灵界|西姆利亚/.test(o)?'<em class="debtag">联动</em>':'';return '<span class="opt">'+escapeHtml(o)+(dv?'<em class="debtag">力'+(dv>0?'+':'')+dv+'</em>':'')+cross+pc+'</span>'}).join('') || '<span class="opt">无选项</span>';
   renderQuick();renderRecent();
-  resultEl.innerHTML=seedMode?'<div class="rt">SEED / 术式构想</div><div class="rv">可留空</div><div class="rd">写核心意象；命中原著术式名会被拦回原著池。</div>':(choiceMode?'<div class="rt">CHOICE / 三选一</div><div class="rv">请选一张牌</div><div class="rd">点右侧三张卡之一落定，这个维度不抽随机。</div>':'<div class="rt">RESULT</div><div class="rv">等待命运</div><div class="rd">轮盘停下之前，一切都还不算数。</div>');
-  spinBtn.textContent=seedMode?'请在右侧填写':(choiceMode?'请在右侧三选一':'点击旋转');spinBtn.disabled=!!(choiceMode||seedMode);nextBtn.style.display='none';
-  mainSel=-1;drawWheel(wheel,wheelCtx,seedMode?['术式构想']:opts,mainRot,-1);
+  resultEl.innerHTML='<div class="rt">RESULT</div><div class="rv">等待命运</div><div class="rd">轮盘停下之前，一切都还不算数。</div>';
+  spinBtn.textContent='点击旋转';spinBtn.disabled=false;nextBtn.style.display='none';
+  mainSel=-1;drawWheel(wheel,wheelCtx,opts,mainRot,-1,weighted?cur.weights:null);
 }
 function renderQuick(){
   var v=S.vals;
-  var rows=[['身份',v.identity],['时间',v.time],['地点',v.place],['年龄',v.age],['颜值',v.face],['道德',v.moral],['天赋',v.talent],['等级',v.grade],['阵营',v.faction||v.final_faction],['术式构想',(S.picks&&S.picks.tech_seed)||'—'],['世代','第'+((S.generation||1))+'代']];
+  var rows=[['身份',v.identity],['时间',v.time],['地点',v.place],['年龄',v.age],['身高',v.height],['身份特殊',v.identity_clan],['性别',v.gender],['颜值',v.face],['道德',v.moral],['天赋',v.talent],['等级',v.grade],['阵营',v.faction||v.final_faction],['世代','第'+((S.generation||1))+'代']];
   quickStats.innerHTML=rows.map(function(r){return '<div class="statline"><span>'+r[0]+'</span><b>'+escapeHtml(r[1]||'—')+'</b></div>'}).join('');
   renderPower();
 }
@@ -1392,10 +1875,10 @@ function evApply(key,s,add,flag){
   if(ev==='star'){
     if(kind==='role'){if(/受盘星教|雇佣|袭击|盯梢/.test(s)){add('control',2);add('moral',-2);flag('盘星教线')}else if(/被五条.*祓除|当场祓除/.test(s)){add('rep',-2);flag('被五条祓除')}else if(/当道具|吸引五条/.test(s)){add('body',1);add('rep',-1);flag('甚尔道具')}else if(/吞噬|吞掉/.test(s)){add('total',2);add('moral',-2);flag('咒灵吞噬')}else if(/护送|同行/.test(s)){add('rep',2);add('control',1);flag('星浆体护航')}else if(/阻拦/.test(s)){add('body',1);add('rep',1);flag('甚尔交手')}else{add('essence',1);flag('怀玉旁观')}}
     if(kind==='act'){if(/救|保护|藏|带走/.test(s)){add('rep',2);add('moral',1)}if(/反咬|背刺/.test(s)){add('control',2);add('moral',-1)}if(/咒具|咒物|手指/.test(s)){add('essence',2)}if(/离开|放他|放行/.test(s)){add('rep',-1)}}
-    if(kind==='result'){if(/生还/.test(s)){add('rep',3);add('moral',2);flag('理子生还')}else if(/死亡/.test(s)){add('moral',-1);flag('五条暴走')}else if(/动摇/.test(s)){flag('夏油动摇')}else{add('rep',2)}}
+    if(kind==='result'){if(/生还/.test(s)){add('rep',3);add('moral',2);flag('理子生还')}else if(/死亡/.test(s)){add('moral',-1);flag('五条暴走');flag('理子死亡')}else if(/动摇/.test(s)){flag('夏油动摇')}else{add('rep',2)}}
   }
   if(ev==='zero'){
-    if(kind==='role'){if(/加入百鬼夜行|百鬼夜行/.test(s)){add('total',2);add('moral',-2);flag('百鬼夜行')}else if(/反噬夏油/.test(s)){add('control',2);add('total',2);flag('反噬夏油')}else if(/吞噬平民|吞掉|吞食/.test(s)){add('total',1);add('moral',-3);flag('平民吞噬')}else if(/帮乙骨/.test(s)){add('rep',2);flag('乙骨同行')}else if(/帮祈本/.test(s)){add('control',2);flag('里香线')}else if(/夺取/.test(s)){add('essence',2);add('moral',-1);flag('夺物者')}else if(/保护/.test(s)){add('rep',2);add('moral',1);flag('平民救援')}else{add('control',1);flag('百鬼旁观')}}
+    if(kind==='role'){if(/加入百鬼夜行|百鬼夜行/.test(s)){add('total',2);add('moral',-2);flag('百鬼夜行')}else if(/夏油方残党/.test(s)){add('total',2);add('rep',-1);flag('夏油残党')}else if(/反噬夏油/.test(s)){add('control',2);add('total',2);flag('反噬夏油')}else if(/吞噬平民|吞掉|吞食/.test(s)){add('total',1);add('moral',-3);flag('平民吞噬')}else if(/帮乙骨/.test(s)){add('rep',2);flag('乙骨同行')}else if(/帮祈本/.test(s)){add('control',2);flag('里香线')}else if(/夺取/.test(s)){add('essence',2);add('moral',-1);flag('夺物者')}else if(/保护/.test(s)){add('rep',2);add('moral',1);flag('平民救援')}else{add('control',1);flag('百鬼旁观')}}
     if(kind==='act'){if(/救|挡|护送|并肩/.test(s)){add('rep',2);add('moral',1)}if(/吞噬|暴走/.test(s)){add('total',2);add('moral',-2)}if(/抢|夺/.test(s)){add('essence',2)}if(/交易|告密|背刺/.test(s)){add('control',1);add('moral',-2)}}
     if(kind==='result'){if(/夏油败走/.test(s)){add('rep',2);flag('夏油败走')}else if(/乙骨觉醒/.test(s)){add('eff',2);flag('乙骨觉醒')}else if(/里香成佛/.test(s)){add('moral',2);flag('里香成佛')}else{add('essence',3);flag('咒物易主')}}
   }
@@ -1405,7 +1888,7 @@ function evApply(key,s,add,flag){
     if(kind==='result'){if(/虎杖/.test(s)){add('rep',1);flag('虎杖容器')}else if(/主角/.test(s)){add('total',3);flag('主角容器')}else if(/封印/.test(s)){add('control',2);flag('手指封印');flag('手指被封印')}else{add('rep',-2);flag('任务失败')}}
   }
   if(ev==='shibuya'){
-    if(kind==='role'){if(/参与涩谷封锁|封锁/.test(s)){add('total',2);add('moral',-2);flag('涩谷封锁')}else if(/真人改造/.test(s)){add('control',2);add('body',-2);flag('真人改造')}else if(/漏瑚|花御|陀艮|协同/.test(s)){add('total',2);add('control',1);flag('咒灵协同')}else if(/被宿傩.*斩|宿傩顺手/.test(s)){add('rep',-2);add('body',-2);flag('宿傩斩击')}else if(/随五条救人/.test(s)){add('rep',3);add('moral',2);flag('涩谷救援')}else if(/假合作/.test(s)){add('control',2);add('moral',-2);flag('假合作')}else if(/守外围/.test(s)){add('eff',2);flag('结界防守')}else if(/直奔五条/.test(s)){add('rep',2);add('body',-1);flag('救五条')}else if(/夺物/.test(s)){add('essence',2);add('moral',-1);flag('趁乱夺物')}else{add('rep',-2);flag('撤离涩谷')}}
+    if(kind==='role'){if(/参与涩谷封锁|封锁/.test(s)){add('total',2);add('moral',-2);flag('涩谷封锁')}else if(/羂索/.test(s)){add('control',2);flag('羂索线')}else if(/真人改造/.test(s)){add('control',2);add('body',-2);flag('真人改造')}else if(/漏瑚|花御|陀艮|协同/.test(s)){add('total',2);add('control',1);flag('咒灵协同')}else if(/被宿傩.*斩|宿傩顺手/.test(s)){add('rep',-2);add('body',-2);flag('宿傩斩击')}else if(/随五条救人/.test(s)){add('rep',3);add('moral',2);flag('涩谷救援')}else if(/假合作/.test(s)){add('control',2);add('moral',-2);flag('假合作')}else if(/守外围/.test(s)){add('eff',2);flag('结界防守')}else if(/直奔五条/.test(s)){add('rep',2);add('body',-1);flag('救五条')}else if(/夺物/.test(s)){add('essence',2);add('moral',-1);flag('趁乱夺物')}else{add('rep',-2);flag('撤离涩谷')}}
     if(kind==='act'){if(/疏散|保护|挡|救援/.test(s)){add('rep',2);add('moral',1)}if(/反咬|背刺/.test(s)){add('control',2);add('moral',-1)}if(/狱门疆|手指/.test(s)){add('essence',2)}if(/死守|结界/.test(s)){add('eff',1)}if(/撤离|离开/.test(s)){add('rep',-1)}}
     if(kind==='result'){if(/获救/.test(s)){add('rep',3);add('moral',1);flag('五条获救')}else if(/被封印/.test(s)){add('rep',-1);flag('五条被封印')}else if(/夺走狱门疆/.test(s)){add('control',2);add('moral',-2);flag('羂索得手')}else{add('rep',-3);add('moral',-2);flag('涩谷全灭')}}
   }
@@ -1424,6 +1907,76 @@ function evApply(key,s,add,flag){
     if(kind==='act'){if(/接受|朝圣/.test(s)){add('rep',2)}if(/拒绝|清理/.test(s)){add('control',1)}if(/收徒|建学校|教/.test(s)){add('rep',2)}if(/追查|研究|公布/.test(s)){add('control',2)}if(/外星|月球/.test(s)){add('essence',1)}}
     if(kind==='result'){if(/神明/.test(s)){add('rep',3);flag('68神明')}else if(/无人/.test(s)){add('rep',-2);flag('68无名')}else if(/新一代/.test(s)){add('rep',2);flag('68新世代')}else{flag('68咒术消失')}}
   }
+  if(ev==='yuzhe'){
+    if(kind==='role'){if(/陪夏油/.test(s)){add('control',1);flag('夏油同行')}else if(/替五条/.test(s)){add('rep',2);flag('五条善后')}else if(/劝阻/.test(s)){add('moral',2);add('rep',1);flag('劝阻夏油')}else if(/吞食|盘踞/.test(s)){add('total',2);add('moral',-2);flag('玉折咒灵')}else{flag('玉折旁观')}}
+    if(kind==='act'){if(/真相|举报/.test(s)){add('control',2)}if(/劝阻|退路/.test(s)){add('moral',2);add('rep',1)}if(/吞食|占据/.test(s)){add('total',2);add('moral',-2)}if(/告密|汇报/.test(s)){add('control',1);add('rep',-1)}}
+    if(kind==='result'){if(/叛逃/.test(s)){add('rep',-2);add('control',2);flag('夏油叛逃')}else if(/五条成为最强/.test(s)){add('rep',3);flag('五条最强')}else if(/两人分道/.test(s)){add('moral',1);flag('夏油分道')}else{add('rep',-1);flag('夏油通缉')}}
+  }
+  if(ev==='kaishu'){
+    if(kind==='role'){if(/目击/.test(s)){add('control',2);flag('目击缝合线')}else if(/试探/.test(s)){add('control',1);flag('羂索试探')}else if(/残党/.test(s)){add('total',2);flag('百鬼残党')}else if(/吞掉|收编|占用/.test(s)){add('total',2);add('moral',-2);flag('羂索方')}else{add('rep',1);flag('高专告密')}}
+    if(kind==='act'){if(/交易|传话/.test(s)){add('control',2)}if(/跟踪|偷走/.test(s)){add('control',1);add('essence',1)}if(/反咬|开战/.test(s)){add('total',2);add('moral',-1)}if(/报告|围捕/.test(s)){add('rep',2)}}
+    if(kind==='result'){if(/接管/.test(s)){add('control',3);add('moral',-2);flag('羂索注视')}else if(/狱门疆/.test(s)){add('essence',3);flag('狱门疆入手')}else if(/蒙在鼓里/.test(s)){add('control',2);flag('高专被瞒')}else{add('rep',-1);flag('主角被标记')}}
+  }
+  if(ev==='koryu'){
+    if(kind==='role'){if(/东京校/.test(s)){add('rep',1);flag('东京校')}else if(/京都校/.test(s)){add('rep',1);flag('京都校')}else if(/搅局/.test(s)){add('control',2);flag('交流会搅局')}else if(/花御|靶子|吞食/.test(s)){add('total',2);add('moral',-2);flag('交流会咒灵')}else{add('control',1);flag('交流会旁观')}}
+    if(kind==='act'){if(/东堂/.test(s)){add('rep',2);flag('东堂交手')}if(/保护|救/.test(s)){add('moral',2)}if(/偷袭|挑拨/.test(s)){add('control',1);add('moral',-1)}if(/吞食/.test(s)){add('total',2);add('moral',-2)}}
+    if(kind==='result'){if(/东堂结盟/.test(s)){add('rep',2);flag('东堂盟友')}else if(/花御/.test(s)){add('rep',1);flag('花御袭击')}else if(/中断/.test(s)){add('control',1);flag('交流会中断')}else{add('rep',1);flag('高专记录')}}
+  }
+  if(ev==='hashi'){
+    if(kind==='role'){if(/虎杖|钉崎/.test(s)){add('rep',2);flag('八十八桥同行')}else if(/追猎/.test(s)){add('total',2);add('moral',-2);flag('猎杀九相图')}else if(/九相图|失败品|吞噬/.test(s)){add('total',3);add('body',1);flag('九相图血脉')}else{add('control',1);flag('八十八桥旁观')}}
+    if(kind==='act'){if(/救|挡/.test(s)){add('moral',2);add('rep',1)}if(/回收|交易/.test(s)){add('essence',2)}if(/吞|猎杀/.test(s)){add('total',2);add('moral',-2)}if(/逃|离开/.test(s)){add('rep',-1)}}
+    if(kind==='result'){if(/回收/.test(s)){add('rep',2);flag('九相图回收')}else if(/记恨/.test(s)){add('rep',-2);flag('九相图记恨')}else if(/手指/.test(s)){add('essence',2);flag('伏黑得指')}else{add('body',-2);flag('钉崎重伤')}}
+  }
+  if(ev==='kaihou'){
+    if(kind==='role'){if(/保护天使/.test(s)){add('rep',2);add('moral',1);flag('保护天使')}else if(/抢夺/.test(s)){add('control',2);add('moral',-2);flag('抢夺天使')}else if(/阻止/.test(s)){add('control',2);flag('阻止解封')}else if(/羂索|吞食/.test(s)){add('total',2);add('moral',-2);flag('羂索守门')}else{add('control',1);flag('解封旁观')}}
+    if(kind==='act'){if(/护送|求援/.test(s)){add('rep',2)}if(/破坏|交给宿傩/.test(s)){add('control',2);add('moral',-1)}if(/吞|抢/.test(s)){add('total',2);add('moral',-1)}if(/逃|投降/.test(s)){add('rep',-1)}}
+    if(kind==='result'){if(/五条解封/.test(s)){add('rep',3);flag('五条解封')}else if(/解封失败/.test(s)){add('rep',-2);flag('解封失败')}else if(/天使被夺/.test(s)){add('control',2);flag('天使被夺')}else{add('total',1);flag('宿傩提前入场')}}
+  }
+  if(ev==='crules'){
+    if(kind==='role'){if(/遵守/.test(s)){add('rep',2);flag('守规则')}else if(/漏洞/.test(s)){add('control',2);flag('规则漏洞')}else if(/改写/.test(s)){add('control',3);add('rep',-2);flag('改写规则')}else if(/猎物|猎杀|结界外|回收/.test(s)){add('total',2);add('moral',-2);flag('规则外咒灵')}else{add('rep',-1);flag('拒绝参赛')}}
+    if(kind==='act'){if(/规则|点数/.test(s)){add('control',2)}if(/交易|卖给/.test(s)){add('control',1);add('moral',-1)}if(/吞食|猎杀/.test(s)){add('total',2);add('moral',-2)}if(/保护|举报/.test(s)){add('rep',2)}}
+    if(kind==='result'){if(/追加规则/.test(s)){add('control',2);flag('规则改写')}else if(/点数膨胀/.test(s)){add('rep',1);flag('点数膨胀')}else if(/结界扩张/.test(s)){add('control',1);flag('结界扩张')}else{add('control',2);flag('规则崩坏')}}
+  }
+  if(ev==='sj1'){
+    if(kind==='role'){if(/站五条/.test(s)){add('rep',3);flag('五条方')}else if(/站宿傩/.test(s)){add('rep',-3);add('moral',-2);flag('宿傩方')}else if(/等两败/.test(s)){add('control',2);flag('等两败')}else{add('moral',2);flag('救伏黑')}}
+    if(kind==='act'){if(/并肩|挡/.test(s)){add('rep',2);add('moral',1)}if(/魔虚罗|十影/.test(s)){add('essence',2)}if(/偷袭|背刺/.test(s)){add('control',1);add('moral',-1)}if(/救/.test(s)){add('moral',2)}}
+    if(kind==='result'){if(/五条败/.test(s)){add('rep',-2);flag('五条败')}else if(/宿傩重创/.test(s)){add('control',2);flag('宿傩重创')}else if(/魔虚罗/.test(s)){add('essence',2);flag('魔虚罗适应')}else{add('rep',3);flag('五条胜')}}
+  }
+  if(ev==='sj2'){
+    if(kind==='role'){if(/车轮/.test(s)){add('total',2);flag('车轮战')}else if(/保存/.test(s)){add('control',2);flag('保存实力')}else if(/救/.test(s)){add('moral',2);flag('救伏黑')}else{add('eff',1);flag('掩护撤退')}}
+    if(kind==='act'){if(/一起上|消耗/.test(s)){add('total',2)}if(/挡|替/.test(s)){add('body',-1);add('rep',1)}if(/偷袭|抢/.test(s)){add('control',2)}if(/撤离|求援/.test(s)){add('eff',1)}}
+    if(kind==='result'){if(/崩溃/.test(s)){add('rep',-2);flag('车轮崩溃')}else if(/削弱/.test(s)){add('control',2);flag('宿傩削弱')}else if(/战死/.test(s)){add('rep',-3);flag('鹿紫云战死')}else{add('body',-2);flag('乙骨重伤')}}
+  }
+  if(ev==='sj3'){
+    if(kind==='role'){if(/并肩/.test(s)){add('rep',3);add('moral',1);flag('终局并肩')}else if(/旁观/.test(s)){add('control',1);flag('终局旁观')}else{add('total',2);add('moral',-1);flag('抢最后一击')}}
+    if(kind==='act'){if(/一起上|挡/.test(s)){add('rep',2)}if(/记录|保护/.test(s)){add('moral',1)}if(/偷袭|抢/.test(s)){add('control',1);add('moral',-1)}}
+    if(kind==='result'){if(/虎杖胜/.test(s)){add('rep',3);flag('宿傩败退')}else if(/宿傩胜/.test(s)){add('rep',-2);flag('宿傩压制')}else if(/两败/.test(s)){add('control',2);flag('两败俱伤')}else{add('essence',3);flag('主角渔利')}}
+  }
+  if(ev==='next68'){
+    if(kind==='role'){if(/传说/.test(s)){add('rep',3);flag('68传说')}else if(/收徒/.test(s)){add('rep',2);add('moral',1);flag('68导师')}else if(/建校/.test(s)){add('rep',3);flag('68建校')}else if(/调查/.test(s)){add('control',2);flag('68调查')}else{add('rep',-1);flag('68隐姓')}}
+    if(kind==='act'){if(/传承|教|写/.test(s)){add('rep',2)}if(/追查|研究|公布/.test(s)){add('control',2)}if(/吞食|清理/.test(s)){add('moral',-1)}}
+    if(kind==='result'){if(/新一代/.test(s)){add('rep',2);flag('传承')}else if(/复兴/.test(s)){add('rep',3);flag('咒术复兴')}else if(/消失/.test(s)){flag('咒术消失')}else{add('rep',3);flag('教科书')}}
+  }
+  if(ev==='heian'){
+    if(kind==='role'){if(/联军|讨伐/.test(s)){add('rep',2);flag('平安联军')}else if(/收尸/.test(s)){add('essence',2);add('moral',-1);flag('宿傩收尸人')}else if(/旁观/.test(s)){add('control',1);flag('平安旁观')}else if(/被宿傩/.test(s)){add('body',-2);add('rep',-1);flag('宿傩刀下留人')}else{add('total',2);add('moral',-2);flag('宿傩座下')}}
+    if(kind==='act'){if(/讨伐|联军/.test(s)){add('rep',2);add('moral',1)}if(/手指|残骸|收尸/.test(s)){add('essence',3);flag('手指在手')}if(/诅咒|记住/.test(s)){add('total',2);add('moral',-1);flag('宿傩标记')}if(/吞食|收编|背叛|逃/.test(s)){add('control',1);add('moral',-1)}}
+    if(kind==='result'){flag('宿傩时代');if(/被讨伐/.test(s)){add('rep',3);flag('宿傩被讨伐')}else if(/留下手指/.test(s)){add('essence',3);flag('宿傩手指流散');flag('宿傩标记')}else if(/联军覆灭/.test(s)){add('total',2);add('rep',-2);flag('联军覆灭')}else{add('rep',2);add('total',1);flag('被宿傩记住')}}
+  }
+  if(ev==='tengen'){
+    if(kind==='role'){if(/维护/.test(s)){add('eff',2);add('rep',1);flag('结界维护')}else if(/潜入/.test(s)){add('control',2);flag('潜入天元居所')}else if(/破坏/.test(s)){add('control',2);add('moral',-2);flag('破坏结界')}else if(/吞食/.test(s)){add('total',2);add('moral',-2);flag('结界咒灵')}else if(/开路/.test(s)){add('total',2);flag('为羂索开路')}else{add('control',1);flag('天元旁观')}}
+    if(kind==='act'){if(/修补|核心|守/.test(s)){add('eff',2);add('rep',1)}if(/拆|破坏|开路|节点/.test(s)){add('control',2);add('moral',-1)}if(/告密|汇报|交易|策反/.test(s)){add('control',1)}if(/吞|吃/.test(s)){add('total',2);add('moral',-2)}}
+    if(kind==='result'){flag('天元因果');if(/稳固/.test(s)){add('eff',3);add('rep',2);flag('结界稳固')}else if(/裂缝/.test(s)){add('control',2);add('moral',-1);flag('结界裂缝')}else if(/天元暴露/.test(s)){add('rep',-2);flag('天元暴露')}else{add('control',3);add('moral',-2);flag('羂索得手天元')}}
+  }
+  if(ev==='rika'){
+    if(kind==='role'){if(/陪乙骨/.test(s)){add('rep',2);flag('乙骨同行')}else if(/担保/.test(s)){add('rep',2);add('moral',1);flag('乙骨担保人')}else if(/争夺/.test(s)){add('control',2);add('moral',-1);flag('争特级')}else if(/吞食|跟踪/.test(s)){add('total',2);add('moral',-2);flag('里香残留咒灵')}else{add('control',1);flag('评级旁观')}}
+    if(kind==='act'){if(/作证|担保|挡质疑/.test(s)){add('rep',2);add('moral',1)}if(/抢|举报|交易|卖/.test(s)){add('control',2);add('moral',-2)}if(/压下|残留/.test(s)){add('eff',1)}if(/吞|吃/.test(s)){add('total',2);add('moral',-2)}}
+    if(kind==='result'){if(/乙骨被评特级/.test(s)){add('rep',2);flag('乙骨特级')}else if(/主角被评特级/.test(s)){add('rep',3);flag('特级名额')}else if(/残留/.test(s)){add('essence',2);flag('里香残留')}else{add('control',1);add('rep',-1);flag('高专内斗')}}
+  }
+  if(ev==='nyugaku'){
+    if(kind==='role'){if(/同班/.test(s)){add('rep',2);flag('虎杖同班')}else if(/阻止/.test(s)){add('control',1);add('rep',1);flag('阻止吞指')}else if(/抢先/.test(s)){add('essence',2);add('moral',-1);flag('抢指者')}else if(/被手指/.test(s)){add('total',2);flag('被手指吸引')}else if(/袭击校园/.test(s)){add('total',2);add('moral',-2);flag('校园袭击')}else if(/被五条/.test(s)){add('rep',-2);flag('被五条祓除')}else{add('rep',-1);flag('入学旁观')}}
+    if(kind==='act'){if(/一起被困|挡|救|疏散/.test(s)){add('rep',2);add('moral',1)}if(/吞|抢/.test(s)){add('total',3);add('essence',2);flag('宿傩容器')}if(/带走|交给|封印/.test(s)){add('control',1);add('essence',1)}if(/通知|记录/.test(s)){add('rep',1)}}
+    if(kind==='result'){if(/虎杖吞下/.test(s)){add('rep',1);flag('虎杖容器')}else if(/主角成为容器/.test(s)){add('total',3);flag('主角容器')}else if(/收走|封印/.test(s)){add('control',2);flag('手指被封印')}else{add('rep',-2);flag('入学中止')}}
+  }
 }
 function applyChoice(step,val){
   var mods={},flags=[],notes=[];
@@ -1432,6 +1985,18 @@ function applyChoice(step,val){
   function add(k,v){mods[k]=(mods[k]||0)+v}
   function flag(x){if(flags.indexOf(x)<0)flags.push(x)}
   var key=step.branchKey||step.key,s=String(val);
+  if(/^event_.*_injury$/.test(step.key)){
+    if(/濒死/.test(s)){add('body',-3);flag('事件濒死')}
+    else if(/重伤/.test(s)){add('body',-2);flag('事件重伤')}
+    else if(/轻伤/.test(s)){add('body',-1);flag('事件轻伤')}
+    else flag('事件无伤')
+  }
+  if(/^event_.*_growth$/.test(step.key)){
+    if(/觉醒|SS/.test(s)){add('total',2);flag('事件觉醒')}
+    else if(/大成长|S/.test(s)){add('total',1);flag('事件大成长')}
+    else if(/中成长|A/.test(s)){add('control',1);flag('事件中成长')}
+    else if(/小成长|B/.test(s)){add('eff',1);flag('事件小成长')}
+  }
   if(step.branchKey){
     if(step.branchKey==='identity'){var idn=String(S.vals.identity||'');if(idn==='灵界来客'){add('essence',2);add('control',1);flag('灵界身份')}if(idn==='天与咒缚'){add('body',3);add('total',1);flag('天与咒缚')}if(idn==='式神使'){add('control',2);add('eff',1);flag('式神使')}if(idn==='死灭回游玩家'){add('total',2);add('rep',1);flag('玩家身份')}}
     if(step.branchKey==='place'){var pn=String(S.vals.place||'');if(pn==='灵界'){add('essence',2);flag('灵界降临')}if(/美国|加拿大|英国|法国|德国|意大利|西班牙|葡萄牙|荷兰|瑞士|瑞典|挪威|芬兰|波兰|俄罗斯|土耳其|以色列/.test(pn)){add('rep',2);add('control',1);flag('现代强国')}if(/墨西哥|巴西|阿根廷|智利|秘鲁|南非|埃及|尼日利亚/.test(pn)){add('essence',2);flag('古老土地')}if(/印度|巴基斯坦|泰国|越南|菲律宾|印度尼西亚|马来西亚|新加坡|韩国|蒙古|沙特阿拉伯|伊朗/.test(pn)){add('control',2);flag('亚洲脉络')}if(/格陵兰|冰岛|新西兰/.test(pn)){add('body',2);flag('极地边境')}}
@@ -1507,13 +2072,13 @@ function applyChoice(step,val){
       if(/抢十影/.test(s)){add('total',2);add('moral',-2);flag('决战抢十影')}
       if(/保存实力/.test(s)){add('control',2);flag('决战观望')}
     }
-    if(/^(star|zero|school|shibuya|culling|shinjuku|post68)_/.test(key))evApply(key,s,add,flag);
+    if(/^(star|zero|school|shibuya|culling|shinjuku|post68|yuzhe|kaishu|koryu|hashi|kaihou|crules|sj1|sj2|sj3|next68|heian|tengen|rika|nyugaku)_/.test(key))evApply(key,s,add,flag);
   }
   for(var k in mods){notes.push(axis[k]+(mods[k]>0?'+':'')+mods[k])}
   var fx={mods:mods,flags:flags,text:notes.join(' · ')||'无直接变化'};
   for(var mk in mods)S.mods[mk]=(S.mods[mk]||0)+mods[mk];
   flags.forEach(function(f){S.flags[f]=true});
-  if(step.branchKey||/^(star|zero|school|shibuya|culling|shinjuku|post68)_/.test(step.key))S.branches.push({label:stepLabel(step),value:val,text:fx.text});
+  if(step.branchKey||/^(star|zero|school|shibuya|culling|shinjuku|post68|yuzhe|kaishu|koryu|hashi|kaihou|crules|sj1|sj2|sj3|next68)_/.test(step.key))S.branches.push({label:stepLabel(step),value:val,text:fx.text});
   return fx;
 }
 var SEED_RULES=[
@@ -1557,6 +2122,26 @@ function seedUsesOrigin(s){
   s=String(s||'').trim();if(!s)return false;
   return D.originTech.some(function(n){var key=String(n).replace(/（[\s\S]*?）/g,'').trim();return key.length>=2&&s.indexOf(key)>=0});
 }
+function familyTechName(){
+  var c=String(S.vals.identity_clan||'');
+  if(c==='五条家')return '无下限（五条悟）';
+  if(c==='禅院家')return '十种影法术（伏黑惠）';
+  if(c==='加茂家')return '赤血操术（胀相／加茂宪纪）';
+  if(c==='没落分家'){
+    var pool=D.originTech.filter(function(x){return !/无下限|十种影法术|赤血操术/.test(x)});
+    return pool.length?randomOf(pool):'';
+  }
+  return '';
+}
+function addInheritedTech(){
+  var nm=familyTechName();if(!nm)return;
+  S.tech=S.tech||[];
+  if(!S.tech.some(function(t){return t&&t.name===nm})){
+    S.tech.push({source:'原著',name:nm,desc:D.originTechDesc[nm]||''});
+    S.vals.technique_count=String(Math.max(1,S.tech.length));
+    scheduleTechAI();
+  }
+}
 function injectTech(n){
   n=parseInt(n,10)||0;S.tech=[];var q=[];
   for(var i=0;i<n;i++){
@@ -1572,18 +2157,18 @@ function techSource(i,v){
   if(own){
     Q.unshift(st('tech_origin'+i,'原著术式 #'+pad(i+1),'能力 / 术式',D.originTech,{slot:'tech',idx:i,field:'name',after:function(x){var t=S.tech[i]||{};t.source='原著';t.name=x;t.desc=D.originTechDesc[x]||'';S.tech[i]=t;scheduleTechAI()}}));
   }else{
-    var sd=(ensurePicks().tech_seed||'');
-    Q.unshift(st('tech_type'+i,'术式类型 #'+pad(i+1),'能力 / 术式',D.techType,{slot:'tech',idx:i,field:'type',weights:seedWeights(D.techType,sd,'type')}),st('tech_style'+i,'术式风格 #'+pad(i+1),'能力 / 术式',D.techStyle,{slot:'tech',idx:i,field:'style',weights:seedWeights(D.techStyle,sd,'style')}),st('tech_effect'+i,'术式效果 #'+pad(i+1),'能力 / 术式',D.techEffect,{slot:'tech',idx:i,field:'effect',weights:seedWeights(D.techEffect,sd,'effect')}),st('tech_cost'+i,'术式咒力要求 #'+pad(i+1),'能力 / 术式',D.techCost,{slot:'tech',idx:i,field:'cost',weights:seedWeights(D.techCost,sd,'cost')}),st('tech_power'+i,'术式全方位威力 #'+pad(i+1),'能力 / 术式',D.techPower,{slot:'tech',idx:i,field:'power',weights:seedWeights(D.techPower,sd,'power'),after:function(){scheduleTechAI()}}));
+    techBuild(i);
   }
+}
+function techBuild(i){
+  Q.unshift.apply(Q,[st('tech_type'+i,'术式类型 #'+pad(i+1),'能力 / 术式',D.techType,{slot:'tech',idx:i,field:'type'}),st('tech_style'+i,'术式风格 #'+pad(i+1),'能力 / 术式',D.techStyle,{slot:'tech',idx:i,field:'style'}),st('tech_effect'+i,'术式效果 #'+pad(i+1),'能力 / 术式',D.techEffect,{slot:'tech',idx:i,field:'effect'}),st('tech_cost'+i,'术式咒力要求 #'+pad(i+1),'能力 / 术式',D.techCost,{slot:'tech',idx:i,field:'cost'}),st('tech_power'+i,'术式全方位威力 #'+pad(i+1),'能力 / 术式',D.techPower,{slot:'tech',idx:i,field:'power',after:function(){scheduleTechAI()}})]);
 }
 function techLocalDetail(t){
   if(t.name)return D.originTechDesc[t.name]||'以「'+t.name+'」为核心展开的术式。';
   var a=[];if(t.type)a.push('类型：'+t.type);if(t.style)a.push('风格：'+t.style);if(t.effect)a.push('效果：'+t.effect);if(t.cost)a.push('咒力消耗：'+t.cost);if(t.power)a.push('威力：'+t.power);
-  var sd=(S.picks&&S.picks.tech_seed)||'';
-  if(sd)a.push('构想核心：'+sd);
-  return a.length?('自定义术式。'+a.join('；')+'。'+((t.cost||sd)?'：代价与构想绑定。':'')):'自定义术式，具体效果尚未成型。';
+  return a.length?('自定义术式。'+a.join('；')+'。'+((t.cost)?'：代价与术式结构绑定。':'')):'自定义术式，具体效果尚未成型。';
 }
-function techSnapshot(){var a=[],sd=(S.picks&&S.picks.tech_seed)||'';(S.tech||[]).forEach(function(t,i){if(t&&!t.detail){a.push({idx:i,source:t.source||'自定义',name:t.name||'',type:t.type||'',style:t.style||'',effect:t.effect||'',cost:t.cost||'',power:t.power||'',desc:t.desc||'',seed:sd})}});return a}
+function techSnapshot(){var a=[];(S.tech||[]).forEach(function(t,i){if(t&&!t.detail){a.push({idx:i,source:t.source||'自定义',name:t.name||'',type:t.type||'',style:t.style||'',effect:t.effect||'',cost:t.cost||'',power:t.power||'',desc:t.desc||''})}});return a}
 var techAiTimer=null,techAiPending=false;
 function scheduleTechAI(){clearTimeout(techAiTimer);techAiTimer=setTimeout(runTechAI,500)}
 function aiCfg(){
@@ -1612,7 +2197,7 @@ function aiGenerate(list){
     if(i>=bases.length){
       if(c.base&&c.key){
         var sys='你是《咒术回战》二创设定助手。只输出一个 JSON，格式为 {"items":[{"idx":数字,"detail":"不超过120字的中文术式说明"}]}，不要输出解释。';
-        var user='请为下列术式生成具体、可玩的术式效果说明，保留原著术语，不要改变术式归属；必须保留每条 seed（术式构想）的核心意象，不得超出对应 techPower 档位，必须写清代价：'+JSON.stringify(list);
+        var user='请为下列术式生成具体、可玩的术式效果说明，保留原著术语，不要改变术式归属；不得超出对应 techPower 档位，必须写清代价：'+JSON.stringify(list);
         return fetch(c.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model:c.model||'gpt-5.6-luna',messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:.4,max_tokens:700})}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(function(j){var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(Array.isArray(t))t=t.map(function(x){return x.text||''}).join('');return aiParseItems(t)||[]});
       }
       return Promise.reject(new Error('AI 未配置'));
@@ -1651,6 +2236,7 @@ function renderTechDetail(status){
 }
 function commit(step,val,quiet){
   S.vals[step.key]=val;
+  if(/_occur$/.test(step.key)&&/^否/.test(String(val))){S.flags=S.flags||{};S.flags['平行世界']=true;S.flags['偏离：'+stepLabel(step)]=true}
   var dv=powerOf(val);
   if(dv){
     S.power=(S.power||0)+dv;(S.powerLog=S.powerLog||[]).push({key:step.key,label:stepLabel(step),val:String(val),power:dv});
@@ -1660,17 +2246,18 @@ function commit(step,val,quiet){
   if(step.slot==='tech'&&step.idx!=null){S.tech[step.idx]=S.tech[step.idx]||{};S.tech[step.idx][step.field]=val}
   if(step.slot==='corpse'&&step.idx!=null){S.corpses[step.idx]=S.corpses[step.idx]||{};S.corpses[step.idx][step.field]=val}
   if(step.slot==='tool'&&step.idx!=null){S.tools[step.idx]=S.tools[step.idx]||{};S.tools[step.idx][step.field]=val}
+  if(step.key==='hobby_count'){S.vals.hobbies=[];S.vals.hobbyLevels=[];S.vals.hobby='';injectHobbies(val)}
   if(step.key==='adv_count'){var n=parseInt(val)||0;S.adv=[];var q=[];for(var j=0;j<n;j++){q.push(st('adv_pick'+j,'会哪个高级技巧 #'+pad(j+1),'能力 / 技巧',function(){return advPool().filter(function(x){return S.adv.indexOf(x)<0})},{onPick:function(x){S.adv.push(x)}}))}Q.unshift.apply(Q,q)}
   if(step.key==='domain_fx_count'){var n=parseInt(val)||0;S.domainFx=[];var q=[];for(var k=0;k<n;k++){q.push(st('domain_fx'+k,'领域效果 #'+pad(k+1),'能力 / 领域',function(){return domainFxPool().filter(function(x){return S.domainFx.indexOf(x)<0})},{onPick:function(x){S.domainFx.push(x)}}))}Q.unshift.apply(Q,q)}
   if(step.key==='corpse_count'){var n=parseInt(val)||0;S.corpses=[];var q=[];for(var m=0;m<n;m++){q.push(st('corpse_shape'+m,'咒骸外形 #'+pad(m+1),'能力 / 咒骸',D.corpseShape,{slot:'corpse',idx:m,field:'shape'}));q.push(st('corpse_power'+m,'咒骸实力 #'+pad(m+1),'能力 / 咒骸',D.corpsePower,{slot:'corpse',idx:m,field:'power'}));}Q.unshift.apply(Q,q)}
   if(step.key==='tool_count'){var n=parseInt(val)||0;S.tools=[];var q=[];for(var t=0;t<n;t++){q.push(st('tool_type'+t,'咒具类型 #'+pad(t+1),'能力 / 咒具',D.toolType,{slot:'tool',idx:t,field:'type'}));q.push(st('tool_grade'+t,'咒具分级 #'+pad(t+1),'能力 / 咒具',D.toolGrade,{slot:'tool',idx:t,field:'grade'}));q.push(st('tool_effect'+t,'咒具效果 #'+pad(t+1),'能力 / 咒具',D.toolEffect,{slot:'tool',idx:t,field:'effect'}));}Q.unshift.apply(Q,q)}
-  if(step.key==='event400_count'){var n=parseInt(val)||0;S.events=[];var q=[];for(var e=0;e<n;e++){q.push(st('event400_pick'+e,'400年前·事件 #'+pad(e+1),'时间线 / 400年前',function(){return D.event400.filter(function(x){return S.events.indexOf(x)<0})},{onPick:function(x){S.events.push(x)},after:function(x){if(String(x).indexOf('六眼')>=0)Q.unshift(st('six_battle','遇见六眼·是否发生战斗','时间线 / 400年前',D.battleYesNo));if(String(x).indexOf('鹿紫云')>=0)Q.unshift(st('kashimo_phantom','鹿紫云一·是否使用幻兽琥珀','时间线 / 400年前',D.kashimoPhantom))}}))}Q.unshift.apply(Q,q)}
   if(step.after)step.after(val);
+  if(step.key==='time')musicSyncTime(val);
   if(step.onPick)step.onPick(val);
   var fx=applyChoice(step,val);if(cur)cur.lastFx=fx;S.lastFx=fx;
   S.hist.push({key:step.key,label:stepLabel(step),value:val,fx:fx.text});
   if(step.key==='grade'){S.snaps.origin=buildStats()}
-  if(step.key==='time_growth'||step.key==='modern_full'){if(S.vals.time==='400年前')S.snaps.past=buildStats()}
+  if(step.key==='modern_full'){S.snaps.past=buildStats()}
   if(step.key==='faction'){S.snaps.modern=buildStats()}
   if(step.key==='rep68'){S.snaps.final=buildStats()}
   if(step.key==='growpick1'||step.key==='full_growth'){addBonus(String(val))}
@@ -1687,20 +2274,20 @@ function pickIdx(step,opts){
   return opts.length-1;
 }
 function spinMain(){
-  if(busy||picked||!cur||choiceMode||seedMode)return;
+  if(busy||picked||!cur)return;
   var opts=currentOpts;if(!opts.length)return;
   busy=true;spinBtn.disabled=true;nextBtn.style.display='none';
   var idx=pickIdx(cur,opts);
-  var a=Math.PI*2/opts.length;
-  var desired=-(idx+0.5)*a;
+  var segs=wheelSegments(opts.length,cur.weights);
+  var desired=-(segs[idx].start+segs[idx].size/2);
   var start=mainRot;
   var end=start+Math.PI*2*6+((desired-start+Math.PI*4)%(Math.PI*2));
   var t0=performance.now(),dur=2400+Math.random()*900;var tk=runToken;
   function frame(t){
     if(tk!==runToken)return;
     var p=Math.min(1,(t-t0)/dur);var e=1-Math.pow(1-p,3);
-    mainRot=start+(end-start)*e;drawWheel(wheel,wheelCtx,opts,mainRot,-1);
-    if(p<1)requestAnimationFrame(frame);else{mainRot=end;mainSel=idx;busy=false;picked=true;drawWheel(wheel,wheelCtx,opts,mainRot,idx);commit(cur,opts[idx]);showResult(opts[idx]);spinBtn.textContent='下一维度 →';spinBtn.disabled=false;nextBtn.style.display='inline-block';}
+    mainRot=start+(end-start)*e;drawWheel(wheel,wheelCtx,opts,mainRot,-1,cur.weights);
+    if(p<1)requestAnimationFrame(frame);else{mainRot=end;mainSel=idx;busy=false;picked=true;drawWheel(wheel,wheelCtx,opts,mainRot,idx,cur.weights);commit(cur,opts[idx]);showResult(opts[idx]);spinBtn.textContent='下一维度 →';spinBtn.disabled=false;nextBtn.style.display='inline-block';}
   }
   requestAnimationFrame(frame);
 }
@@ -1720,31 +2307,17 @@ function chooseOption(i){
   commit(cur,val);showResult(val);
   spinBtn.textContent='下一维度 →';spinBtn.disabled=false;nextBtn.style.display='inline-block';
 }
-function chooseSeed(){
-  if(!seedMode||!cur||picked)return;
-  var inp=document.getElementById('seedInput');var val=String(inp&&inp.value||'').trim().slice(0,40);
-  if(seedUsesOrigin(val)){uiToast('这是原著术式，请走原著池');if(inp)inp.focus();return}
-  ensurePicks();S.picks.tech_seed=val;seedMode=false;picked=true;
-  commit(cur,val);showResult(val||'（留空，保留随机）');
-  spinBtn.textContent='下一维度 →';spinBtn.disabled=false;nextBtn.style.display='inline-block';
-}
 function randomOf(a){return a[Math.floor(Math.random()*a.length)]}
 function autoRun(){
   if(busy)return;
   if(!cur)return;
-  if(!picked&&cur){
-    if(cur.key==='tech_seed'){ensurePicks();S.picks.tech_seed='';commit(cur,'',true)}
-    else if(choiceMode){var cards0=buildPickCards(cur),c0=cards0[0];if(c0){recordPick(cur.key,c0.value,cards0);commit(cur,c0.value,true)}}
-    else{var o=getOpts(cur);if(o.length)commit(cur,o[pickIdx(cur,o)],true)}
-  }
+  if(!picked&&cur){var o=getOpts(cur);if(o.length)commit(cur,o[pickIdx(cur,o)],true)}
   picked=true;busy=true;
   var guard=0;
   while(guard++<3000){
     var s=nextValid();if(!s){if(!S.postStarted){Q=POST_FLOW.map(function(x){return Object.assign({},x)});S.postStarted=true;continue}break}
     if(s.battle){S.battleDone=true;S.battle={skipped:true,summary:'跳过新宿决战'};Q=POST_FLOW.map(function(x){return Object.assign({},x)});S.postStarted=true;continue}
-    if(s.key==='tech_seed'){ensurePicks();S.picks.tech_seed='';commit(s,'',true);continue}
     var opts=getOpts(s);if(!opts.length)continue;
-    if(isChoiceStep(s)){var cards=buildPickCards(s),c1=cards[0];if(c1){recordPick(s.key,c1.value,cards);commit(s,c1.value,true)}continue}
     commit(s,opts[pickIdx(s,opts)],true)
   }
   S.snaps.final=buildStats();busy=false;choiceMode=false;seedMode=false;cur=null;setView('panel');renderPanel()
@@ -1769,7 +2342,7 @@ function renderPanel(){
   var domain=(v.domain_type||'—')+' / '+((S.domainFx&&S.domainFx.length)?S.domainFx.join('、'):'—');
   var corpses=S.corpses.length?S.corpses.map(function(x){return (x.shape||'?')+'·'+(x.power||'?')}).join('；'):'—';
   var tools=S.tools.length?S.tools.map(function(x){return (x.grade?x.grade+'·':'')+(x.type||'?')+'·'+(x.effect||'?')}).join('；'):'—';
-  var fields=[['身份',v.identity],['时间点',v.time],['地点',v.place],['年龄',v.age],['性别',v.gender],['颜值',v.face],['发色',v.hair],['瞳色',v.eye],['性格',v.personality],['爱好',v.hobby],['道德',v.moral],['好感对象',v.bond_who],['好感',v.bond],['对方看法',v.view],['等级',v.grade],['阵营',v.final_faction||v.faction],['术式',tech],['领域',domain],['咒骸',corpses],['咒具',tools],['特殊天赋',v.special_talent_pick],['68年后',v.rep68],['死亡',isDead()?'是':'—'],['实力',(S.power||0)+' 点 · '+powerTier(S.power||0).label+'（决战胜率 '+(powerBonus()>=0?'+':'')+powerBonus()+'）'],['世代','第'+(S.generation||1)+'代'+(S.inherit?' · 继承 '+Object.keys(S.inherit).filter(function(k){return S.inherit[k]}).length+' 项':'')],['分支',String((S.branches||[]).length)]];
+  var fields=[['身份',v.identity],['时间点',v.time],['地点',v.place],['年龄',v.age],['高层家族',v.identity_clan],['性别',v.gender],['身高',v.height],['颜值',v.face],['发色',v.hair],['瞳色',v.eye],['性格',v.personality],['爱好',(v.hobbies||[]).join('、')||v.hobby],['爱好水平',(v.hobbyLevels||[]).join('；')||v.hobby_level],['道德',v.moral],['社交对象',v.social_who],['社交关系',v.social_bond],['社交互评',v.social_view],['家传术式',v.clan_inherit],['等级',v.grade],['阵营',v.final_faction||v.faction],['术式',tech],['领域',domain],['咒骸',corpses],['咒具',tools],['特殊天赋',v.special_talent_pick],['68年后',v.rep68],['本篇偏离',deviationText()||'—'],['原著符合度',canonRate()],['死亡',isDead()?'是':'—'],['实力',(S.power||0)+' 点 · '+powerTier(S.power||0).label+'（决战胜率 '+(powerBonus()>=0?'+':'')+powerBonus()+'）'],['世代','第'+(S.generation||1)+'代'+(S.inherit?' · 继承 '+Object.keys(S.inherit).filter(function(k){return S.inherit[k]}).length+' 项':'')],['分支',String((S.branches||[]).length)]];
   document.getElementById('charFields').innerHTML=fields.map(function(f){return '<div class="field"><span>'+f[0]+'</span><b>'+escapeHtml(f[1]||'—')+'</b></div>'}).join('');
   var branches=(S.branches||[]).slice(-18).reverse();
   var flags=Object.keys(S.flags||{});
@@ -1814,21 +2387,39 @@ function renderLibrary(){
 }
 function openLib(){renderLibrary();if(!libDialog.open)libDialog.showModal()}
 function openLog(){fullLog.innerHTML=S.hist.map(function(r){return '<div class="logrow"><span>'+escapeHtml(r.label)+(r.fx?'<br><em style="font-style:normal;color:#999;font-size:9px">'+escapeHtml(r.fx)+'</em>':'')+'</span><b>'+escapeHtml(r.value)+'</b></div>'}).join('')||'<div style="color:#888">还没有记录</div>';if(!logDialog.open)logDialog.showModal()}
-function drawWheel(cv,ctx,opts,rot,active){
+function wheelSegments(n,weights){
+  var segs=[],i,sum=0;
+  if(!weights||weights.length!==n){
+    for(i=0;i<n;i++)segs.push({start:i*Math.PI*2/n,size:Math.PI*2/n});
+    return segs;
+  }
+  for(i=0;i<n;i++)sum+=Math.max(0,+weights[i]||0);
+  if(!sum){
+    for(i=0;i<n;i++)segs.push({start:i*Math.PI*2/n,size:Math.PI*2/n});
+    return segs;
+  }
+  var cum=0;
+  for(i=0;i<n;i++){
+    var sz=Math.PI*2*Math.max(0,+weights[i]||0)/sum;
+    segs.push({start:cum,size:sz});cum+=sz;
+  }
+  return segs;
+}
+function drawWheel(cv,ctx,opts,rot,active,weights){
   var box=cv.getBoundingClientRect();var size=Math.min(box.width,box.height)||420;var dpr=window.devicePixelRatio||1;
   cv.width=Math.floor(size*dpr);cv.height=Math.floor(size*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,size,size);
   var cx=size/2,cy=size/2,r=size*0.445,ring=size*0.012;
   ctx.save();
   if(!opts.length){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=1.2;ctx.stroke();ctx.fillStyle='#777';ctx.font='12px Consolas';ctx.textAlign='center';ctx.fillText('NO OPTIONS',cx,cy);ctx.restore();return}
-  var n=opts.length,a=Math.PI*2/n;var fs=Math.max(7.5,Math.min(14,18-n*0.28));
+  var n=opts.length,segs=wheelSegments(n,weights);var fs=Math.max(7.5,Math.min(14,18-n*0.28));
   for(var i=0;i<n;i++){
-    var st=-Math.PI/2+i*a+rot;
-    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,st,st+a);ctx.closePath();
+    var st=-Math.PI/2+segs[i].start+rot,en=st+segs[i].size;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,st,en);ctx.closePath();
     ctx.fillStyle=palette[i%palette.length];if(i===active)ctx.fillStyle='#fff6d8';ctx.fill();
     ctx.strokeStyle='rgba(17,17,17,.62)';ctx.lineWidth=1;ctx.stroke();
   }
   for(var j=0;j<n;j++){
-    var mid=-Math.PI/2+(j+0.5)*a+rot;
+    var mid=-Math.PI/2+segs[j].start+segs[j].size/2+rot;
     var label=shortLabel(opts[j]);var lines=[];var mx=6;
     for(var p=0;p<label.length;p+=mx)lines.push(label.slice(p,p+mx));
     if(lines.length>2)lines=lines.slice(0,2);lines[1]=lines[1]||'';
@@ -1885,16 +2476,17 @@ function initBattle(){
   // 对手改为相对主角的固定差距：不再用 86/90 的绝对分碾压任何角色。
   var gojoScore=Math.max(60,mcBase+16)+(ini==='五条'?6:0);
   var sukunaScore=Math.max(66,mcBase+20)+(ini==='宿傩'?6:0);
-  B={round:1,active:'mc',domainWinner:'',roundWinner:'',final:'',skipped:false,mcDead:false,mcWeighted:Math.round(w),mcBase:mcBase,powerBonus:pen,mcWarned:false,log:[],rounds:[],domainRolls:{},actors:{
+  B={round:1,active:'mc',domainWinner:'',roundWinner:'',final:'',skipped:false,mcDead:false,mcWeighted:Math.round(w),mcBase:mcBase,powerBonus:pen,mcWarned:false,log:[],rounds:[],domainRolls:{},mcPool:[],actors:{
     mc:{id:'mc',name:(S.generation>1?'第'+S.generation+'代 · ':'')+'主角',sub:(S.vals.identity||'咒灵')+' / '+(S.vals.grade||'—'),score:mcScore,moves:[],shots:0,control:st.control},
     gojo:{id:'gojo',name:'五条悟',sub:'六眼 / 最强',score:gojoScore,moves:[],shots:0,control:90},
     sukuna:{id:'sukuna',name:'宿傩',sub:'诅咒之王 / 十影',score:sukunaScore,moves:[],shots:0,control:92}
   }};
   B.log.push('初始胜率：主角 '+mcScore+'（十维加权 '+B.mcWeighted+' → 基础 '+mcBase+'，实力 '+(pen>=0?'+':'')+pen+'） / 五条 '+gojoScore+'（主角+16） / 宿傩 '+sukunaScore+'（主角+20）');
+  B.mcPool=mcSkillPool();
   ['mc','gojo','sukuna'].forEach(function(id){drawHand(id)});
   if(ensurePicks().battle.length===0)S.picks.battle=[];
   bActor='mc';renderFighters();renderPower();renderDomain();renderBattleLog();renderHand();bRot=0;drawWheel(battlewheel,battleCtx,getBattleOpts(),bRot,-1);
-  document.getElementById('battleResult').innerHTML='<div class="rt">BATTLE LOG</div><div class="rv">手牌已发</div><div class="rd">十维基础 '+mcBase+' '+(pen>=0?'+':'')+' 实力 '+pen+' = 起始胜率 '+mcScore+'（'+powerTier(S.power||0).label+'）。点一张普通牌 + 一张领域牌，再点「结算本回合」。</div>';
+  document.getElementById('battleResult').innerHTML='<div class="rt">BATTLE LOG</div><div class="rv">手牌已发</div><div class="rd">十维基础 '+mcBase+' '+(pen>=0?'+':'')+' 实力 '+pen+' = 起始胜率 '+mcScore+'（'+powerTier(S.power||0).label+'）。主角手牌由本局会的术式 / 技巧 / 领域 / 咒骸 / 咒具生成：'+B.mcPool.length+' 张。点一张普通牌 + 一张领域牌，再点「结算本回合」。</div>';
 }
 function getBattleOpts(){if(!B)return[];var a=B.actors[bActor];return (a&&(a.hand||[]).concat(a.domainHand||[]))||[]}
 function isDomainMove(m){return /领域|极之番|无量空处|伏魔御厨子/.test(String(m||''))}
@@ -1933,7 +2525,62 @@ function statPickIndex(arr,st){
   for(i=0;i<w.length;i++){r-=w[i];if(r<=0)return i}
   return arr.length-1;
 }
-function poolOf(id){return id==='mc'?D.mcMoves:(id==='gojo'?D.gojoMoves:D.sukunaMoves)}
+function skillCard(label,n){
+  return label+'（胜率+'+Math.max(1,Math.round(n))+'）';
+}
+function mcSkillPool(){
+  var st=S.snaps.final||buildStats(),norm=[],dom=[],seen={};
+  function add(list,label,n){
+    label=String(label||'').trim();if(!label)return;
+    var card=skillCard(label,n);
+    if(seen[card])return;seen[card]=1;list.push(card);
+  }
+  (S.tech||[]).forEach(function(t,i){
+    var nm=t.name||((t.type||'术式')+'·'+(t.effect||'自定义'));
+    var n=14+(powerOf(t.power)||0)*4+Math.round(((st.talent-50)+(st.total-50))/24);
+    add(isDomainMove(nm)?dom:norm,'术式·'+nm,n);
+  });
+  (S.adv||[]).forEach(function(a){
+    var n=12;
+    if(a==='领域展开'){return}
+    if(a==='领域展延')n=14;
+    else if(a==='简易领域')n=15;
+    else if(a==='黑闪')n=19;
+    else if(a==='反转术式')n=13;
+    else if(a==='术式反转')n=18;
+    else if(a==='术式公开')n=16;
+    else if(a==='束缚契约')n=22;
+    else if(a==='极之番')n=24;
+    else if(a==='咒具制作')n=12;
+    else if(a==='咒骸制作')n=13;
+    add(norm,'技巧·'+a,n+Math.round((st.talent-50)/10));
+  });
+  var dt=S.vals.domain_type||'';
+  if(dt||hasAdv('领域展开')){
+    var base=dt==='开放式'?32:(dt==='自由切换'?27:20);
+    var fx=(S.domainFx||[]).slice(0,2).join('·');
+    add(dom,'领域展开·'+(dt||'未完成')+(fx?'·'+fx:''),base+(S.domainFx||[]).length*2);
+  }
+  (S.corpses||[]).forEach(function(c){
+    add(norm,'咒骸·'+(c.shape||'人形'),12+(powerOf(c.power)||0)*4+Math.round((st.control-50)/10));
+  });
+  (S.tools||[]).forEach(function(t){
+    add(norm,'咒具·'+(t.type||'武器'),12+(powerOf(t.grade)||0)*4+Math.round((st.eff-50)/10));
+  });
+  var fallback=[
+    ['体术·连续打击',10+Math.round((st.taijutsu-50)/4)],
+    ['咒力强化·拳',10+Math.round((st.total-50)/5)],
+    ['闪避·走位',8+Math.round((st.body-50)/6)],
+    ['咒力爆发',13+Math.round((st.eff-50)/5)]
+  ];
+  fallback.forEach(function(x){if(norm.length<4)add(norm,x[0],x[1])});
+  if(!dom.length&&hasAdv('领域展开'))add(dom,'领域展开·未完成',18);
+  return dom.concat(norm);
+}
+function poolOf(id){
+  if(id==='mc')return B&&B.mcPool?B.mcPool:(mcSkillPool());
+  return id==='gojo'?D.gojoMoves:D.sukunaMoves;
+}
 function drawHand(id,keep){
   var a=B.actors[id],pool=poolOf(id);
   var dom=pool.filter(isDomainMove),norm=pool.filter(function(m){return !isDomainMove(m)});
@@ -1977,7 +2624,7 @@ function renderHand(){
   html+=(a.domainHand||[]).map(function(m,i){return handCardHtml(m,i,'domain',a.playDomain===m)}).join('');
   box.innerHTML=html;
   var hint=document.getElementById('handHint');
-  if(hint)hint.textContent=bActor==='mc'?('已选：'+(a.playNormal?'「'+a.playNormal+'」':'普通牌未选')+' + '+(a.playDomain?'「'+a.playDomain+'」':'领域牌未选')+' · 未选牌结算会先提示，连续两次视为弃权'):('对手手牌（AI 自动出牌）：'+a.name);
+  if(hint)hint.textContent=bActor==='mc'?('手牌来自本局技能：'+(B.mcPool?B.mcPool.length:0)+' 张 · 已选：'+(a.playNormal?'「'+a.playNormal+'」':'普通牌未选')+' + '+(a.playDomain?'「'+a.playDomain+'」':'领域牌未选')):('对手手牌（AI 自动出牌）：'+a.name);
   var label=document.getElementById('battleActorLabel');if(label)label.textContent=B.actors[bActor].name;
 }
 function aiPick(id){
@@ -2108,7 +2755,7 @@ function b64d(s){return decodeURIComponent(escape(atob(String(s))))}
 function fateSum(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return ('0000'+h.toString(16)).slice(-4)}
 function fateTech(){return (S.tech||[]).map(function(t){return [t.name||'',t.type||'',t.effect||'',t.detail||t.desc||'']})}
 function fateCode(){
-  var payload={v:S.vals,t:fateTech(),d:S.power||0,b:S.bonus||0,mo:S.mods||{},fl:S.flags||{},br:(S.branches||[]).slice(-18),g:S.generation||1,i:S.inherit||null,li:(S.lineage||[]).slice(-8).map(function(x){return [x.gen||1,x.name||'',x.grade||'',x.power||0,x.ending||'']}),dom:(S.domainFx||[]).slice(),adv:(S.adv||[]).slice(),cor:(S.corpses||[]).slice(),too:(S.tools||[]).slice(),evt:(S.events||[]).slice(),pk:compactPicks(),sd:String((ensurePicks().tech_seed||'')).slice(0,12)};
+  var payload={v:S.vals,t:fateTech(),d:S.power||0,b:S.bonus||0,mo:S.mods||{},fl:S.flags||{},br:(S.branches||[]).slice(-18),g:S.generation||1,i:S.inherit||null,li:(S.lineage||[]).slice(-8).map(function(x){return [x.gen||1,x.name||'',x.grade||'',x.power||0,x.ending||'']}),dom:(S.domainFx||[]).slice(),adv:(S.adv||[]).slice(),cor:(S.corpses||[]).slice(),too:(S.tools||[]).slice(),evt:(S.events||[]).slice(),pk:compactPicks()};
   var raw=b64e(JSON.stringify(payload));
   return 'WTZJJ04-'+fateSum(raw)+'-'+raw;
 }
@@ -2137,8 +2784,9 @@ function loadFateCode(){
   var v=migrateVals(p.v||{});
   if(!confirm('识别到：'+(v.identity||'未命名')+' · '+(v.grade||'未评级')+' · 实力 '+(p.d||0)+'\n载入会替换当前这局，继续吗？'))return;
   runToken++;Q=[];cur=null;picked=true;busy=false;B=null;
-  S={vals:v,tech:(p.t||[]).map(function(x){return {name:x[0]||'',type:x[1]||'',effect:x[2]||'',detail:x[3]||''}}),hist:[],adv:p.adv||[],corpses:p.cor||[],tools:p.too||[],events:p.evt||[],domainFx:p.dom||[],snaps:{},battleDone:false,postStarted:false,battle:null,power:p.d||0,powerLog:[],bonus:p.b||0,mods:p.mo||{},flags:p.fl||{},branches:p.br||[],picks:normalizePicks(p.pk||{},p.sd||''),runId:Date.now(),generation:p.g||1,inherit:p.i||null,lineage:(p.li||[]).map(function(x){return {gen:x[0],name:x[1],grade:x[2],power:x[3],ending:x[4]}}),rankAwarded:{run:false,export:false,ai:false},fateMemo:code};
+  S={vals:v,tech:(p.t||[]).map(function(x){return {name:x[0]||'',type:x[1]||'',effect:x[2]||'',detail:x[3]||''}}),hist:[],adv:p.adv||[],corpses:p.cor||[],tools:p.too||[],events:p.evt||[],domainFx:p.dom||[],snaps:{},battleDone:false,postStarted:false,battle:null,power:p.d||0,powerLog:[],bonus:p.b||0,mods:p.mo||{},flags:p.fl||{},branches:p.br||[],picks:normalizePicks(p.pk||{}),runId:Date.now(),generation:p.g||1,inherit:p.i||null,lineage:(p.li||[]).map(function(x){return {gen:x[0],name:x[1],grade:x[2],power:x[3],ending:x[4]}}),rankAwarded:{run:false,export:false,ai:false},fateMemo:code};
   S.hist=histFromVals(S.vals);S.snaps.final=buildStats();
+  musicSyncTime(S.vals.time||'');
   if(leftChip)leftChip.hidden=true;setView('panel');renderQuick();renderRecent();renderPanel();
 }
 function wrapCanvasText(ctx,text,x,y,maxW,lh,maxLines){
@@ -2221,7 +2869,6 @@ function characterCard(){
 function arcText(){
   var p=ensurePicks(),bits=[];
   ['identity','time','faction','shinjuku_tactic'].forEach(function(k){if(p[k]&&p[k].picked)bits.push(pickKeyLabel(k)+'='+p[k].picked)});
-  if(p.tech_seed)bits.push('术式构想='+p.tech_seed);
   var rej=rejectedBrief();if(rej)bits.push('放弃='+rej);
   bits.push('实力='+(S.power||0));
   return bits.join('；').slice(0,300);
@@ -2245,23 +2892,106 @@ function startChild(){
   start({generation:(S.generation||1)+1,inherit:inherit,power:power,lineage:lineage});
 }
 function copyReport(){copyText(reportText(),'文字战报已复制')}
+var MUSIC_TRACKS=[
+ {title:'廻廻奇譚',artist:'Eve',era:['剧情开始时期'],url:'assets/music/kaikaikitan.mp3',fallback:'https://aka.doubaocdn.com/s/QZnOgAEJZD'},
+ {title:'VIVID VICE',artist:'Who-ya Extended',era:['剧情开始时期'],url:'assets/music/vivid_vice.mp3',fallback:'https://aka.doubaocdn.com/s/Br3I5jT3ZX'},
+ {title:'LOST IN PARADISE',artist:'ALI feat. AKLO',era:['剧情开始时期'],url:'assets/music/lost_in_paradise.mp3',fallback:'https://aka.doubaocdn.com/s/m1jVn2wdsw'},
+ {title:'give it back',artist:'Cö shu Nie',era:['剧情开始时期'],url:'assets/music/give_it_back.mp3',fallback:'https://aka.doubaocdn.com/s/RE0EXiRTSa'},
+ {title:'青のすみか',artist:'キタニタツヤ',era:['怀玉'],url:'assets/music/ao_no_sumika.mp3',fallback:'https://aka.doubaocdn.com/s/Vtp558RTrH'},
+ {title:'一途',artist:'King Gnu',era:['0卷时期'],url:'assets/music/ichizu.mp3',fallback:'https://aka.doubaocdn.com/s/GNE92r8oka'},
+ {title:'逆夢',artist:'King Gnu',era:['0卷时期'],url:'assets/music/sakayume.mp3',fallback:'https://aka.doubaocdn.com/s/aSFNHiJDAY'},
+ {title:'SPECIALZ',artist:'King Gnu',era:['涩谷事变时期'],url:'assets/music/specialz.mp3',fallback:'https://aka.doubaocdn.com/s/9YmKeoLD5F'}
+];
+var MUSIC={audio:null,ready:false,enabled:true,userPaused:false,current:null,forcedEra:'',errors:0,unlocked:false};
+function musicMatching(era){if(!era)return[];return MUSIC_TRACKS.filter(function(t){return (t.era||[]).indexOf(era)>=0})}
+function musicPick(list,avoid){
+  list=list&&list.length?list:MUSIC_TRACKS;
+  var pool=list.length>1&&avoid?list.filter(function(t){return t.url!==avoid.url}):list;
+  if(!pool.length)pool=list;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function musicUpdate(){
+  var now=document.getElementById('musicNow'),btn=document.getElementById('musicBtn');
+  if(now){
+    if(!MUSIC.current)now.textContent=MUSIC.enabled?'随机播放 · 点击开启':'音乐已关闭';
+    else{
+      var label='MUSIC / '+MUSIC.current.title+' · '+MUSIC.current.artist;
+      if(MUSIC.forcedEra)label+=' · '+MUSIC.forcedEra;
+      now.textContent=label;
+    }
+  }
+  if(btn)btn.textContent=MUSIC.audio&&!MUSIC.audio.paused?'暂停':'开启';
+}
+function musicPlay(track){
+  if(!track)return;
+  if(MUSIC.current&&MUSIC.current.url===track.url&&MUSIC.audio&&!MUSIC.audio.paused){MUSIC.current=track;musicUpdate();return}
+  MUSIC.current=track;
+  if(!MUSIC.audio)return;
+  MUSIC.audio.src=track.url;
+  MUSIC.audio.load();
+  var p=MUSIC.audio.play();
+  if(p&&p.then)p.then(musicUpdate,musicUpdate);else musicUpdate();
+  musicUpdate();
+}
+function musicNext(){
+  var list=MUSIC.forcedEra?musicMatching(MUSIC.forcedEra):MUSIC_TRACKS;
+  if(!list.length)list=MUSIC_TRACKS;
+  musicPlay(musicPick(list,MUSIC.current));
+}
+function musicSyncTime(era){
+  if(!MUSIC.ready){MUSIC.forcedEra=era||'';return}
+  var match=musicMatching(era),had=MUSIC.forcedEra;
+  MUSIC.forcedEra=match.length?era:'';
+  if(match.length){musicPlay(musicPick(match,MUSIC.current));}
+  else if(had||!MUSIC.current){musicPlay(musicPick(MUSIC_TRACKS,MUSIC.current));}
+  else musicUpdate();
+}
+function musicRandom(){MUSIC.forcedEra='';musicPlay(musicPick(MUSIC_TRACKS,MUSIC.current))}
+function musicUnlock(e){
+  if(MUSIC.unlocked)return;MUSIC.unlocked=true;
+  if(e&&e.target&&e.target.closest&&e.target.closest('#musicBtn'))return;
+  if(!MUSIC.enabled||MUSIC.userPaused)return;
+  if(MUSIC.audio&&MUSIC.audio.paused)musicPlay(MUSIC.current||musicPick(MUSIC.forcedEra?musicMatching(MUSIC.forcedEra):MUSIC_TRACKS));
+}
+function musicToggle(){
+  if(!MUSIC.ready)musicInit();
+  if(!MUSIC.audio)return;
+  if(MUSIC.audio.paused){MUSIC.userPaused=false;MUSIC.enabled=true;musicPlay(MUSIC.current||musicPick(MUSIC.forcedEra?musicMatching(MUSIC.forcedEra):MUSIC_TRACKS));}
+  else{MUSIC.userPaused=true;MUSIC.audio.pause();musicUpdate();}
+}
+function musicInit(){
+  if(MUSIC.ready)return;
+  var a=new Audio();
+  a.preload='auto';a.volume=.32;
+  a.addEventListener('ended',musicNext);
+  a.addEventListener('error',function(){
+    if(MUSIC.current&&MUSIC.current.fallback&&!MUSIC.current.fallbackTried&&MUSIC.current.url!==MUSIC.current.fallback){
+      MUSIC.current.fallbackTried=true;MUSIC.current.url=MUSIC.current.fallback;MUSIC.errors=0;musicPlay(MUSIC.current);return;
+    }
+    MUSIC.errors++;musicUpdate();if(MUSIC.errors<3)setTimeout(musicNext,1500);
+  });
+  MUSIC.audio=a;MUSIC.ready=true;
+  musicSyncTime((S.vals&&S.vals.time)||'');
+  document.addEventListener('pointerdown',musicUnlock);
+  document.addEventListener('keydown',musicUnlock);
+}
+
 optionList.addEventListener('click',function(e){
   var t=e.target.closest?e.target.closest('[data-choice],[data-seed]'):null;
   if(!t)return;
-  if(t.hasAttribute('data-seed')){chooseSeed();return}
+  if(t.hasAttribute('data-seed')){return}
   var fn=pickHandler||chooseOption;fn(parseInt(t.getAttribute('data-choice'),10));
 });
-optionList.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='seedInput'){e.preventDefault();chooseSeed()}});
 spinBtn.addEventListener('click',function(){if(picked)advance();else spinMain()});
 nextBtn.addEventListener('click',function(){advance()});
 autoBtn.addEventListener('click',autoRun);
 document.getElementById('skipBtn').addEventListener('click',function(){
   if(!cur)return;
-  if(cur.key==='tech_seed'){ensurePicks();S.picks.tech_seed='';seedMode=false;commit(cur,'');showResult('（留空，保留随机）')}
-  else{commit(cur,'未选择');if(choiceMode)recordPick(cur.key,'未选择',currentCards);choiceMode=false;showResult('未选择')}
+  commit(cur,'未选择');choiceMode=false;showResult('未选择');
   picked=true;spinBtn.disabled=false;spinBtn.textContent='下一维度 →';nextBtn.style.display='inline-block';renderQuick();renderRecent();
 });
 document.getElementById('resetBtn').addEventListener('click',resetAll);
+document.getElementById('musicBtn').addEventListener('click',musicToggle);
 saveBtn.addEventListener('click',saveRun);
 savesBtn.addEventListener('click',function(){renderSaves();if(!saveDialog.open)saveDialog.showModal()});
 closeSaves.addEventListener('click',function(){saveDialog.close()});
@@ -2296,7 +3026,7 @@ function syncFold(){
   if(!p.dataset.foldInit){p.dataset.foldInit='1';p.classList.add('narrow-fold');btn.textContent='展开长面板'}
   btn.style.display=narrow?'inline-block':'none';
 }
-window.addEventListener('resize',function(){drawWheel(wheel,wheelCtx,currentOpts,mainRot,mainSel);if(B)drawWheel(battlewheel,battleCtx,getBattleOpts(),bRot,-1);if(viewPanel.classList.contains('on'))drawRadar(document.getElementById('radar'));syncFold()});
+window.addEventListener('resize',function(){drawWheel(wheel,wheelCtx,currentOpts,mainRot,mainSel,cur&&cur.weights);if(B)drawWheel(battlewheel,battleCtx,getBattleOpts(),bRot,-1);if(viewPanel.classList.contains('on'))drawRadar(document.getElementById('radar'));syncFold()});
 document.addEventListener('keydown',function(e){if(e.key===' '&&viewWheel.style.display!=='none'){e.preventDefault();if(picked)advance();else spinMain()}});
 var dimCount=LIB.length,optCount=LIB.reduce(function(s,r){return s+r[1].length},0);
 document.getElementById('dimTotal').textContent=pad(dimCount);
@@ -2310,7 +3040,7 @@ function hydrateAiBase(){
     if(m&&!localStorage.getItem('gb_api_url'))localStorage.setItem('gb_api_url',m[0].replace(/\/+$/,''));
   }).catch(function(){});
 }
-renderLibrary();refreshSaveCount();hydrateAiBase();updateRankBadge();rankSync();syncFold();start();
+renderLibrary();refreshSaveCount();hydrateAiBase();updateRankBadge();rankSync();syncFold();start();musicInit();
 setTimeout(function(){document.getElementById('boot').classList.add('hide')},900);
 
 </script>
