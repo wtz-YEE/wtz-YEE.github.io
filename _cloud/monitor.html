@@ -18,12 +18,15 @@ body{background:#0B0F14;color:#D8E0E8;font-family:Consolas,'Courier New',monospa
 .tool select{background:#101820;color:#D8E0E8;border:1px solid #2A3A4A;padding:4px 6px;border-radius:4px;font-family:inherit}
 .tool button{background:#101820;color:#D8E0E8;border:1px solid #2A3A4A;padding:5px 12px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:12px}
 .tool button:hover{border-color:#4ADE80;color:#4ADE80}
-.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:16px}
+.overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
 .ocard{background:#101820;border:1px solid #1F2A36;border-radius:8px;padding:12px 14px}
 .ocard .k{font-size:11px;color:#8FA3B8;margin-bottom:6px;letter-spacing:1px}
 .ocard .v{font-size:17px;color:#EAF2FB}
 .ocard .v.sm{font-size:13px;word-break:break-all}
 .ocard .v.g{color:#4ADE80}.ocard .v.r{color:#F87171}.ocard .v.y{color:#FBBF24}
+.cmdbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#0E1520;border:1px solid #1F2A36;border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.cmdbar .lab{font-size:11px;color:#4A5A6A;letter-spacing:2px;margin-right:4px}
+.cmdbar button{padding:7px 14px;border-radius:6px;border:1px solid;cursor:pointer;font-family:inherit;font-size:12px;background:transparent}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;margin-bottom:16px}
 .card{background:#101820;border:1px solid #1F2A36;border-radius:10px;padding:14px}
 .card .row{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
@@ -31,29 +34,38 @@ body{background:#0B0F14;color:#D8E0E8;font-family:Consolas,'Courier New',monospa
 .card .tag{font-size:11px;color:#8FA3B8}
 .card .m{font-size:12px;color:#8FA3B8;line-height:1.7}
 .card .m b{color:#D8E0E8;font-weight:400}
+.card .m .r{color:#F87171}
+.card .m .y{color:#FBBF24}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .btns button{padding:7px 16px;border-radius:6px;border:1px solid;cursor:pointer;font-family:inherit;font-size:12px;background:transparent}
+.btns button:disabled,.cmdbar button:disabled,.tool button:disabled{opacity:.35;cursor:not-allowed}
 .b-go{border-color:#2A3A4A;color:#D8E0E8}
-.b-go:hover{border-color:#4ADE80;color:#4ADE80}
+.b-go:hover:not(:disabled){border-color:#4ADE80;color:#4ADE80}
 .b-stop{border-color:#5A2A2A;color:#F87171}
-.b-stop:hover{border-color:#F87171;background:#3A1515}
+.b-stop:hover:not(:disabled){border-color:#F87171;background:#3A1515}
 .b-warn{border-color:#5A4A1A;color:#FBBF24}
-.b-warn:hover{border-color:#FBBF24;background:#3A2F0F}
+.b-warn:hover:not(:disabled){border-color:#FBBF24;background:#3A2F0F}
 .b-blue{border-color:#1F3A5A;color:#60A5FA}
-.b-blue:hover{border-color:#60A5FA;background:#0F2438}
-.logs,.ops{background:#0A0E13;border:1px solid #1F2A36;border-radius:10px;padding:12px;margin-bottom:16px}
-.logs .top,.ops .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.logs h3,.ops h3{font-size:14px;color:#EAF2FB;font-weight:400;letter-spacing:1px}
+.b-blue:hover:not(:disabled){border-color:#60A5FA;background:#0F2438}
+.logs,.ops,.doc{background:#0A0E13;border:1px solid #1F2A36;border-radius:10px;padding:12px;margin-bottom:16px}
+.logs .top,.ops .top,.doc .top{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.logs h3,.ops h3,.doc h3{font-size:14px;color:#EAF2FB;font-weight:400;letter-spacing:1px}
 .logs .tabs{display:flex;gap:6px}
 .logs .tabs button{border:1px solid #2A3A4A;background:transparent;color:#8FA3B8;padding:3px 12px;border-radius:4px;cursor:pointer;font-family:inherit;font-size:11px}
 .logs .tabs button.on{color:#4ADE80;border-color:#2A5A3A;background:#0E1F15}
 pre{background:#07090C;border:1px solid #151D26;border-radius:6px;padding:10px;font-size:11px;line-height:1.6;color:#A8BACB;max-height:280px;overflow:auto;white-space:pre-wrap;word-break:break-all}
-.ops table{width:100%;border-collapse:collapse;font-size:11px}
-.ops td{padding:4px 8px;border-bottom:1px solid #121A24;color:#8FA3B8}
+.ops table,.doc table{width:100%;border-collapse:collapse;font-size:11px}
+.ops td,.doc td{padding:4px 8px;border-bottom:1px solid #121A24;color:#8FA3B8}
 .ops td:first-child{color:#4A5A6A;white-space:nowrap}
-.ops tr:last-child td{border-bottom:none}
-.toast{position:fixed;right:16px;bottom:16px;background:#101820;border:1px solid #2A3A4A;color:#D8E0E8;padding:10px 18px;border-radius:8px;font-size:12px;opacity:0;transition:.3s;pointer-events:none}
+.ops tr:last-child td,.doc tr:last-child td{border-bottom:none}
+.doc td.i{width:18px;text-align:center}
+.doc td.k{width:120px;color:#D8E0E8;white-space:nowrap}
+.doc td.i.ok{color:#4ADE80}.doc td.i.no{color:#F87171}
+.doc td.m{word-break:break-all}
+.toast{position:fixed;right:16px;bottom:16px;max-width:520px;background:#101820;border:1px solid #2A3A4A;color:#D8E0E8;padding:10px 18px;border-radius:8px;font-size:12px;opacity:0;transition:.3s;pointer-events:none;line-height:1.6;word-break:break-all}
 .toast.show{opacity:1}
+.toast.ok{border-color:#2A5A3A;color:#4ADE80}
+.toast.no{border-color:#5A2A2A;color:#F87171}
 .tun{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0}
 .tun a{color:#60A5FA;text-decoration:none;word-break:break-all}
 .tun a:hover{text-decoration:underline}
@@ -87,7 +99,23 @@ pre{background:#07090C;border:1px solid #151D26;border-radius:6px;padding:10px;f
   <div class="ocard"><div class="k">云端地址</div><div class="v sm" id="ov-addr">--</div></div>
 </div>
 
+<div class="cmdbar">
+  <span class="lab">总控</span>
+  <button class="b-go" onclick="act('start_all')">全部启动</button>
+  <button class="b-warn" onclick="act('restart_all',null,true)">全部重启</button>
+  <button class="b-stop" onclick="act('stop_all',null,true)">全部停止</button>
+  <button class="b-blue" onclick="act('tunnel_restart',null,true)">重启隧道</button>
+  <button class="b-go" onclick="act('guard_start')">拉起守护</button>
+  <button class="b-blue" onclick="act('doctor')">一键体检</button>
+  <button class="b-stop" onclick="act('panel_restart',null,true)">重启面板</button>
+</div>
+
 <div class="cards" id="cards"></div>
+
+<div class="doc" id="docbox" style="display:none">
+  <div class="top"><h3>体检结果</h3><span id="docsum" style="font-size:12px;color:#8FA3B8"></span><span class="gap"></span><div class="tool"><button onclick="$('docbox').style.display='none'">收起</button></div></div>
+  <table id="doctab"><tr><td colspan="3">--</td></tr></table>
+</div>
 
 <div class="ops">
   <div class="top"><h3>操作历史</h3><span class="gap"></span><div class="tool"><button onclick="load()">刷新</button></div></div>
@@ -112,9 +140,9 @@ pre{background:#07090C;border:1px solid #151D26;border-radius:6px;padding:10px;f
 <script>
 var iv=5,tm=null,cur='guard';
 function $(id){return document.getElementById(id)}
-function toast(s,ms){var t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},ms||2200)}
+function toast(s,ms,cls){var t=$('toast');t.textContent=s;t.className='toast show'+(cls?' '+cls:'');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show')},ms||3000)}
 var actBusy=false;
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function restart(){if(tm)clearInterval(tm);if(iv>0)tm=setInterval(load,iv*1000)}
 function fmtMem(kb){return kb>1048576?(kb/1048576).toFixed(1)+' GB':kb>1024?(kb/1024).toFixed(1)+' MB':kb+' KB'}
 async function load(){
@@ -155,36 +183,64 @@ function render(d){
     c.appendChild(card);
   });
   var tun=document.createElement('div');tun.className='card';
-  tun.innerHTML='<div class="row"><span class="dot '+(d.tunnels.length&&d.tunnels.every(function(t){return t.ok})?'on':'warn')+'"></span><h2>cpolar 隧道</h2></div>'+
+  tun.innerHTML='<div class="row"><span class="dot '+(d.tunnels.length&&d.tunnels.every(function(t){return t.ok})?'on':'warn')+'"></span><h2>cpolar 隧道</h2>'+(d.cpolar?'':'<span class="tag" style="color:#F87171">cpolar 未运行</span>')+'</div>'+
     '<div class="m" id="tuns">'+(d.tunnels.length?d.tunnels.map(function(t){
       return '<div class="tun"><span class="dot '+(t.ok?'on':'off')+'"></span><span class="tn">'+esc(t.name)+'</span><span class="tag">'+esc(t.svc)+'</span>'+(t.url?'<a href="'+esc(t.url)+'" target="_blank">'+esc(t.url)+'</a>':'<span>无 URL</span>')+'</div>';
     }).join(''):'暂无隧道配置')+'</div>'+
+    (d.tunnels.length&&d.tunnels.every(function(t){return t.ok})?'':'<div class="m" style="color:#FBBF24">'+(d.cpolar?'公网探测不通：多半是 cpolar 连不上服务器，看 cpolar_guestbook.log':'cpolar 进程没在运行，点「重启隧道」拉起')+'</div>')+
     '<div class="btns"><button class="b-blue" onclick="act(\'tunnel_restart\',null,true)">重启隧道</button></div>';
   c.appendChild(tun);
+  var dup=g.dup>0?'<span class="y"> · 重复窗口 '+g.dup+'</span>':'';
+  var lk=g.lock_ok?'<b>有效</b>':'<span class="r">'+(g.lock?'陈旧 pid '+esc(g.lock):'无锁')+'</span>';
   var gd2=document.createElement('div');gd2.className='card';
   gd2.innerHTML='<div class="row"><span class="dot '+(g.alive?'on':'off')+'"></span><h2>云端守护</h2></div>'+
-    '<div class="m">守护进程 <b>'+ (g.alive?'运行中':'已停止') +'</b> · 心跳 <b>'+ (g.age<0?'无':g.age+'s') +'</b> · 看门狗 <b>'+ (g.watchdog?(g.watch_run?'在岗':'已配置·待触发'):'未配置') +'</b><br>停止后看门狗约 150s 内会自动重新拉起</div>'+
-    '<div class="btns"><button class="b-go" onclick="act(\'guard_start\')">启动守护</button><button class="b-stop" onclick="act(\'guard_stop\',null,true)">停止守护</button></div>';
+    '<div class="m">状态 <b>'+ (g.alive?'运行中':'已停止') +'</b> · 心跳 <b>'+ (g.age<0?'无':g.age+'s') +'</b> · 核心 <b>'+g.core+'</b> · 窗口 <b>'+g.cmd+'</b>'+dup+'<br>看门狗 <b>'+ (g.watchdog?(g.watch_on?'已启用':'已禁用'):'未配置') +'</b> · 锁 '+lk+'<br>看门狗每分钟巡检，心跳超 150s 自动拉起；要按死请用「强停」</div>'+
+    '<div class="btns">'+
+    '<button class="b-go" onclick="act(\'guard_start\')">启动守护</button>'+
+    '<button class="b-warn" onclick="act(\'guard_stop\',null,true)">停止守护</button>'+
+    '<button class="b-stop" onclick="act(\'guard_stop\',null,true,1)">强停（停看门狗）</button>'+
+    '<button class="b-blue" onclick="act(\'guard_clean\')">清理僵尸窗口</button>'+
+    (g.watch_on?
+      '<button class="b-stop" onclick="act(\'watch_off\',null,true)">禁用看门狗</button>':
+      '<button class="b-go" onclick="act(\'watch_on\')">启用看门狗</button>')+
+    '</div>';
   c.appendChild(gd2);
   var ot=$('ops');ot.innerHTML='';
   if(!d.ops.length){ot.innerHTML='<tr><td colspan="2">暂无操作</td></tr>'}
   d.ops.forEach(function(o){var tr=document.createElement('tr');tr.innerHTML='<td>'+esc(o[0])+'</td><td>'+esc(o[1])+'</td>';ot.appendChild(tr)});
 }
-async function act(op,svc,c){
+function showDoc(d){
+  $('docbox').style.display='';
+  $('docsum').textContent=d.sum||'';
+  $('docsum').style.color=d.ok?'#4ADE80':'#F87171';
+  var t=$('doctab');t.innerHTML='';
+  (d.items||[]).forEach(function(x){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="i '+(x.ok?'ok':'no')+'">'+(x.ok?'✓':'✗')+'</td><td class="k">'+esc(x.k)+'</td><td class="m">'+esc(x.m)+'</td>';
+    t.appendChild(tr);
+  });
+}
+async function act(op,svc,c,force){
   if(actBusy){toast('上一个操作还在执行，请稍候');return}
-  if(c&&!confirm('确定要执行「'+op+(svc?' '+svc:'')+'」吗？'))return;
+  var label={start_all:'全部启动',stop_all:'全部停止',restart_all:'全部重启',guard_start:'启动守护',guard_stop:'停止守护',guard_clean:'清理僵尸窗口',watch_on:'启用看门狗',watch_off:'禁用看门狗',tunnel_restart:'重启隧道',doctor:'一键体检',panel_restart:'重启面板'}[op]||op;
+  if(c&&!confirm('确定要执行「'+label+(svc?' '+svc:'')+'」吗？'+(force?'\n强停会同时禁用看门狗任务，守护不会被自动拉回。':'')))return;
   actBusy=true;
-  var slow=op==='tunnel_restart';
-  if(slow) toast('正在重启隧道，请稍候…（最长约 45 秒）',60000);
-  var btns=document.querySelectorAll('button');btns.forEach(function(b){b.disabled=true});
-  var u='/api/action?op='+op+(svc?'&svc='+encodeURIComponent(svc):'');
+  var slow=(op==='tunnel_restart'),long=(op==='doctor');
+  if(slow) toast('正在重启隧道，请稍候…（最长约 60 秒）',90000);
+  else if(long) toast('正在体检…',60000);
+  else toast('执行中：'+label+'…',60000);
+  var bs=document.querySelectorAll('button');bs.forEach(function(b){b.disabled=true});
+  var u='/api/action?op='+op+(svc?'&svc='+encodeURIComponent(svc):'')+(force?'&force=1':'');
   try{
     var r=await fetch(u);var d=await r.json();
-    toast(op+' → '+d.msg);
-  }catch(e){toast('操作失败')}
-  btns.forEach(function(b){b.disabled=false});
+    toast(label+' → '+d.msg,d.ok?2600:6000,d.ok?'ok':'no');
+    if(d.items)showDoc(d);
+  }catch(e){
+    toast(label+' → 请求失败（面板可能已重启）',5000,'no');
+  }
+  bs.forEach(function(b){b.disabled=false});
   actBusy=false;
-  setTimeout(load,1200);
+  setTimeout(load,op==='panel_restart'?3500:1200);
 }
 function showLog(n){cur=n;$('tb-guard').className=n==='guard'?'on':'';$('tb-sync').className=n==='sync'?'on':'';loadLog()}
 async function loadLog(){
