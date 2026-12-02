@@ -12,17 +12,34 @@
   "src": "/videos/64e892237105437f.mp4",
   "fn": "bilibili_BV1QC3G6DEKX_p1_480P.mp4",
   "sz": 11949327,
-  "views": 8,
+  "views": 14,
   "cmts": [
    {
     "id": 1,
     "user": "wtz",
     "time": "2026-10-22 19:05:24",
     "c": "会赢的"
+   },
+   {
+    "id": 2,
+    "user": "无天这的父亲",
+    "time": "2026-11-16 21:56:05",
+    "c": "啥福。"
+   },
+   {
+    "id": 3,
+    "user": "wtz",
+    "time": "2026-11-18 09:36:41",
+    "c": "傻福"
    }
   ],
   "likes": [
    "wtz"
-  ]
+  ],
+  "shares": 3,
+  "share_kinds": {
+   "prank": 2,
+   "qr": 1
+  }
  }
 ]
