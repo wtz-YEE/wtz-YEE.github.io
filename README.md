@@ -145,7 +145,7 @@ prts/
 │   └── prts（档案室）/ guestwall / changelog
 ├── games/                                   # 游戏-01 ~ 08（每 4 个小游戏一组）
 ├── assets/                                  # 干员立绘等图片资源
-├── mods/                                    # mod.jar
+├── mods/                                    # wtz_mod / create_winter 两个模组 jar
 ├── downloads/                               # 下载页分发的压缩包（桌面工具等）
 ├── 37web/                                   # Live2D 角色展示
 ├── _cloud/                                  # 云端部署包（可整包拷到任意主机）
