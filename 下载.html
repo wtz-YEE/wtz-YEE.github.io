@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>文件下载 · WTZ 个人网站</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0C0E'/%3E%3Cpath d='M32 10 L50 22 V42 L32 54 L14 42 V22 Z' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M32 22 L40 27 V37 L32 42 L24 37 V27 Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#080A0B">
+<link rel="stylesheet" href="portal.css">
+<link rel="stylesheet" href="intro.css">
+<style>
+/* ===== 下载页专用：卡片元信息 / 校验表 / 安装步骤 ===== */
+.dl .dmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3)}
+.dl .dmeta span{border:1px solid var(--line);padding:1px 6px;white-space:nowrap}
+.dl .dmeta .sig{color:var(--ink2);border-color:var(--line2)}
+.dl:hover .dmeta span{border-color:rgba(255,255,255,.2)}
+.dl .pbd{padding-bottom:14px}
+
+.dtab{max-width:1180px;margin:16px auto 0;padding:0 24px}
+.dtab table{width:100%;border-collapse:collapse;font-size:11.5px}
+.dtab th,.dtab td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+.dtab th{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink3);font-weight:400;border-bottom-color:var(--line2)}
+.dtab td.mono{font-family:var(--mono);font-size:10.5px;color:var(--ink3);word-break:break-all;line-height:1.5}
+.dtab td.n{color:var(--ink2)}
+.dtab tr:hover td{background:rgba(255,255,255,.02)}
+
+.dnote{max-width:1180px;margin:12px auto 0;padding:0 24px;font-size:11px;color:var(--ink3);letter-spacing:.03em;line-height:1.8}
+.dnote b{color:var(--ink2);font-weight:400}
+
+@media(max-width:820px){
+  .dtab{padding:0 14px}
+  .dtab th:nth-child(2),.dtab td:nth-child(2){display:none}
+  .dnote{padding:0 14px}
+}
+</style>
+</head>
+<body data-intro="files">
+
+<header class="top">
+  <span class="dot"></span>
+  <span class="tl">WTZ // 个人网站</span>
+  <span class="clk" id="clk">--:--:--</span>
+  <nav>
+    <a href="项目.html">项目</a>
+    <a href="游戏.html">游戏</a>
+    <a href="社区.html">社区</a>
+    <a href="杂项.html">杂项</a>
+    <a class="on" href="下载.html">下载</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="shero">
+    <div class="secno">07</div>
+    <div class="txt">
+      <div class="en">SECTION 07 / FILES</div>
+      <h1>文件下载</h1>
+      <p class="dsc">自己做的模组、工程存档和素材，原样放在这里。不用登录，点卡片直接下，右键另存也行。</p>
+    </div>
+    <div class="count"><b>4</b> 个文件</div>
+  </section>
+
+  <div class="ghead">模组 · MOD</div>
+  <section class="pgrid">
+
+    <!-- 新增下载项：复制整块 a.pcard，改 href / download / ptag / h3 / p / dmeta 即可 -->
+    <a class="pcard dl" href="mods/wtz_mod-1.0.0.jar" download="wtz_mod-1.0.0.jar">
+      <div class="pth">▦</div>
+      <div class="pbd">
+        <div class="ptag">FORGE 1.20.1 · v1.0.0</div>
+        <h3>Wtz_mod · 明日方舟模组</h3>
+        <p>118 件物品、69 种方块、11 个实体、两片生物群系：源石工业、黑流树海、深海、罗德岛终端与 ME 仓储。</p>
+        <div class="dmeta"><span>7.13 MB</span><span>jar</span><span>2026-09-06</span><span class="sig">SHA 已登记 ↓</span></div>
+      </div>
+      <span class="parr">download ↓</span>
+    </a>
+
+  </section>
+
+  <div class="ghead">工程文件 · PROJECT</div>
+  <section class="pgrid">
+
+    <a class="pcard dl" href="恶魔轮盘赌.mcratch" download="恶魔轮盘赌.mcratch">
+      <div class="pth">◈</div>
+      <div class="pbd">
+        <div class="ptag">MCRATCH · 可编辑工程</div>
+        <h3>恶魔轮盘赌</h3>
+        <p>在 mcratch 里用「导入文件」打开，轮盘、判定和演出都在里面，改完数值直接跑。</p>
+        <div class="dmeta"><span>32.6 KB</span><span>.mcratch</span><span>2026-10-21</span></div>
+      </div>
+      <span class="parr">download ↓</span>
+    </a>
+
+  </section>
+
+  <div class="ghead">站点素材 · ASSET</div>
+  <section class="pgrid">
+
+    <a class="pcard dl" href="bgm.mp3" download="bgm.mp3">
+      <div class="pth">♪</div>
+      <div class="pbd">
+        <div class="ptag">AUDIO · 站点背景乐</div>
+        <h3>站点 BGM</h3>
+        <p>站点里循环播放的那段背景乐，原文件直接给，拿去当铃声也行。</p>
+        <div class="dmeta"><span>977 KB</span><span>mp3</span><span>2026-10-02</span></div>
+      </div>
+      <span class="parr">download ↓</span>
+    </a>
+
+    <a class="pcard dl" href="cassel-badge.png" download="cassel-badge.png">
+      <div class="pth">✧</div>
+      <div class="pbd">
+        <div class="ptag">IMAGE · 徽章</div>
+        <h3>卡塞尔学院徽章</h3>
+        <p>卡塞尔学院官网用的那枚徽章原图，PNG，拿去当头像或贴纸都行。</p>
+        <div class="dmeta"><span>503 KB</span><span>png</span><span>2026-10-03</span></div>
+      </div>
+      <span class="parr">download ↓</span>
+    </a>
+
+  </section>
+
+  <div class="ghead">校验 · CHECKSUM</div>
+  <section class="dtab">
+    <table>
+      <thead>
+        <tr><th>文件</th><th>字节</th><th>SHA-256</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="n">mods/wtz_mod-1.0.0.jar</td>
+          <td class="mono">7,475,262</td>
+          <td class="mono">38C1012AF39DB8A71A0AB31744524F1F6B300DA15246EE7BF3C1E8DAA4C77754</td>
+        </tr>
+        <tr>
+          <td class="n">恶魔轮盘赌.mcratch</td>
+          <td class="mono">33,368</td>
+          <td class="mono">F798B2E2D28A410ACAE9786D91628AE010599DA7D2870BF0DB7355E9C47E6A70</td>
+        </tr>
+        <tr>
+          <td class="n">bgm.mp3</td>
+          <td class="mono">1,001,133</td>
+          <td class="mono">D2ADE6EE9BF1649BA318C28494F91D348E51CF7D031B00DD4287C6B743BF4C35</td>
+        </tr>
+        <tr>
+          <td class="n">cassel-badge.png</td>
+          <td class="mono">515,507</td>
+          <td class="mono">91AD26FC0B577A18FCF75A87CB500E88B9BCD90E97479CCEC729AAD6DADB711B</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <p class="dnote">Windows 下核对：<b>certutil -hashfile 文件名 SHA256</b>；PowerShell：<b>Get-FileHash 文件名 -Algorithm SHA256</b>。对得上再装。</p>
+
+  <div class="ghead">模组安装 · HOW TO</div>
+  <section class="smap">
+    <div class="sg">
+      <h4>STEP 01 · 装 Forge</h4>
+      <a href="https://files.minecraftforge.net/net/minecraftforge/forge/index_1.20.1.html">Minecraft 1.20.1 + Forge 47.x</a>
+      <a href="pages/模组开发.html">本站的模组开发记录</a>
+    </div>
+    <div class="sg">
+      <h4>STEP 02 · 放文件</h4>
+      <a href="mods/wtz_mod-1.0.0.jar">把 wtz_mod-1.0.0.jar 放进 .minecraft/mods</a>
+    </div>
+    <div class="sg">
+      <h4>STEP 03 · 进游戏</h4>
+      <a href="游戏.html">创造物品栏里会多出「明日方舟物品 / 明日方舟材料」两页</a>
+    </div>
+  </section>
+  <p class="dnote">模组是个人作品，保留所有权利：自己玩、录视频、放进私人整合包都随意，公开发布整合包前先说一声。</p>
+
+</main>
+
+<footer class="foot">
+  <span class="l">07 / 文件下载 · WTZ</span>
+  <a href="index.html">回首页</a>
+  <a href="项目.html">项目</a>
+  <a href="游戏.html">游戏</a>
+  <a href="杂项.html">杂项</a>
+</footer>
+
+<script>
+(function(){
+  var el=document.getElementById('clk');
+  function tick(){
+    var d=new Date(),p=function(n){return n<10?'0'+n:n};
+    if(el) el.textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
+  }
+  tick();setInterval(tick,1000);
+})();
+</script>
+<script src="nav.js?v=33"></script>
+<script src="intro.js"></script>
+
+</body>
+</html>

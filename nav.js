@@ -18,7 +18,8 @@
     {k:'community',n:'03',t:'社区',f:'社区.html'},
     {k:'misc',n:'04',t:'杂项',f:'杂项.html'},
     {k:'video',n:'05',t:'视频库',f:'pages/视频播放.html',hot:1},
-    {k:'wip',n:'06',t:'开发中',f:'开发中.html'}
+    {k:'wip',n:'06',t:'开发中',f:'开发中.html'},
+    {k:'files',n:'07',t:'下载',f:'下载.html'}
   ];
 
   function css(){
@@ -50,6 +51,7 @@
     if(f==='社区.html')return 'community';
     if(f==='杂项.html')return 'misc';
     if(f==='开发中.html')return 'wip';
+    if(f==='下载.html')return 'files';
     if(f.indexOf('视频')===0)return 'video';
     return '';
   }
@@ -140,7 +142,7 @@
     });
     drawer.appendChild(dl);
     var df=document.createElement('div');df.className='unav-dfoot';
-    df.innerHTML='<b>WTZ // PERSONAL SITE</b>ARCHIVE OS · 2026<br>PROJECTS · GAMES · COMMUNITY · MISC';
+    df.innerHTML='<b>WTZ // PERSONAL SITE</b>ARCHIVE OS · 2026<br>PROJECTS · GAMES · COMMUNITY · MISC · FILES';
     drawer.appendChild(df);
     scrim.appendChild(drawer);document.body.appendChild(scrim);
 

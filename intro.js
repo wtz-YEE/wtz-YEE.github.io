@@ -9,6 +9,7 @@
     misc:{a:'MISC',b:'TOOLBOX / 04',d:1200,c:'SECTION / 04'},
     wip:{a:'WIP',b:'BUILD NOT FINAL',d:1100,c:'STATUS / IN DEVELOPMENT'},
     video:{a:'VIDEO',b:'ARCHIVE / NOW SHOWING',d:1250,c:'VIDEO LIBRARY'},
+    files:{a:'FILES',b:'DOWNLOAD / 07',d:1100,c:'SECTION / 07'},
     admin:{a:'ROOT',b:'CONTROL / ACCESS',d:1050,c:'ADMIN CONSOLE'},
     terminal:{a:'TTY',b:'PRTS / INTERFACE',d:1000,c:'TERMINAL / ONLINE'},
     live2d:{a:'LIVE2D',b:'CHARACTER / ONLINE',d:1100,c:'LIVE2D / BOOT'}

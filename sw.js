@@ -1,4 +1,4 @@
-var C='wtz-site-v35';
+var C='wtz-site-v36';
 var U=[
   './',
   './index.html',
@@ -6,6 +6,7 @@ var U=[
   './游戏.html',
   './社区.html',
   './杂项.html',
+  './下载.html',
   './开发中.html',
   './管理后台.html',
   './portal.css',
@@ -63,6 +64,7 @@ self.addEventListener('fetch',function(e){
   var u=new URL(r.url);
   if(u.pathname.indexOf('/uploads/')>=0) return;
   if(u.origin!==self.location.origin) return;
+  if(/^\/(?:mods\/|.*\.(?:jar|mcratch|mp3|zip)$)/i.test(u.pathname)) return;
   if(u.pathname.indexOf('/cloud.txt')>=0){
     e.respondWith(fetch('https://wtz-YEE.github.io/cloud.txt?t='+Date.now(),{cache:'no-store'}));
     return;
