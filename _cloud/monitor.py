@@ -127,7 +127,7 @@ def read_addr(addrfile):
     return ''
 
 def tunnel_url(patname):
-    pat2 = re.compile(r'https://([0-9a-z]+\.r\d+\.cpolar\.(?:top|cn))')
+    pat2 = re.compile(r'https://([0-9a-z]+\.(?:r\d+\.)?(?:vip\.)?cpolar\.(?:top|cn))')
     d = os.path.join(os.path.expanduser('~'), '.cpolar', 'logs')
     files = sorted(glob.glob(os.path.join(d, 'cpolar_*.log*')),
                    key=lambda p: os.path.getmtime(p), reverse=True)[:30]

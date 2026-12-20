@@ -66,6 +66,9 @@ def ensure_cpolar_yml(token):
     lines = [x.strip() for x in cfg.splitlines() if x.strip()]
     has_auth = any(x.startswith("authtoken:") for x in lines)
     changed = False
+    if not any(x.startswith("server_addr:") for x in lines):
+        cfg = 'server_addr: "cpolard.cpolar.top:4443"' + chr(10) + cfg.lstrip(chr(10))
+        changed = True
     if not has_auth and token:
         cfg = cfg.rstrip() + "\nauthtoken: " + token + "\n"
         has_auth = True

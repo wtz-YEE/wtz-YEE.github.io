@@ -124,16 +124,21 @@ if !N! geq 4 (
       if errorlevel 1 (
         set /a CF+=1
         echo [%date% %time%] 公网隧道失联 (连续失败 !CF!)
-        if !CF! geq 4 (
-          echo   终极修复：强杀 cpolar 进程并重启
-          "%PY%" "%CLOUD%start_tunnels.py"
+        tasklist /FI "IMAGENAME eq cpolar.exe" 2>nul | findstr /i "cpolar.exe" >nul 2>&1
+        if errorlevel 1 (
+          echo   cpolar 进程不在，立即重启
+          "%PY%" "%CLOUD%start_tunnels.py" --force
           ping -n 4 127.0.0.1 >nul
-          set CF=1
+          set CF=0
+        ) else if !CF! geq 3 (
+          echo   连续 !CF! 次公网探测失败，重启 cpolar 隧道
+          "%PY%" "%CLOUD%start_tunnels.py" --force
+          ping -n 4 127.0.0.1 >nul
+          set CF=0
         ) else (
-          echo   重启 cpolar 隧道
-"%PY%" "%CLOUD%start_tunnels.py"
-ping -n 4 127.0.0.1 >nul
+          echo   可能为瞬时抖动，下一轮复测，暂不重启
         )
+
         ping -n 15 127.0.0.1 >nul
       ) else (
         if !CF! gtr 0 echo [%date% %time%] 公网隧道已恢复

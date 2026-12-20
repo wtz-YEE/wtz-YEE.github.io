@@ -41,6 +41,7 @@
 `setup.py` 会自动生成 `C:\Users\<你>\\.cpolar\cpolar.yml`：
 
 ```yaml
+server_addr: "cpolard.cpolar.top:4443"
 authtoken: <你的令牌>
 tunnels:
   guestbook:
@@ -49,6 +50,8 @@ tunnels:
 ```
 
 已配置过则保留原配置，只补缺项。
+
+> **控制服务器**：cpolar 客户端内置默认地址 `cpolard.cpolar.com:4443` 在部分网络（本机实测）已连不通，表现为日志里反复 `init control recovering ... connectex`、隧道一直重连。`cpolar.yml` 里加一行 `server_addr: "cpolard.cpolar.top:4443"` 即可恢复；`setup.py` 新建配置时会自动写入。
 
 ## 四、多主机部署（多云集成）
 

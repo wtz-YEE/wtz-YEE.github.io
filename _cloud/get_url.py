@@ -28,7 +28,7 @@ def recent_urls(name, limit=8):
     urls = []
     for f in mine[:2]:
         c = tail_text(f)
-        for u in re.findall(r'https://[0-9a-z]+\.r\d+\.cpolar\.(?:top|cn)', c):
+        for u in re.findall(r'https://[0-9a-z]+\.(?:r\d+\.)?(?:vip\.)?cpolar\.(?:top|cn)', c):
             if u not in urls:
                 urls.append(u)
     return urls[-limit:][::-1]

@@ -26,7 +26,7 @@ def scan_tunnel(name):
                    key=lambda p: os.path.getmtime(p), reverse=True)
     mine = [f for f in files if name in os.path.basename(f)]
     for f in mine[:2]:
-        ms = re.findall(r'https://[0-9a-z]+\.r\d+\.cpolar\.(?:top|cn)', tail_text(f))
+        ms = re.findall(r'https://[0-9a-z]+\.(?:r\d+\.)?(?:vip\.)?cpolar\.(?:top|cn)', tail_text(f))
         if ms:
             return ms[-1]
     return ''
@@ -92,13 +92,18 @@ def main():
             continue
         name = svc['tunnel']
         p = os.path.join(LOGDIR, 'cpolar_' + name + '.log')
+        try:
+            if os.path.exists(p) and os.path.getsize(p) > 20 * 1024 * 1024:
+                os.replace(p, p + '.old')
+        except Exception:
+            pass
         kw = {}
         try:
             f = open(p, 'a', encoding='utf-8', buffering=1)
             kw = {'stdout': f, 'stderr': subprocess.STDOUT}
         except Exception:
             pass
-        subprocess.Popen([cp, 'start', name, '-log', 'stdout'], **kw,
+        subprocess.Popen([cp, 'start', name, '-log', 'stdout', '-log-level', 'info'], **kw,
                          creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         print('started', name, flush=True)
         time.sleep(1)
