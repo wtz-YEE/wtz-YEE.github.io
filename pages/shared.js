@@ -26,8 +26,8 @@ var _refreshing=null;
 function refreshCloud(){
   if(_refreshing)return _refreshing;
   var urls=[
-    'https://wtz-yee.github.io/cloud.txt?t='+Date.now(),
     'https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@latest/cloud.txt?t='+Date.now(),
+    'https://wtz-yee.github.io/cloud.txt?t='+Date.now(),
     'https://raw.githubusercontent.com/wtz-YEE/wtz-YEE.github.io/main/cloud.txt?t='+Date.now()
   ];
   function next(i){
@@ -76,7 +76,7 @@ window.call=function(path,payload){
 (function(){
   try{
     if(!storedList().length){
-      var urls=['https://wtz-yee.github.io/cloud.txt?t='+Date.now(),'https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@latest/cloud.txt?t='+Date.now()];
+      var urls=['https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@latest/cloud.txt?t='+Date.now(),'https://wtz-yee.github.io/cloud.txt?t='+Date.now()];
       for(var i=0;i<urls.length;i++){
         var x=new XMLHttpRequest();
         x.open('GET',urls[i],false);
