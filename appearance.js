@@ -73,16 +73,16 @@
   apply(false);
 
   // ---------- 首页外观面板 ----------
-  var modal=document.getElementById('lookModal');
-  var openBtn=document.getElementById('lookOpen');
-  var themeBox=document.getElementById('lookThemes');
-  var layBox=document.getElementById('lookLays');
+  // 注意：本脚本在 <head> 中同步执行时 DOM 尚未解析，元素必须在用到时再查询，
+  // 不能在顶层缓存为 null，否则首页外观面板无法打开。
+  function $id(id){return document.getElementById(id)}
 
   function render(){
     var t=findT(cur.t)||THEMES[0], l=findL(cur.l)||LAYS[0];
-    var tt=document.getElementById('lookTheme'), tl=document.getElementById('lookLay');
+    var tt=$id('lookTheme'), tl=$id('lookLay');
     if(tt)tt.textContent=t.n;
     if(tl)tl.textContent=l.n;
+    var themeBox=$id('lookThemes'), layBox=$id('lookLays');
     if(themeBox){
       var pv=preview();
       themeBox.innerHTML=THEMES.map(function(x){
@@ -101,6 +101,7 @@
   }
 
   function open(){
+    var modal=$id('lookModal');
     if(!modal)return;
     render();apply(false);
     modal.classList.add('on');
@@ -108,6 +109,7 @@
     var c=modal.querySelector('.lk-close');if(c)c.focus();
   }
   function close(){
+    var modal=$id('lookModal');
     if(!modal)return;
     modal.classList.remove('on');
     document.body.classList.remove('lk-lock');
@@ -115,7 +117,8 @@
 
   function bindUI(){
     render();
-    if(!modal||!openBtn||!themeBox||!layBox)return;
+    var modal=$id('lookModal'), openBtn=$id('lookOpen');
+    if(!modal||!openBtn||!$id('lookThemes')||!$id('lookLays'))return;
     if(openBtn.getAttribute('data-lk-bound')==='1')return;
     openBtn.setAttribute('data-lk-bound','1');
     openBtn.addEventListener('click',open);
@@ -125,8 +128,8 @@
       if(t){cur.t=findT(t.getAttribute('data-t'))?t.getAttribute('data-t'):DEF.t;apply(true);render()}
       if(l){cur.l=findL(l.getAttribute('data-l'))?l.getAttribute('data-l'):DEF.l;apply(true);render()}
     });
-    document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-    var reset=document.getElementById('lookReset');
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$id('lookModal').classList.contains('on'))close()});
+    var reset=$id('lookReset');
     if(reset)reset.addEventListener('click',function(){cur.t=DEF.t;cur.l=DEF.l;apply(true);render()});
   }
 
