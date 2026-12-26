@@ -8,10 +8,10 @@
 <style>
 :root{
   --bg:#0A0B0D;--bg2:#060708;--panel:#121418;--panel2:#181B20;
-  --line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.28);
+  --line:var(--w12);--line2:var(--w28);
   --ink:#E8E6E0;--ink2:#A9A69C;--ink3:#6E6C64;
   --gold:#C9A961;--gold2:#E8CE8C;--gold-dim:rgba(201,169,97,.18);
-  --ok:#2EE6A8;--warn:#FFC24B;--bad:#FF5C7A;
+  
   --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
   --serif:"Noto Serif SC","Source Han Serif SC","STSong","SimSun",serif;
 }
@@ -94,7 +94,7 @@ main{min-height:calc(100vh - 72px);padding:26px max(18px,calc((100% - 980px)/2))
 .tbtn{border:1px solid var(--line2);color:var(--ink2);padding:7px 13px;font-size:11.5px;letter-spacing:.1em;transition:border-color .2s,color .2s}
 .tbtn.on{border-color:var(--gold);color:var(--gold)}
 .color-dot{width:24px;height:24px;border:1px solid var(--line2);cursor:pointer;border-radius:50%;transition:transform .15s}
-.color-dot.on{transform:scale(1.2);border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.25)}
+.color-dot.on{transform:scale(1.2);border-color:#fff;box-shadow:0 0 10px var(--w25)}
 .range{flex:1;max-width:160px;accent-color:var(--gold)}
 .btn{border:1px solid var(--gold);color:var(--gold);padding:9px 22px;font-size:12px;letter-spacing:.3em;transition:background .2s,color .2s}
 .btn:hover{background:var(--gold);color:#16130B}
@@ -125,11 +125,11 @@ main{min-height:calc(100vh - 72px);padding:26px max(18px,calc((100% - 980px)/2))
 .chat{height:430px;overflow-y:auto;border:1px solid var(--line);background:#0B0C0F;padding:16px;display:flex;flex-direction:column;gap:12px;font-size:13px}
 .msg{max-width:86%;line-height:1.9;padding:10px 14px;white-space:pre-wrap}
 .msg.u{align-self:flex-end;background:rgba(201,169,97,.12);border:1px solid rgba(201,169,97,.35);color:var(--ink)}
-.msg.n{align-self:flex-start;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink2)}
+.msg.n{align-self:flex-start;background:var(--w04);border:1px solid var(--line);color:var(--ink2)}
 .msg.n .who{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;color:var(--gold);margin-bottom:4px}
 .chat .typing{color:var(--ink3);font-family:var(--mono);font-size:12px;animation:blink .7s steps(1) infinite}
 .chatbar{display:flex;gap:10px;margin-top:12px}
-.chatbar input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--ink);padding:11px 14px;font-size:13px;outline:none}
+.chatbar input{flex:1;background:var(--w04);border:1px solid var(--line2);color:var(--ink);padding:11px 14px;font-size:13px;outline:none}
 .chatbar input:focus{border-color:var(--gold)}
 .chatbar .btn{padding:11px 20px}
 .chip{display:inline-block;border:1px solid var(--line2);color:var(--ink3);padding:4px 12px;font-size:11px;margin:4px 6px 0 0;cursor:pointer;font-family:var(--mono);letter-spacing:.1em}
@@ -162,7 +162,7 @@ td b{color:var(--ink)}
 .p-body{text-align:left;font-size:12.5px;line-height:2.05;color:var(--ink2);border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:14px 4px;margin-bottom:18px}
 .p-body p{margin-bottom:8px}
 .p-body p:last-child{margin-bottom:0}
-#pName{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--ink);padding:12px 14px;font-size:14px;text-align:center;letter-spacing:.12em;margin-bottom:14px;outline:none;font-family:var(--serif)}
+#pName{width:100%;background:var(--w05);border:1px solid var(--line2);color:var(--ink);padding:12px 14px;font-size:14px;text-align:center;letter-spacing:.12em;margin-bottom:14px;outline:none;font-family:var(--serif)}
 #pName:focus{border-color:var(--gold)}
 .pact .btn{width:100%;padding:13px;font-size:12.5px}
 @keyframes pactin{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
@@ -208,7 +208,7 @@ td b{color:var(--ink)}
 .prow .pd{font-size:11px;color:var(--ink3);line-height:1.6}
 .prow .need{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--ink3);letter-spacing:.1em;white-space:nowrap}
 .permKey{margin-top:16px;display:flex;gap:10px}
-.permKey input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--ink);padding:10px 12px;font-size:12.5px;letter-spacing:.08em;outline:none}
+.permKey input{flex:1;background:var(--w05);border:1px solid var(--line2);color:var(--ink);padding:10px 12px;font-size:12.5px;letter-spacing:.08em;outline:none}
 .permKey input:focus{border-color:var(--gold)}
 .permKey .btn{padding:9px 18px;font-size:11.5px}
 /* 主机更新提示 */
@@ -221,7 +221,7 @@ td b{color:var(--ink)}
 @keyframes updin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 /* 搜索 */
 .searchRow{display:flex;gap:10px;margin-bottom:16px}
-.searchRow input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--ink);padding:11px 14px;font-size:13px;outline:none}
+.searchRow input{flex:1;background:var(--w05);border:1px solid var(--line2);color:var(--ink);padding:11px 14px;font-size:13px;outline:none}
 .searchRow input:focus{border-color:var(--gold)}
 .searchRow .btn{padding:10px 22px;font-size:12px}
 .sres{margin-top:4px}
@@ -257,6 +257,8 @@ function ferr(msg){
 }
 </script>
 <link rel="stylesheet" href="../shared-ui.css">
+<link rel="stylesheet" href="../appearance.css?v=3">
+<script src="../appearance.js?v=3"></script>
 </head>
 <body>
 <div id="fixMask" style="display:none;position:fixed;inset:0;z-index:2147483647;background:#0a0a0a;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:Consolas,monospace;text-align:center"><div style="font-size:min(9vw,110px);letter-spacing:.35em;color:#ff5c7a;text-shadow:0 0 34px rgba(255,92,122,.45);font-weight:bold">维修中</div><div style="width:56px;height:2px;background:#ff5c7a;opacity:.5"></div><div id="fixReason" style="font-size:min(1.6vw,16px);color:#8a8a8a;letter-spacing:.22em">系统维护 · 请稍后刷新页面</div><div id="fixEta" style="font-size:min(1.3vw,13px);color:#5a5a5a;letter-spacing:.18em"></div></div><script>(function(){var m=document.getElementById('fixMask');if(!m)return;fetch('https://wtz-YEE.github.io/cloud_fixing.txt?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var ls=String(t||'').split(/\r?\n/);if((ls[0]||'').trim().toLowerCase()==='t'){var rr=document.getElementById('fixReason'),ee=document.getElementById('fixEta');var rs=(ls[1]||'').trim(),es=(ls[2]||'').trim();if(rr) rr.textContent=rs||'系统维护 · 请稍后刷新页面';if(ee) ee.textContent=es?('预计恢复：'+es):'';m.style.display='flex';document.documentElement.style.overflow='hidden';}}).catch(function(){});})();</script>
@@ -1053,14 +1055,14 @@ route();
 
 <div id="wNav" class="w-nav"><a href="../index.html" data-w="index">◈ 指挥中心</a><a href="../pages/守夜人论坛.html" data-w="forum">守夜人论坛</a><a href="../pages/卡塞尔学院官网.html" data-w="cassel">卡塞尔学院</a><a href="../pages/changelog.html" data-w="chg">更新日志</a><a id="wNavUpd" class="w-upd" href="javascript:void 0" title="检查 GitHub 是否有新版本">⚡ 更新</a><span id="wNavDot" class="w-dot off" title="云端状态未检测">●</span></div>
 <style>
-.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid rgba(255,255,255,.16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid var(--w16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s;white-space:nowrap}
-.w-nav a:hover{background:rgba(255,255,255,.08);color:#FFF}
-.w-nav a.cur{background:rgba(255,255,255,.1);color:#FFC24B}
+.w-nav a:hover{background:var(--w08);color:#FFF}
+.w-nav a.cur{background:var(--w1);color:var(--warn)}
 .w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
-.w-dot.on{background:#2EE6A8;box-shadow:0 0 8px #2EE6A8}
-.w-dot.bad{background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
-.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:#7EE7FF}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
+.w-dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.w-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:var(--acc)}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
 @media(max-width:640px){.w-nav{font-size:10px;bottom:8px}.w-nav a{padding:3px 6px}}
 </style>
 <script>

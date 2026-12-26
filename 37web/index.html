@@ -30,16 +30,16 @@
   .stage::before{ /* 星点 */
     content:""; position:absolute; inset:0; opacity:.5; pointer-events:none;
     background-image:
-      radial-gradient(1.2px 1.2px at 12% 22%, rgba(255,255,255,.8) 50%, transparent 51%),
-      radial-gradient(1px 1px at 34% 9%, rgba(255,255,255,.55) 50%, transparent 51%),
-      radial-gradient(1.4px 1.4px at 58% 17%, rgba(255,255,255,.45) 50%, transparent 51%),
-      radial-gradient(1px 1px at 76% 7%, rgba(255,255,255,.6) 50%, transparent 51%),
-      radial-gradient(1.2px 1.2px at 88% 31%, rgba(255,255,255,.4) 50%, transparent 51%),
-      radial-gradient(1px 1px at 22% 44%, rgba(255,255,255,.3) 50%, transparent 51%),
-      radial-gradient(1.1px 1.1px at 47% 38%, rgba(255,255,255,.35) 50%, transparent 51%),
-      radial-gradient(1px 1px at 66% 52%, rgba(255,255,255,.25) 50%, transparent 51%),
-      radial-gradient(1.2px 1.2px at 7% 68%, rgba(255,255,255,.28) 50%, transparent 51%),
-      radial-gradient(1px 1px at 93% 74%, rgba(255,255,255,.3) 50%, transparent 51%);
+      radial-gradient(1.2px 1.2px at 12% 22%, var(--w8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 34% 9%, var(--w55) 50%, transparent 51%),
+      radial-gradient(1.4px 1.4px at 58% 17%, var(--w45) 50%, transparent 51%),
+      radial-gradient(1px 1px at 76% 7%, var(--w6) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 88% 31%, var(--w4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 44%, var(--w3) 50%, transparent 51%),
+      radial-gradient(1.1px 1.1px at 47% 38%, var(--w35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 66% 52%, var(--w25) 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 7% 68%, var(--w28) 50%, transparent 51%),
+      radial-gradient(1px 1px at 93% 74%, var(--w3) 50%, transparent 51%);
     animation:twinkle 9s ease-in-out infinite alternate;
   }
   @keyframes twinkle{from{opacity:.28}to{opacity:.6}}
@@ -135,8 +135,10 @@
     .topbar{padding-left:26px}
   }
 </style>
+<link rel="stylesheet" href="../appearance.css?v=3">
+<script src="../appearance.js?v=3"></script>
 </head>
-<body>
+<bodydata-page="live2d">
 
   <div class="stage" id="stage"></div>
   <canvas id="view"></canvas>

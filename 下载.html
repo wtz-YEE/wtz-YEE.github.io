@@ -13,7 +13,7 @@
 .dl .dmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3)}
 .dl .dmeta span{border:1px solid var(--line);padding:1px 6px;white-space:nowrap}
 .dl .dmeta .sig{color:var(--ink2);border-color:var(--line2)}
-.dl:hover .dmeta span{border-color:rgba(255,255,255,.2)}
+.dl:hover .dmeta span{border-color:var(--w2)}
 .dl .pbd{padding-bottom:14px}
 
 .dtab{max-width:1180px;margin:16px auto 0;padding:0 24px}
@@ -22,7 +22,7 @@
 .dtab th{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink3);font-weight:400;border-bottom-color:var(--line2)}
 .dtab td.mono{font-family:var(--mono);font-size:10.5px;color:var(--ink3);word-break:break-all;line-height:1.5}
 .dtab td.n{color:var(--ink2)}
-.dtab tr:hover td{background:rgba(255,255,255,.02)}
+.dtab tr:hover td{background:var(--w02)}
 
 .dnote{max-width:1180px;margin:12px auto 0;padding:0 24px;font-size:11px;color:var(--ink3);letter-spacing:.03em;line-height:1.8}
 .dnote b{color:var(--ink2);font-weight:400}
@@ -33,6 +33,8 @@
   .dnote{padding:0 14px}
 }
 </style>
+<link rel="stylesheet" href="appearance.css?v=3">
+<script src="appearance.js?v=3"></script>
 </head>
 <body data-intro="files">
 
@@ -262,7 +264,7 @@
   tick();setInterval(tick,1000);
 })();
 </script>
-<script src="nav.js?v=33"></script>
+<script src="nav.js?v=34"></script>
 <script src="intro.js"></script>
 
 </body>

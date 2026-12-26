@@ -8,10 +8,10 @@
 <style>
 :root{
   --bg:#0A0C0E;--bg2:#07090A;--panel:#11151A;--panel2:#181D23;
-  --line:rgba(63,224,200,.14);--line2:rgba(63,224,200,.3);
-  --ink:#E6EDEF;--ink2:#9BA9AD;--ink3:#5C6B6F;
-  --accent:#3FE0C8;--accent2:#8FF0E2;--accent-soft:rgba(63,224,200,.11);
-  --ok:#2EE6A8;--warn:#FFC24B;--bad:#FF5C7A;
+  --line:var(--acc-a14);--line2:var(--acc-a3);
+  --ink2:#9BA9AD;--ink3:#5C6B6F;
+  --accent:var(--acc);--accent2:var(--acc2);--accent-soft:var(--acc-a11);
+  
   --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -33,13 +33,13 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 #term{display:none;max-width:880px;margin:16px auto 30px;padding:0 14px}
 #term.on{display:block}
-.t-win{border:1px solid var(--line2);background:var(--panel);box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 40px rgba(63,224,200,.05)}
+.t-win{border:1px solid var(--line2);background:var(--panel);box-shadow:0 26px 70px rgba(0,0,0,.5),0 0 40px var(--acc-a05)}
 .t-head{display:flex;align-items:center;gap:12px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--bg2);font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink2)}
 .t-head .dots{display:flex;gap:6px}
 .t-head .dots i{width:9px;height:9px;border-radius:50%;display:block}
-.t-head .dots i:nth-child(1){background:rgba(255,92,122,.85)}
-.t-head .dots i:nth-child(2){background:rgba(255,194,75,.85)}
-.t-head .dots i:nth-child(3){background:rgba(46,230,168,.85)}
+.t-head .dots i:nth-child(1){background:var(--bad-a85)}
+.t-head .dots i:nth-child(2){background:var(--warn-a85)}
+.t-head .dots i:nth-child(3){background:var(--ok-a85)}
 .t-head .t-title{color:var(--ink);letter-spacing:.2em}
 .t-head .t-tag{margin-left:auto;color:var(--accent);font-size:10px;border:1px solid var(--line);padding:2px 8px}
 .t-body{position:relative;background:rgba(5,7,8,.92);padding:14px 16px 10px;height:calc(100vh - 190px);min-height:340px;display:flex;flex-direction:column}
@@ -66,7 +66,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 @keyframes blink{50%{opacity:0}}
 
 #boot{position:fixed;inset:0;z-index:100;background:#050608;display:flex;align-items:center;justify-content:center;transition:opacity .35s}
-.bt{width:min(560px,90vw);border:1px solid var(--line2);background:rgba(7,9,10,.95);padding:24px 26px 20px;box-shadow:0 0 70px rgba(63,224,200,.09)}
+.bt{width:min(560px,90vw);border:1px solid var(--line2);background:rgba(7,9,10,.95);padding:24px 26px 20px;box-shadow:0 0 70px var(--acc-a09)}
 .bt-lines{font-family:var(--mono);font-size:12.5px;line-height:2.15;color:var(--accent);min-height:86px}
 .bt-lines span{display:block;opacity:0;animation:btin .45s ease forwards}
 .bt-lines span:nth-child(1){animation-delay:.05s}
@@ -81,7 +81,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 
 .denied-wrap{display:none;max-width:560px;margin:10vh auto 0;padding:0 20px;text-align:center}
 .denied-wrap.on{display:block}
-.d-card{border:1px solid rgba(255,92,122,.4);background:var(--panel);padding:48px 32px;box-shadow:0 26px 70px rgba(0,0,0,.45)}
+.d-card{border:1px solid var(--bad-a4);background:var(--panel);padding:48px 32px;box-shadow:0 26px 70px rgba(0,0,0,.45)}
 .d-card .d-ico{color:var(--bad);margin-bottom:16px}
 .d-card h1{font-size:24px;letter-spacing:.3em;color:var(--bad);font-weight:700}
 .d-card p{margin-top:18px;color:var(--ink2);font-size:14px;line-height:1.9;letter-spacing:.06em}
@@ -112,6 +112,8 @@ function ferr(msg){
 }
 </script>
 <link rel="stylesheet" href="../shared-ui.css">
+<link rel="stylesheet" href="../appearance.css?v=3">
+<script src="../appearance.js?v=3"></script>
 </head>
 <body>
 <div id="boot" role="status" aria-label="系统启动中">
@@ -408,7 +410,7 @@ b.style.cssText='background:#11151A;border:1px solid rgba(63,224,200,.35);paddin
 var t=document.createElement('p');t.textContent='输入你的名字以登记访问';t.style.cssText='color:#E6EDEF;font-size:15px;letter-spacing:.12em;margin-bottom:14px';
 var s=document.createElement('p');s.textContent='此名字仅保存在你的浏览器';s.style.cssText='color:#66767A;font-size:11px;letter-spacing:.1em;margin-bottom:14px';
 var i=document.createElement('input');i.placeholder='访客昵称';i.maxLength=14;i.style.cssText='width:100%;background:#0A0C0E;border:1px solid rgba(63,224,200,.3);color:#E6EDEF;padding:10px 12px;font-size:14px;outline:none;text-align:center';
-var ok=document.createElement('button');ok.textContent='登 记';ok.style.cssText='margin-top:14px;width:100%;padding:10px;border:1px solid #3FE0C8;color:#3FE0C8;background:rgba(63,224,200,.08);font-size:13px;letter-spacing:.3em;cursor:pointer';
+var ok=document.createElement('button');ok.textContent='登 记';ok.style.cssText='margin-top:14px;width:100%;padding:10px;border:1px solid var(--acc);color:var(--acc);background:rgba(63,224,200,.08);font-size:13px;letter-spacing:.3em;cursor:pointer';
 b.appendChild(t);b.appendChild(s);b.appendChild(i);b.appendChild(ok);m.appendChild(b);document.body.appendChild(m);i.focus();
 function done(){var v=i.value.replace(/^\s+|\s+$/g,'');if(!v){i.style.borderColor='#FF5C7A';return}localStorage.setItem(k,v);n=v;document.body.removeChild(m);upd()}
 ok.onclick=done;i.onkeydown=function(e){if(e.key==='Enter')done();if(e.key==='Escape')document.body.removeChild(m)};
@@ -425,14 +427,14 @@ document.addEventListener('click',function(e){var t=e.target;while(t){if(t&&t.cl
 
 <div id="wNav" class="w-nav"><a href="../index.html" data-w="index">◈ 指挥中心</a><a href="../pages/守夜人论坛.html" data-w="forum">守夜人论坛</a><a href="../pages/卡塞尔学院官网.html" data-w="cassel">卡塞尔学院</a><a href="../pages/changelog.html" data-w="chg">更新日志</a><a id="wNavUpd" class="w-upd" href="javascript:void 0" title="检查 GitHub 是否有新版本">⚡ 更新</a><span id="wNavDot" class="w-dot off" title="云端状态未检测">●</span></div>
 <style>
-.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid rgba(255,255,255,.16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid var(--w16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s;white-space:nowrap}
-.w-nav a:hover{background:rgba(255,255,255,.08);color:#FFF}
-.w-nav a.cur{background:rgba(255,255,255,.1);color:#FFC24B}
+.w-nav a:hover{background:var(--w08);color:#FFF}
+.w-nav a.cur{background:var(--w1);color:var(--warn)}
 .w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
-.w-dot.on{background:#2EE6A8;box-shadow:0 0 8px #2EE6A8}
-.w-dot.bad{background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
-.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:#7EE7FF}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
+.w-dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.w-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:var(--acc)}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
 @media(max-width:640px){.w-nav{font-size:10px;bottom:8px}.w-nav a{padding:3px 6px}}
 </style>
 <script>

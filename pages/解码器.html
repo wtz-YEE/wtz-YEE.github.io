@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>密文解码器 · Cipher Decoder</title>
 <style>
-:root{--bg:#0A0A0A;--bg2:#101214;--ink:#E8E8E8;--ink2:#C9D2D6;--ink3:#6E7681;--line:#24292E;--accent:#7EE7FF;--bad:#FF5C7A;--ok:#2EE6A8;--mono:"Cascadia Mono",Consolas,"Courier New",monospace}
+:root{--bg:#0A0A0A;--bg2:#101214;--ink:#E8E8E8;--ink2:#C9D2D6;--ink3:#6E7681;--line:#24292E;--accent:var(--acc);--mono:"Cascadia Mono",Consolas,"Courier New",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:100vh;padding:28px 16px 80px}
 .wrap{max-width:860px;margin:0 auto}
@@ -26,7 +26,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:10
 .btn{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:8px 18px;font-size:12px;font-family:var(--mono);cursor:pointer;letter-spacing:.1em;transition:all .18s}
 .btn:hover{background:rgba(126,231,255,.12)}
 .btn.alt{border-color:var(--ok);color:var(--ok)}
-.btn.alt:hover{background:rgba(46,230,168,.12)}
+.btn.alt:hover{background:var(--ok-a12)}
 .out{margin-top:6px;border:1px dashed var(--line);padding:14px 16px;font-size:16px;letter-spacing:.3em;color:var(--ok);min-height:52px;display:flex;align-items:center;word-break:break-all}
 .out.dim{color:var(--ink3);letter-spacing:.1em;font-size:11.5px}
 .out.bad{color:var(--bad)}
@@ -36,16 +36,18 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:10
 .demo{font-size:11px;color:var(--ink3);line-height:1.9;margin-top:10px;border:1px solid var(--line);padding:10px 12px}
 .demo b{color:var(--ink2)}
 .tag{display:inline-block;border:1px solid var(--line);color:var(--ink3);font-size:10px;padding:2px 8px;letter-spacing:.12em;margin-right:6px}
-.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid rgba(255,255,255,.16);border-radius:20px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:2px;padding:4px 8px;background:color-mix(in srgb,var(--bg) 86%,transparent);border:1px solid var(--w16);border-radius:20px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s;white-space:nowrap}
-.w-nav a:hover{background:rgba(255,255,255,.08);color:#FFF}
-.w-nav a.cur{background:rgba(255,255,255,.1);color:#FFC24B}
+.w-nav a:hover{background:var(--w08);color:#FFF}
+.w-nav a.cur{background:var(--w1);color:var(--warn)}
 .w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
 .w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}
 @media(max-width:640px){.w-nav{font-size:10px;bottom:8px}.w-nav a{padding:3px 6px}.inp{width:96px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="../shared-ui.css">
+<link rel="stylesheet" href="../appearance.css?v=3">
+<script src="../appearance.js?v=3"></script>
 </head>
 <body>
 <div class="wrap">

@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#0A0C0E">
 <style>
 :root{
-  --bg:#0A0C0E;--panel:#11151A;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.3);
-  --ink:#E6EDEF;--ink2:#9BA9AD;--ink3:#66767A;
-  --accent:#FFFFFF;--ok:#2EE6A8;--bad:#FF5C7A;--warn:#FFC24B;
+  --bg:#0A0C0E;--panel:#11151A;--line:var(--w14);--line2:var(--w3);
+  --ink2:#9BA9AD;--ink3:#66767A;
+  --accent:#FFFFFF;
   --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -29,9 +29,9 @@ body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFa
 .ascii .ln:nth-child(6){animation-delay:.7s}
 @keyframes lnin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 h1{font-family:var(--mono);font-size:clamp(60px,15vw,130px);font-weight:700;letter-spacing:.08em;line-height:1;color:var(--accent);margin-bottom:12px;position:relative;opacity:0;animation:big 1s cubic-bezier(.22,1,.36,1) .5s forwards}
-h1 .n{display:inline-block;text-shadow:0 0 26px rgba(255,255,255,.3);animation:breath 3.6s ease-in-out 1.4s infinite}
+h1 .n{display:inline-block;text-shadow:0 0 26px var(--w3);animation:breath 3.6s ease-in-out 1.4s infinite}
 @keyframes big{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes breath{0%,100%{text-shadow:0 0 26px rgba(255,255,255,.3)}50%{text-shadow:0 0 40px rgba(255,255,255,.5)}}
+@keyframes breath{0%,100%{text-shadow:0 0 26px var(--w3)}50%{text-shadow:0 0 40px var(--w5)}}
 h1::before,h1::after{content:attr(data-t);position:absolute;left:0;top:0;width:100%;overflow:hidden;pointer-events:none}
 h1::before{color:var(--bad);clip-path:inset(0 0 58% 0);transform:translateX(-2px);opacity:0;animation:glitch 4.5s steps(1) 1.6s infinite}
 h1::after{color:var(--ok);clip-path:inset(55% 0 0 0);transform:translateX(2px);opacity:0;animation:glitch2 4.5s steps(1) 1.6s infinite}
@@ -48,14 +48,14 @@ h1::after{color:var(--ok);clip-path:inset(55% 0 0 0);transform:translateX(2px);o
 .lines .ok{color:var(--ok)}
 .lines .c{color:var(--accent);animation:blink 1.1s steps(1) infinite}
 .btn{display:inline-block;margin-top:26px;padding:12px 34px;border:1px solid var(--line2);color:var(--ink);font-size:13px;letter-spacing:.24em;text-decoration:none;transition:all .2s;background:transparent;cursor:pointer;font-family:var(--mono);opacity:0;animation:lnin .6s 2.15s forwards}
-.btn:hover{background:var(--accent);color:#04231d;border-color:var(--accent);box-shadow:0 0 18px rgba(255,255,255,.25)}
+.btn:hover{background:var(--accent);color:#04231d;border-color:var(--accent);box-shadow:0 0 18px var(--w25)}
 .btn:active{transform:scale(.98)}
 .btn .arr{display:inline-block;transition:transform .2s}
 .btn:hover .arr{transform:translateX(4px)}
-.scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px);animation:flick 6s linear infinite}
+.scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,var(--w025) 0 1px,transparent 1px 4px);animation:flick 6s linear infinite}
 @keyframes flick{0%,100%{opacity:.6}50%{opacity:1}}
 @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-.grain{position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.06) 0,transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.05) 0,transparent 45%)}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;background-image:radial-gradient(circle at 20% 30%,var(--w06) 0,transparent 40%),radial-gradient(circle at 80% 70%,var(--w05) 0,transparent 45%)}
 @media(prefers-reduced-motion:reduce){.scan,.grain,.ascii .ln,h1,.tag,.msg,.lines div,.btn{animation:none;opacity:1;transform:none}}
 @media(max-width:520px){.ascii{font-size:9px}.btn{width:100%;text-align:center}}
 </style>
@@ -74,6 +74,8 @@ function ferr(msg){
   return msg;
 }
 </script>
+<link rel="stylesheet" href="appearance.css?v=3">
+<script src="appearance.js?v=3"></script>
 </head>
 <body>
 <div class="scan"></div>
@@ -93,13 +95,13 @@ function ferr(msg){
 
 <div id="wNav" class="w-nav"><a href="index.html">◈ 返回指挥中心</a><a id="wNavUpd" class="w-upd" href="javascript:void 0" title="检查 GitHub 是否有新版本">⚡ 更新</a><span id="wNavDot" class="w-dot off" title="云端状态未检测">●</span></div>
 <style>
-.w-nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 10px;background:rgba(10,12,14,.86);border:1px solid rgba(255,255,255,.16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.w-nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 10px;background:color-mix(in srgb,var(--bg) 86%,transparent);border:1px solid var(--w16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s}
-.w-nav a:hover{background:rgba(255,255,255,.08);color:#FFF}
+.w-nav a:hover{background:var(--w08);color:#FFF}
 .w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
-.w-dot.on{background:#2EE6A8;box-shadow:0 0 8px #2EE6A8}
-.w-dot.bad{background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
-.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:#7EE7FF}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
+.w-dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.w-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:var(--acc)}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
 </style>
 <script>
 (function(){

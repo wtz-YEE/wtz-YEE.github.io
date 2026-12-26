@@ -125,9 +125,9 @@ button:active{transform:scale(.97)}
 @keyframes pvDrift{from{transform:translateY(0)}to{transform:translateY(-26px)}}
 @keyframes pvGlint{0%,90%,100%{filter:brightness(1)}94%{filter:brightness(1.55)}}
 .pv-bg{transition:transform .6s ease-out}
-.pv-bg::before{content:'';position:absolute;top:-10%;bottom:-10%;left:-30%;width:24%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);filter:blur(5px);animation:bgSweep 9s linear infinite;pointer-events:none}
+.pv-bg::before{content:'';position:absolute;top:-10%;bottom:-10%;left:-30%;width:24%;background:linear-gradient(90deg,transparent,var(--w42),transparent);filter:blur(5px);animation:bgSweep 9s linear infinite;pointer-events:none}
 @keyframes bgSweep{from{left:-30%}to{left:115%}}
-.pv-bg::after{content:'';position:absolute;top:-10%;bottom:-10%;right:-30%;width:18%;background:linear-gradient(270deg,transparent,rgba(255,255,255,.15),transparent);filter:blur(6px);animation:bgSweep2 14s linear infinite;pointer-events:none}
+.pv-bg::after{content:'';position:absolute;top:-10%;bottom:-10%;right:-30%;width:18%;background:linear-gradient(270deg,transparent,var(--w15),transparent);filter:blur(6px);animation:bgSweep2 14s linear infinite;pointer-events:none}
 @keyframes bgSweep2{from{right:-30%}to{right:115%}}
 
 /* ===== 模式切换淡入 ===== */
@@ -145,7 +145,7 @@ button:active{transform:scale(.97)}
 
 /* ===== PV 档案轮播 ===== */
 #reel{position:relative;z-index:10;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:0 20px 40px;perspective:1200px}
-.r-arrow{position:absolute;top:50%;transform:translateY(-50%);width:60px;height:60px;border:1px solid var(--line);color:var(--ink2);font-size:24px;background:rgba(255,255,255,.35);transition:all .15s;z-index:5;border-radius:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.r-arrow{position:absolute;top:50%;transform:translateY(-50%);width:60px;height:60px;border:1px solid var(--line);color:var(--ink2);font-size:24px;background:var(--w35);transition:all .15s;z-index:5;border-radius:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .r-arrow:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .r-prev{left:34px}
 .r-next{right:34px}
@@ -162,7 +162,7 @@ button:active{transform:scale(.97)}
 .r-btn:hover{background:var(--ink);color:var(--panel)}
 .r-btn.primary{background:var(--ink);color:var(--panel);position:relative;overflow:hidden}
 .r-btn.primary:hover{background:none;color:var(--ink)}
-.r-btn.primary::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-130%);animation:btnShine 2.8s ease-in-out infinite;pointer-events:none}
+.r-btn.primary::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,var(--w28) 50%,transparent 60%);transform:translateX(-130%);animation:btnShine 2.8s ease-in-out infinite;pointer-events:none}
 @keyframes btnShine{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
 .reel-center{transition:opacity .22s ease,transform .26s cubic-bezier(.16,.8,.28,1);transform-style:preserve-3d}
 .reel-center.out-left{opacity:0;transform:translateX(-28%) rotateY(22deg) scale(.93)}
@@ -301,12 +301,12 @@ button:active{transform:scale(.97)}
 /* ===== 影像图库 ===== */
 #gallery{position:fixed;inset:0;z-index:80;background:rgba(8,10,13,.94);display:none;flex-direction:column}
 #gallery.on{display:flex}
-.g-head{display:flex;justify-content:space-between;align-items:center;padding:16px 26px;border-bottom:1px solid rgba(255,255,255,.12);color:#E8ECF1;font-size:11px;letter-spacing:.22em;flex:none}
+.g-head{display:flex;justify-content:space-between;align-items:center;padding:16px 26px;border-bottom:1px solid var(--w12);color:#E8ECF1;font-size:11px;letter-spacing:.22em;flex:none}
 .g-head b{color:#8a939e;font-weight:600}
-.g-close{background:none;border:1px solid rgba(255,255,255,.25);color:#B8C0CA;font-size:10px;padding:5px 12px;cursor:pointer;letter-spacing:.14em}
+.g-close{background:none;border:1px solid var(--w25);color:#B8C0CA;font-size:10px;padding:5px 12px;cursor:pointer;letter-spacing:.14em}
 .g-close:hover{color:#fff;border-color:#fff}
 .g-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:22px 26px;align-content:start}
-.g-item{position:relative;cursor:pointer;border:1px solid rgba(255,255,255,.12);overflow:hidden;transition:all .15s;background:#12151a;animation:rise .3s ease backwards}
+.g-item{position:relative;cursor:pointer;border:1px solid var(--w12);overflow:hidden;transition:all .15s;background:#12151a;animation:rise .3s ease backwards}
 .g-item:hover{border-color:#E8ECF1;transform:translateY(-3px)}
 .g-item img{width:100%;height:230px;object-fit:cover;object-position:top;display:block;opacity:.92;transition:opacity .2s,transform .35s ease}
 .g-item:hover img{transform:scale(1.06)}
@@ -314,13 +314,13 @@ button:active{transform:scale(.97)}
 .g-item .g-tag{position:absolute;left:0;bottom:0;right:0;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;font-size:9.5px;letter-spacing:.12em;padding:20px 10px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .g-item .g-tag b{display:block;font-size:11px;letter-spacing:.14em}
 .g-view{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:56px 92px 40px}
-.g-view img{max-width:min(80vw,840px);max-height:calc(100vh - 160px);object-fit:contain;border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 60px rgba(0,0,0,.55)}
+.g-view img{max-width:min(80vw,840px);max-height:calc(100vh - 160px);object-fit:contain;border:1px solid var(--w16);box-shadow:0 18px 60px rgba(0,0,0,.55)}
 .g-view img.gZoom{animation:gZoom .34s cubic-bezier(.2,.8,.3,1) backwards}
 @keyframes gZoom{from{opacity:0;transform:scale(.92)}}
-.g-arr{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.25);color:#E8ECF1;font-size:24px;cursor:pointer;transition:all .15s;border-radius:0}
-.g-arr:hover{background:rgba(255,255,255,.18)}
+.g-arr{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;background:var(--w06);border:1px solid var(--w25);color:#E8ECF1;font-size:24px;cursor:pointer;transition:all .15s;border-radius:0}
+.g-arr:hover{background:var(--w18)}
 .g-prev{left:22px}.g-next{right:22px}
-.g-back{position:absolute;top:14px;left:22px;background:none;border:1px solid rgba(255,255,255,.25);color:#B8C0CA;font-size:10px;padding:6px 14px;cursor:pointer;letter-spacing:.14em}
+.g-back{position:absolute;top:14px;left:22px;background:none;border:1px solid var(--w25);color:#B8C0CA;font-size:10px;padding:6px 14px;cursor:pointer;letter-spacing:.14em}
 .g-back:hover{color:#fff}
 .g-cap{position:absolute;left:0;right:0;bottom:18px;text-align:center;color:#fff;pointer-events:none}
 .g-cap b{display:block;font-size:13px;letter-spacing:.2em}
@@ -632,7 +632,7 @@ mark{background:var(--accent-soft);color:var(--accent);font-weight:700;padding:0
 /* ===== 图片预览 ===== */
 #lightbox{position:fixed;inset:0;z-index:95;background:rgba(8,10,13,.92);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:4vh 4vw}
 #lightbox.on{display:flex}
-#lightbox img{max-width:100%;max-height:92vh;object-fit:contain;border:1px solid rgba(255,255,255,.14)}
+#lightbox img{max-width:100%;max-height:92vh;object-fit:contain;border:1px solid var(--w14)}
 
 /* ===== 列表/卡片展开动画 ===== */
 .file-row,.file-card{animation:rise .3s ease backwards}
@@ -688,7 +688,7 @@ mark{background:var(--accent-soft);color:var(--accent);font-weight:700;padding:0
   .pv-link{padding:6px 0}
   .pv-link:active{opacity:.55}
   #reel{padding-bottom:78px}
-  .r-arrow{display:flex;width:48px;height:48px;font-size:22px;top:auto;bottom:30px;transform:none;opacity:.92;background:rgba(255,255,255,.5)}
+  .r-arrow{display:flex;width:48px;height:48px;font-size:22px;top:auto;bottom:30px;transform:none;opacity:.92;background:var(--w5)}
   .r-prev{left:16px}.r-next{right:16px}
   .reel-center{max-width:86vw}
   .reel-no{font-size:19px;margin-bottom:10px}
@@ -800,6 +800,8 @@ function ferr(msg){
 }
 </script>
 <link rel="stylesheet" href="../shared-ui.css">
+<link rel="stylesheet" href="../appearance.css?v=3">
+<script src="../appearance.js?v=3"></script>
 </head>
 <body>
 
@@ -2750,7 +2752,7 @@ b.style.cssText='background:#11151A;border:1px solid rgba(63,224,200,.35);paddin
 var t=document.createElement('p');t.textContent='输入你的名字以登记访问';t.style.cssText='color:#E6EDEF;font-size:15px;letter-spacing:.12em;margin-bottom:14px';
 var s=document.createElement('p');s.textContent='此名字仅保存在你的浏览器';s.style.cssText='color:#66767A;font-size:11px;letter-spacing:.1em;margin-bottom:14px';
 var i=document.createElement('input');i.placeholder='访客昵称';i.maxLength=14;i.style.cssText='width:100%;background:#0A0C0E;border:1px solid rgba(63,224,200,.3);color:#E6EDEF;padding:10px 12px;font-size:14px;outline:none;text-align:center';
-var ok=document.createElement('button');ok.textContent='登 记';ok.style.cssText='margin-top:14px;width:100%;padding:10px;border:1px solid #3FE0C8;color:#3FE0C8;background:rgba(63,224,200,.08);font-size:13px;letter-spacing:.3em;cursor:pointer';
+var ok=document.createElement('button');ok.textContent='登 记';ok.style.cssText='margin-top:14px;width:100%;padding:10px;border:1px solid var(--acc);color:var(--acc);background:rgba(63,224,200,.08);font-size:13px;letter-spacing:.3em;cursor:pointer';
 b.appendChild(t);b.appendChild(s);b.appendChild(i);b.appendChild(ok);m.appendChild(b);document.body.appendChild(m);i.focus();
 function done(){var v=i.value.replace(/^\s+|\s+$/g,'');if(!v){i.style.borderColor='#FF5C7A';return}localStorage.setItem(k,v);n=v;document.body.removeChild(m);upd()}
 ok.onclick=done;i.onkeydown=function(e){if(e.key==='Enter')done();if(e.key==='Escape')document.body.removeChild(m)};
@@ -2767,14 +2769,14 @@ document.addEventListener('click',function(e){var t=e.target;while(t){if(t&&t.cl
 
 <div id="wNav" class="w-nav"><a href="../index.html" data-w="index">◈ 指挥中心</a><a href="../pages/守夜人论坛.html" data-w="forum">守夜人论坛</a><a href="../pages/卡塞尔学院官网.html" data-w="cassel">卡塞尔学院</a><a href="../pages/changelog.html" data-w="chg">更新日志</a><a id="wNavUpd" class="w-upd" href="javascript:void 0" title="检查 GitHub 是否有新版本">⚡ 更新</a><span id="wNavDot" class="w-dot off" title="云端状态未检测">●</span></div>
 <style>
-.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid rgba(255,255,255,.16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid var(--w16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s;white-space:nowrap}
-.w-nav a:hover{background:rgba(255,255,255,.08);color:#FFF}
-.w-nav a.cur{background:rgba(255,255,255,.1);color:#FFC24B}
+.w-nav a:hover{background:var(--w08);color:#FFF}
+.w-nav a.cur{background:var(--w1);color:var(--warn)}
 .w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
-.w-dot.on{background:#2EE6A8;box-shadow:0 0 8px #2EE6A8}
-.w-dot.bad{background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
-.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:#7EE7FF}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
+.w-dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.w-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:var(--acc)}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
 @media(max-width:640px){.w-nav{font-size:10px;bottom:8px}.w-nav a{padding:3px 6px}}
 </style>
 <script>

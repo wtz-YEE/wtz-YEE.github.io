@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>守夜人论坛 · PRTS</title>
 <style>
-:root{--bg:#0a0a0a;--panel:#121212;--panel2:#171717;--line:#262626;--line2:#333;--ink:#e8e8e8;--ink3:#8f8f8f;--acc:#ff5c7a;--ok:#5CE08A;--bad:#FF5C7A;--mono:'Cascadia Mono',Consolas,'Courier New',monospace}
+:root{--bg:#0a0a0a;--panel:#121212;--panel2:#171717;--line:#262626;--line2:#333;--ink:#e8e8e8;--ink3:#8f8f8f;--acc:var(--bad);--mono:'Cascadia Mono',Consolas,'Courier New',monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.6}
 .wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
-.forum-top{position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:10px;height:40px;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(10,10,10,.94);backdrop-filter:blur(10px);font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink3)}
-.forum-top .dot{width:6px;height:6px;background:var(--acc);flex:none;box-shadow:0 0 10px rgba(255,92,122,.6)}
+.forum-top{position:sticky;top:0;z-index:80;display:flex;align-items:center;gap:10px;height:40px;padding:0 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--ink3)}
+.forum-top .dot{width:6px;height:6px;background:var(--acc);flex:none;box-shadow:0 0 10px var(--bad-a6)}
 .forum-top .tl{color:var(--ink);letter-spacing:.2em;white-space:nowrap}
 .forum-top .clk{margin-left:auto;color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
 .forum-top nav{display:flex;align-items:center;gap:12px;white-space:nowrap}
@@ -20,8 +20,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:14p
 .forum-top .navicon{border:1px solid var(--line2);background:none;color:var(--ink3);width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-size:11px;cursor:pointer;padding:0}
 .forum-top .navicon:hover{border-color:var(--acc);color:var(--acc)}
 .w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:4px;cursor:pointer;flex:none}
-.w-dot.on{background:#2EE6A8;box-shadow:0 0 8px #2EE6A8}
-.w-dot.bad{background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
+.w-dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.w-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
 .w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}
 @media(max-width:720px){
   .forum-top{gap:7px;padding:0 10px;font-size:10px;letter-spacing:.06em}
@@ -91,23 +91,23 @@ header h1 b{color:var(--acc);font-weight:700}
 .post .cm:hover{color:var(--acc)}
 .cwrap{display:none;border-top:1px solid var(--line)}
 .cwrap.open{display:block}
-.clist{padding:8px 14px;background:rgba(255,255,255,.015)}
-.citem{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12.5px}
+.clist{padding:8px 14px;background:var(--w015)}
+.citem{padding:7px 0;border-bottom:1px solid var(--w05);font-size:12.5px}
 .citem .cmt{color:var(--ink3);font-size:10px;margin-bottom:2px}
 .cinput{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
 .cinput input{flex:1;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.35);color:inherit;padding:5px 10px;font-family:inherit;font-size:12px;outline:none}
 .empty{text-align:center;color:var(--ink3);font-size:12px;letter-spacing:.16em;padding:30px 0}
 .err{text-align:center;color:var(--acc);font-size:12px;padding:20px 0}
-.zoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:99}
+.zoom{position:fixed;inset:0;background:var(--bg2);display:none;align-items:center;justify-content:center;z-index:99}
 .zoom img{max-width:92vw;max-height:92vh;border-radius:8px}
 /* ==== v2.8 Markdown ==== */
 .mdh{font-size:15px;font-weight:700;color:var(--ink);margin:6px 0 2px;letter-spacing:.06em}
 .mdli{padding:2px 0 2px 14px;position:relative}
 .mdli::before{content:'·';position:absolute;left:4px;color:var(--acc)}
-.mdq{border-left:3px solid var(--acc);background:rgba(255,92,122,.05);padding:6px 10px;margin:6px 0;color:var(--ink3);font-style:italic}
-.mdc{background:rgba(255,255,255,.08);border:1px solid var(--line);padding:1px 5px;font-size:12px;color:#8fd0ff}
+.mdq{border-left:3px solid var(--acc);background:var(--bad-a05);padding:6px 10px;margin:6px 0;color:var(--ink3);font-style:italic}
+.mdc{background:var(--w08);border:1px solid var(--line);padding:1px 5px;font-size:12px;color:#8fd0ff}
 .md-b{font-weight:800;font-size:1.07em;color:#fff}
-.mdcode{display:block;background:#0d0d0d;border:1px solid var(--line);padding:9px 12px;margin:6px 0;font-size:12px;line-height:1.5;white-space:pre;overflow-x:auto;color:#c8e6ff}
+.mdcode{display:block;background:var(--panel);border:1px solid var(--line);padding:9px 12px;margin:6px 0;font-size:12px;line-height:1.5;white-space:pre;overflow-x:auto;color:#c8e6ff}
 .at{color:#8fd0ff;cursor:pointer}
 .md-i{font-style:italic;color:#ffd9a0}
 .md-d{text-decoration:line-through;color:var(--ink3)}
@@ -121,23 +121,23 @@ header h1 b{color:var(--acc);font-weight:700}
 .mdol li{padding:2px 0;list-style:decimal}
 .mdt{border-collapse:collapse;margin:8px 0;width:100%;font-size:13px}
 .mdt th,.mdt td{border:1px solid var(--line);padding:5px 9px;text-align:left}
-.mdt th{background:rgba(255,255,255,.06);color:#fff}
-.mdt tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+.mdt th{background:var(--w06);color:#fff}
+.mdt tr:nth-child(even) td{background:var(--w03)}
 .mdhr{border:none;border-top:1px dashed var(--line);margin:10px 0}
 .mdi{max-width:100%;border:1px solid var(--line);border-radius:4px;margin:6px 0}
-.mdg-mask{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:99}
+.mdg-mask{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 72%,transparent);display:none;align-items:center;justify-content:center;z-index:99}
 .mdg-mask.on{display:flex}
 .mdg-box{background:var(--bg,#0d0f12);border:1px solid var(--line,#333);max-width:760px;width:94%;max-height:86vh;display:flex;flex-direction:column;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .mdg-h{padding:12px 16px;border-bottom:1px solid var(--line,#333);font-size:14px;letter-spacing:.14em;display:flex;justify-content:space-between;align-items:center}
 .mdg-body{padding:14px 16px;overflow-y:auto;font-size:13px}
-.mdg-row{display:grid;grid-template-columns:84px 1fr 1.2fr;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.06);align-items:start}
-.mdg-name{color:var(--acc,#ff5c7a);font-size:11px;letter-spacing:.08em;padding-top:4px}
-.mdg-src{background:#0a0a0a;border:1px solid var(--line,#333);padding:5px 8px;font-size:12px;white-space:pre-wrap;word-break:break-all;color:#9ad;font-family:Consolas,monospace}
+.mdg-row{display:grid;grid-template-columns:84px 1fr 1.2fr;gap:8px;padding:8px 0;border-bottom:1px dashed var(--w06);align-items:start}
+.mdg-name{color:var(--acc,var(--bad));font-size:11px;letter-spacing:.08em;padding-top:4px}
+.mdg-src{background:var(--bg2);border:1px solid var(--line,#333);padding:5px 8px;font-size:12px;white-space:pre-wrap;word-break:break-all;color:#9ad;font-family:Consolas,monospace}
 .mdg-demo{min-height:20px;line-height:1.7;word-break:break-word}
 .mdg-demo .mdi{max-height:130px;object-fit:cover}
 .mdg-tip{padding:9px 0 3px;color:var(--ink3,#999);font-size:11.5px;letter-spacing:.05em;line-height:1.8}
 .at:hover{text-decoration:underline}
-#pv{display:none;padding:12px 14px;min-height:72px;font-size:14px;white-space:pre-wrap;word-break:break-word;border-top:1px dashed var(--line);background:rgba(255,255,255,.02)}
+#pv{display:none;padding:12px 14px;min-height:72px;font-size:14px;white-space:pre-wrap;word-break:break-word;border-top:1px dashed var(--line);background:var(--w02)}
 #pv.on{display:block}
 
 /* ==== 附件 / 投票 ==== */
@@ -146,14 +146,14 @@ header h1 b{color:var(--acc);font-weight:700}
 .mdbar button:hover{color:var(--acc);border-color:var(--acc)}
 .media-row{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 9px}
 .media-row .imgbtn{font-size:10.5px;padding:5px 9px}
-.att.media-att{display:none;align-items:center;gap:7px;max-width:100%;font-size:10.5px;color:var(--ink2);border:1px solid var(--line);border-radius:5px;padding:4px 7px;background:rgba(255,255,255,.03)}
+.att.media-att{display:none;align-items:center;gap:7px;max-width:100%;font-size:10.5px;color:var(--ink2);border:1px solid var(--line);border-radius:5px;padding:4px 7px;background:var(--w03)}
 .att.media-att audio{height:28px;max-width:210px}
 .att.media-att video{height:42px;max-width:150px;border-radius:3px;background:#000}
 .att.media-att .rm{background:none;border:0;color:var(--acc);cursor:pointer;font-family:inherit;font-size:10px;padding:0 2px}
 .rec-live{color:#ff6b81;border-color:rgba(255,107,129,.55)}
 .rec-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff6b81;margin-right:4px;animation:rp 1s infinite}
 @keyframes rp{50%{opacity:.25}}
-.pollbox{margin:0 14px 12px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:8px;padding:10px 11px}
+.pollbox{margin:0 14px 12px;border:1px solid var(--line);background:var(--w025);border-radius:8px;padding:10px 11px}
 .pollbox-h{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.14em;color:var(--ink3);margin-bottom:8px}
 .pollbox-h button{background:none;border:0;color:var(--ink3);font-size:16px;cursor:pointer;font-family:inherit;padding:0 2px}
 .pollbox input[type=text],.pollbox input[type=number],.pollbox select{background:var(--bg2);border:1px solid var(--line);color:var(--ink);font-family:inherit;font-size:11.5px;padding:5px 7px;border-radius:3px;outline:none}
@@ -166,14 +166,14 @@ header h1 b{color:var(--acc);font-weight:700}
 .pollbox-foot label{display:flex;align-items:center;gap:4px}
 .poll-add{background:none;border:1px dashed var(--line);color:var(--ink2);font-family:inherit;font-size:10px;padding:3px 8px;border-radius:3px;cursor:pointer;margin-top:2px}
 .poll-add:hover{color:var(--acc);border-color:var(--acc)}
-.pollcard{border-top:1px solid var(--line);padding:11px 14px;background:rgba(255,255,255,.018)}
+.pollcard{border-top:1px solid var(--line);padding:11px 14px;background:var(--w018)}
 .pollcard-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .pollcard-h b{font-size:12px;color:var(--ink);font-weight:500}
 .pollcard-h span{font-size:9.5px;letter-spacing:.1em;color:var(--ink3)}
 .poll-opt{position:relative;display:block;width:100%;text-align:left;border:1px solid var(--line);background:transparent;color:var(--ink2);font-family:inherit;font-size:11.5px;padding:7px 9px;border-radius:4px;margin-bottom:6px;cursor:pointer;overflow:hidden}
 .poll-opt:hover{border-color:var(--acc);color:var(--ink)}
 .poll-opt.on{border-color:var(--acc);color:var(--ink)}
-.poll-opt .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,92,122,.12);z-index:0;transition:width .25s}
+.poll-opt .fill{position:absolute;left:0;top:0;bottom:0;background:var(--bad-a12);z-index:0;transition:width .25s}
 .poll-opt .txt,.poll-opt .num{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px}
 .poll-opt .num{color:var(--ink3);font-size:10px}
 .poll-opt.dis{opacity:.62;cursor:not-allowed}
@@ -185,7 +185,7 @@ header h1 b{color:var(--acc);font-weight:700}
 .poll-sub{background:var(--acc);color:#0a0a0a;border:0;font-family:inherit;font-size:10.5px;padding:5px 12px;border-radius:3px;cursor:pointer;font-weight:600}
 .poll-sub:disabled{opacity:.5;cursor:not-allowed}
 .poll-meta{font-size:9.5px;color:var(--ink3);letter-spacing:.08em;margin-top:6px}
-.poll-res{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--ink3);padding:3px 2px;border-bottom:1px dashed rgba(255,255,255,.05)}
+.poll-res{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:var(--ink3);padding:3px 2px;border-bottom:1px dashed var(--w05)}
 @media(max-width:560px){.media-row{padding:0 10px 8px}.pollbox{margin:0 10px 10px}.pollcard{padding:10px 10px}.poll-opt{font-size:11px}}
 </style>
 
@@ -204,9 +204,11 @@ function ferr(msg){
 }
 </script>
 <link rel="stylesheet" href="../shared-ui.css">
+<link rel="stylesheet" href="../appearance.css?v=3">
+<script src="../appearance.js?v=3"></script>
 </head>
 <body>
-<div id="fixMask" style="display:none;position:fixed;inset:0;z-index:2147483647;background:#0a0a0a;color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:Consolas,monospace;text-align:center"><div style="font-size:min(9vw,110px);letter-spacing:.35em;color:#ff5c7a;text-shadow:0 0 34px rgba(255,92,122,.45);font-weight:bold">维修中</div><div style="width:56px;height:2px;background:#ff5c7a;opacity:.5"></div><div id="fixReason" style="font-size:min(1.6vw,16px);color:#8a8a8a;letter-spacing:.22em">系统维护 · 请稍后刷新页面</div><div id="fixEta" style="font-size:min(1.3vw,13px);color:#5a5a5a;letter-spacing:.18em"></div></div><script>(function(){var m=document.getElementById('fixMask');if(!m)return;fetch('https://wtz-YEE.github.io/cloud_fixing.txt?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var ls=String(t||'').split(/\r?\n/);if((ls[0]||'').trim().toLowerCase()==='t'){var rr=document.getElementById('fixReason'),ee=document.getElementById('fixEta');var rs=(ls[1]||'').trim(),es=(ls[2]||'').trim();if(rr) rr.textContent=rs||'系统维护 · 请稍后刷新页面';if(ee) ee.textContent=es?('预计恢复：'+es):'';m.style.display='flex';document.documentElement.style.overflow='hidden';}}).catch(function(){});})();</script>
+<div id="fixMask" style="display:none;position:fixed;inset:0;z-index:2147483647;background:var(--bg2);color:#fff;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-family:Consolas,monospace;text-align:center"><div style="font-size:min(9vw,110px);letter-spacing:.35em;color:#ff5c7a;text-shadow:0 0 34px rgba(255,92,122,.45);font-weight:bold">维修中</div><div style="width:56px;height:2px;background:#ff5c7a;opacity:.5"></div><div id="fixReason" style="font-size:min(1.6vw,16px);color:#8a8a8a;letter-spacing:.22em">系统维护 · 请稍后刷新页面</div><div id="fixEta" style="font-size:min(1.3vw,13px);color:#5a5a5a;letter-spacing:.18em"></div></div><script>(function(){var m=document.getElementById('fixMask');if(!m)return;fetch('https://wtz-YEE.github.io/cloud_fixing.txt?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var ls=String(t||'').split(/\r?\n/);if((ls[0]||'').trim().toLowerCase()==='t'){var rr=document.getElementById('fixReason'),ee=document.getElementById('fixEta');var rs=(ls[1]||'').trim(),es=(ls[2]||'').trim();if(rr) rr.textContent=rs||'系统维护 · 请稍后刷新页面';if(ee) ee.textContent=es?('预计恢复：'+es):'';m.style.display='flex';document.documentElement.style.overflow='hidden';}}).catch(function(){});})();</script>
 <header class="forum-top">
   <span class="dot"></span>
   <span class="tl">WTZ // 守夜人论坛</span>

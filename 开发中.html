@@ -9,20 +9,20 @@
 <link rel="stylesheet" href="portal.css">
 <style>
   .wip-hero{position:relative}
-  .wip-hero .secno{color:rgba(255,194,75,.28);letter-spacing:.04em}
+  .wip-hero .secno{color:var(--warn-a28);letter-spacing:.04em}
   .wip-hero h1{letter-spacing:.12em}
-  .wip-hero .count{border-color:rgba(255,194,75,.45);color:var(--warn)}
+  .wip-hero .count{border-color:var(--warn-a45);color:var(--warn)}
   .wip-hero .count b{color:var(--warn)}
   .wip-strip{
     max-width:1180px;margin:18px auto 0;padding:0 24px;
     display:flex;flex-wrap:wrap;gap:10px;align-items:center;
     font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--ink3);
   }
-  .wip-strip span{border:1px solid rgba(255,194,75,.35);padding:4px 9px;color:var(--warn)}
-  .wip-strip i{flex:1;height:1px;background:repeating-linear-gradient(90deg,rgba(255,194,75,.45) 0 10px,transparent 10px 20px)}
+  .wip-strip span{border:1px solid var(--warn-a35);padding:4px 9px;color:var(--warn)}
+  .wip-strip i{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--warn-a45) 0 10px,transparent 10px 20px)}
   .wip-grid .pcard{
-    border-color:rgba(255,194,75,.24);
-    background:linear-gradient(150deg,#111416,#0A0D0F);
+    border-color:var(--warn-a24);
+    background:linear-gradient(150deg,var(--panel),#0A0D0F);
   }
   .wip-grid .pcard:hover{border-color:var(--warn);background:#151A1C}
   .wip-grid .pcard:hover .pth{border-color:var(--warn);color:var(--warn)}
@@ -30,7 +30,7 @@
   .wip-card::before{
     content:"WIP";position:absolute;top:8px;right:9px;
     font-family:var(--mono);font-size:8px;letter-spacing:.14em;
-    color:var(--warn);border:1px solid rgba(255,194,75,.4);padding:1px 4px;
+    color:var(--warn);border:1px solid var(--warn-a4);padding:1px 4px;
   }
   .wip-status{
     display:flex;align-items:center;gap:8px;margin-top:9px;
@@ -39,7 +39,7 @@
   .wip-status em{font-style:normal;color:var(--ink3);margin-left:auto}
   .wip-bar{
     margin-top:6px;height:2px;width:100%;
-    background:repeating-linear-gradient(90deg,rgba(255,194,75,.75) 0 8px,transparent 8px 16px);
+    background:repeating-linear-gradient(90deg,var(--warn-a75) 0 8px,transparent 8px 16px);
     opacity:.55;
   }
   .wip-note{
@@ -50,6 +50,8 @@
   @media(max-width:760px){.wip-strip{padding:0 14px}.wip-note{padding:0 14px}}
 </style>
 <link rel="stylesheet" href="intro.css">
+<link rel="stylesheet" href="appearance.css?v=3">
+<script src="appearance.js?v=3"></script>
 </head>
 <body data-intro="wip">
 
@@ -135,7 +137,7 @@
   tick();setInterval(tick,1000);
 })();
 </script>
-<script src="nav.js?v=33"></script>
+<script src="nav.js?v=34"></script>
 <script src="intro.js"></script>
 
 </body>

@@ -8,10 +8,10 @@
 <style>
 :root{
   --bg:#0A0C0E;--bg2:#07090A;--panel:#11151A;--panel2:#181D23;
-  --line:rgba(63,224,200,.14);--line2:rgba(63,224,200,.3);
-  --ink:#E6EDEF;--ink2:#9BA9AD;--ink3:#66767A;
-  --accent:#3FE0C8;--accent2:#8FF0E2;--accent-soft:rgba(63,224,200,.11);
-  --ok:#2EE6A8;--warn:#FFC24B;--bad:#FF5C7A;
+  --line:var(--acc-a14);--line2:var(--acc-a3);
+  --ink2:#9BA9AD;--ink3:#66767A;
+  --accent:var(--acc);--accent2:var(--acc2);--accent-soft:var(--acc-a11);
+  
   --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
@@ -55,8 +55,8 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .zoom-box{display:flex;align-items:center;gap:9px;margin-left:16px}
 .zoom-box .z-ico{width:14px;height:14px;color:var(--ink3);flex:none}
 .zoom-box input[type=range]{-webkit-appearance:none;appearance:none;width:150px;height:4px;border-radius:2px;background:var(--line2);outline:none;cursor:pointer}
-.zoom-box input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);border:2px solid #0A0C0E;box-shadow:0 0 8px rgba(63,224,200,.5)}
-.zoom-box input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #0A0C0E;box-shadow:0 0 8px rgba(63,224,200,.5)}
+.zoom-box input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--accent);border:2px solid #0A0C0E;box-shadow:0 0 8px var(--acc-a5)}
+.zoom-box input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--accent);border:2px solid #0A0C0E;box-shadow:0 0 8px var(--acc-a5)}
 .zoom-box b{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--accent2);min-width:42px;text-align:right}
 
 /* SVG 节点 */
@@ -70,7 +70,7 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 .core{cursor:pointer}
 .core .r{transition:fill .2s,stroke .2s,transform .15s}
 .core:hover .r{fill:#3A0F14;stroke:var(--bad);stroke-width:5}
-.core:hover .pulse{stroke:rgba(255,92,122,.6)}
+.core:hover .pulse{stroke:var(--bad-a6)}
 @keyframes pulse{0%,100%{opacity:.35}50%{opacity:.75}}
 .pulse{animation:pulse 2.6s ease-in-out infinite}
 @keyframes draw{to{stroke-dashoffset:0}}
@@ -118,6 +118,8 @@ function ferr(msg){
 }
 </script>
 <link rel="stylesheet" href="../shared-ui.css">
+<link rel="stylesheet" href="../appearance.css?v=3">
+<script src="../appearance.js?v=3"></script>
 </head>
 <body>
 <header id="status">
@@ -174,7 +176,7 @@ function ferr(msg){
         <div class="s-tag">PRTS // OVERVIEW</div>
         <h1>wtz 的技能树</h1>
         <p class="s-sub">3 DOMAINS · 84 NODES · TREE STRUCTURE</p>
-        <div class="s-item" style="color:#3FE0C8"><i></i><b>游戏模组开发</b> · Minecraft / Forge / wtz_mod</div>
+        <div class="s-item" style="color:var(--acc)"><i></i><b>游戏模组开发</b> · Minecraft / Forge / wtz_mod</div>
         <div class="s-item" style="color:#8A7BFF"><i></i><b>3D 建模与动画</b> · Blender / MMD / 布料解算</div>
         <div class="s-item" style="color:#F5A32C"><i></i><b>程序与数字创作</b> · Web / Python / AI Agent</div>
         <p class="s-hint">← 拖动画布探索 · 点击节点查看详情</p>
@@ -187,7 +189,7 @@ function ferr(msg){
 
 <script>
 var TREES=[
-{name:'游戏模组开发',sub:'MINECRAFT · FORGE · GODOT',color:'#3FE0C8',theta:210,span:64,
+{name:'游戏模组开发',sub:'MINECRAFT · FORGE · GODOT',color:'var(--acc)',theta:210,span:64,
 root:{n:'游戏模组开发',s:'MODDING',lv:'root',children:[
 {n:'Forge 模组工程',s:'GRADLE 构建',lv:'pre',d:'wtz_mod 从零搭建：Gradle 编译、运行环境调试、数据生成器。',src:'wtz_mod/build.gradle · gradle.properties · WtzMod.java',nxt:'多版本与多加载器',children:[
 {n:'源石科技系统',s:'工业线',lv:'got',d:'熔炉/液化器/合成器/矿机/精炼器/粉碎器/能量提取器完整工业链。',src:'wtz_mod Originium* 系列（energy · fluid · screen）',nxt:'AE2 自动化联动',children:[
@@ -278,7 +280,7 @@ root:{n:'程序与数字创作',s:'CODE · MEDIA',lv:'root',children:[
 {n:'发布与开源文档',s:'README · LICENSE',lv:'nxt',d:'README、开源协议与发布说明。',src:'Cyrene-Agent/README.md · LICENSE',nxt:'开源治理'},
 {n:'CI 与自动化',s:'流水线',lv:'nxt',d:'自动构建、测试与部署。',src:'——',nxt:'CI/CD'}]}]}]}}
 ];
-var NS={},pref={pre:{t:'前置 · 基础',c:'#66767A'},got:{t:'已学会',c:'#3FE0C8'},nxt:{t:'可继续学习',c:'#F5A32C'},root:{t:'领域',c:'#8FF0E2'}};
+var NS={},pref={pre:{t:'前置 · 基础',c:'#66767A'},got:{t:'已学会',c:'var(--acc)'},nxt:{t:'可继续学习',c:'#F5A32C'},root:{t:'领域',c:'#8FF0E2'}};
 var svg=document.getElementById('tree'),lns=document.getElementById('lines'),nds=document.getElementById('nodes'),D=document.getElementById('detail');
 var zoom=.7,curId=null,ts=document.querySelector('.tree-svg'),zi=document.getElementById('zoom'),zl=document.getElementById('zoomVal'),bseq=0;
 var CX=4500,CY=3000,RR=[1200,1800,2400],RB=780;
@@ -400,7 +402,7 @@ var cc=document.querySelector('.core');
 cc.addEventListener('click',function(){
 var cs=nds.querySelectorAll('.nd');for(var i=0;i<cs.length;i++)cs[i].classList.remove('sel');
 D.innerHTML='';
-var lv=document.createElement('span');lv.className='d-lv';lv.style.color='#3FE0C8';lv.style.borderColor='#3FE0C8';lv.textContent='总览';D.appendChild(lv);
+var lv=document.createElement('span');lv.className='d-lv';lv.style.color='var(--acc)';lv.style.borderColor='var(--acc)';lv.textContent='总览';D.appendChild(lv);
 var h=document.createElement('h3');h.textContent='wtz 的技能树';D.appendChild(h);
 var su=document.createElement('div');su.className='d-sub';su.textContent='三大兴趣领域 · 树形分支 · 已学会 / 前置 / 可继续学习';D.appendChild(su);
 function row(k,v){var r=document.createElement('div');r.className='d-row';var b=document.createElement('b');b.textContent=k;r.appendChild(b);var s=document.createElement('span');s.textContent=v;r.appendChild(s);D.appendChild(r)}
@@ -514,7 +516,7 @@ b.style.cssText='background:#11151A;border:1px solid rgba(63,224,200,.35);paddin
 var t=document.createElement('p');t.textContent='输入你的名字以登记访问';t.style.cssText='color:#E6EDEF;font-size:15px;letter-spacing:.12em;margin-bottom:14px';
 var s=document.createElement('p');s.textContent='此名字仅保存在你的浏览器';s.style.cssText='color:#66767A;font-size:11px;letter-spacing:.1em;margin-bottom:14px';
 var i=document.createElement('input');i.placeholder='访客昵称';i.maxLength=14;i.style.cssText='width:100%;background:#0A0C0E;border:1px solid rgba(63,224,200,.3);color:#E6EDEF;padding:10px 12px;font-size:14px;outline:none;text-align:center';
-var ok=document.createElement('button');ok.textContent='登 记';ok.style.cssText='margin-top:14px;width:100%;padding:10px;border:1px solid #3FE0C8;color:#3FE0C8;background:rgba(63,224,200,.08);font-size:13px;letter-spacing:.3em;cursor:pointer';
+var ok=document.createElement('button');ok.textContent='登 记';ok.style.cssText='margin-top:14px;width:100%;padding:10px;border:1px solid var(--acc);color:var(--acc);background:rgba(63,224,200,.08);font-size:13px;letter-spacing:.3em;cursor:pointer';
 b.appendChild(t);b.appendChild(s);b.appendChild(i);b.appendChild(ok);m.appendChild(b);document.body.appendChild(m);i.focus();
 function done(){var v=i.value.replace(/^\s+|\s+$/g,'');if(!v){i.style.borderColor='#FF5C7A';return}localStorage.setItem(k,v);n=v;document.body.removeChild(m);upd()}
 ok.onclick=done;i.onkeydown=function(e){if(e.key==='Enter')done();if(e.key==='Escape')document.body.removeChild(m)};
@@ -531,14 +533,14 @@ document.addEventListener('click',function(e){var t=e.target;while(t){if(t&&t.cl
 
 <div id="wNav" class="w-nav"><a href="../index.html" data-w="index">◈ 指挥中心</a><a href="../pages/守夜人论坛.html" data-w="forum">守夜人论坛</a><a href="../pages/卡塞尔学院官网.html" data-w="cassel">卡塞尔学院</a><a href="../pages/changelog.html" data-w="chg">更新日志</a><a id="wNavUpd" class="w-upd" href="javascript:void 0" title="检查 GitHub 是否有新版本">⚡ 更新</a><span id="wNavDot" class="w-dot off" title="云端状态未检测">●</span></div>
 <style>
-.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid rgba(255,255,255,.16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid var(--w16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
 .w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s;white-space:nowrap}
-.w-nav a:hover{background:rgba(255,255,255,.08);color:#FFF}
-.w-nav a.cur{background:rgba(255,255,255,.1);color:#FFC24B}
+.w-nav a:hover{background:var(--w08);color:#FFF}
+.w-nav a.cur{background:var(--w1);color:var(--warn)}
 .w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
-.w-dot.on{background:#2EE6A8;box-shadow:0 0 8px #2EE6A8}
-.w-dot.bad{background:#FF5C7A;box-shadow:0 0 8px #FF5C7A}
-.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:#7EE7FF}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
+.w-dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.w-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:var(--acc)}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
 @media(max-width:640px){.w-nav{font-size:10px;bottom:8px}.w-nav a{padding:3px 6px}}
 </style>
 <script>
