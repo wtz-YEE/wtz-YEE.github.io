@@ -299,7 +299,7 @@ function ferr(msg){
       <button class="imgbtn" id="paf">＋ 音频文件</button>
       <button class="imgbtn" id="pvdo">＋ 视频</button>
       <button class="imgbtn" id="pollBtn">＋ 投票</button>
-      <span class="att" id="att"><img id="attImg"><span>已附带 1 张图</span><button id="attRm">移除</button></span>
+      <span class="att" id="att"><img id="attImg" decoding="async"><span>已附带 1 张图</span><button id="attRm">移除</button></span>
       <span class="att media-att" id="attAudio"><span id="attAudioName">音频</span><audio id="attAudioPlay" controls preload="metadata"></audio><button class="rm" id="attAudioRm">移除</button></span>
       <span class="att media-att" id="attVideo"><span id="attVideoName">视频</span><video id="attVideoPlay" preload="metadata"></video><button class="rm" id="attVideoRm">移除</button></span>
       <span class="att media-att rec-live" id="recLive" style="display:none"><i></i><span id="recTime">00:00</span><button class="rm" id="recStop">停止</button></span>
@@ -321,7 +321,7 @@ function ferr(msg){
   <div class="empty" id="empty" style="display:none">还没有帖子 · 来发第一帖吧</div>
   <div class="err" id="err" style="display:none"></div>
 </div>
-<div class="zoom" id="zoom"><img id="zoomImg"></div>
+<div class="zoom" id="zoom"><img id="zoomImg" decoding="async"></div>
 <div class="mdg-mask" id="mdgMask">
   <div class="mdg-box">
     <div class="mdg-h">Markdown 使用指南 <button class="btn ghost" id="mdgClose" style="padding:2px 9px">×</button></div>
@@ -791,7 +791,7 @@ function render(ps){
     var nm=p.shown||p.name||p.user;
     var badge=(p.anon?'<span style="color:#9a6fae;font-size:10px;margin-left:4px">⚿ 匿名</span>':'')+(p.capsule?'<span style="color:#c8a84a;font-size:10px;margin-left:4px">⏳ 胶囊</span>':'');
     var extra='';
-    if(p.image&&S.api) extra+='<img src="'+esc(mediaURL(p.image))+'">';
+    if(p.image&&S.api) extra+='<img src="'+esc(mediaURL(p.image))+'" loading="lazy" decoding="async">';
     if(p.audio&&S.api) extra+='<audio class="mda" controls preload="metadata" src="'+esc(mediaURL(p.audio))+'"></audio>';
     if(p.video&&S.api) extra+='<video class="mdv" controls preload="metadata" src="'+esc(mediaURL(p.video))+'"></video>';
     if(p.poll) extra+=pollHTML(p.poll,p.id);
