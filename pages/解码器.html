@@ -36,13 +36,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:10
 .demo{font-size:11px;color:var(--ink3);line-height:1.9;margin-top:10px;border:1px solid var(--line);padding:10px 12px}
 .demo b{color:var(--ink2)}
 .tag{display:inline-block;border:1px solid var(--line);color:var(--ink3);font-size:10px;padding:2px 8px;letter-spacing:.12em;margin-right:6px}
-.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999;display:flex;align-items:center;gap:2px;padding:4px 8px;background:color-mix(in srgb,var(--bg) 86%,transparent);border:1px solid var(--w16);border-radius:20px;font-family:var(--mono);font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
-.w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s;white-space:nowrap}
-.w-nav a:hover{background:var(--w08);color:#FFF}
-.w-nav a.cur{background:var(--w1);color:var(--warn)}
-.w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
-.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}
-@media(max-width:640px){.w-nav{font-size:10px;bottom:8px}.w-nav a{padding:3px 6px}.inp{width:96px}}
+@media(max-width:640px){.inp{width:96px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="../shared-ui.css">
@@ -103,69 +97,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:10
   </div>
 </div>
 
-<div id="wNav" class="w-nav"><a href="../index.html" data-w="index">◈ 指挥中心</a><a href="../pages/守夜人论坛.html" data-w="forum">守夜人论坛</a><a href="../pages/卡塞尔学院官网.html" data-w="cassel">卡塞尔学院</a><a href="../pages/changelog.html" data-w="chg">更新日志</a><span id="wNavDot" class="w-dot off" title="云端状态未检测">●</span></div>
 
-<script>
-(function(){
-var $=function(i){return document.getElementById(i)};
-function pad(n){return ('0'+n).slice(-2)}
-function p2(b,c){
-  var k=pad(b)+pad(c)+pad((b*7+c*3)%100);
-  return k;
-}
-function p3(b,c){
-  var m=pad(b)+pad(c)+pad((b*11+c*7)%100);
-  var w=[];
-  for(var i=0;i<6;i++)w.push((b*(i+1)+c)%10);
-  return {m:m,w:w};
-}
-function enc(b,c){
-  var t=p3(b,c),e='';
-  for(var i=0;i<6;i++)e+=String((parseInt(t.m[i])+t.w[i])%10);
-  return e.split('').reverse().join('');
-}
-function dec(b,c,cipher){
-  var t=p3(b,c),r=cipher.split('').reverse().join(''),m='';
-  for(var i=0;i<6;i++){
-    var v=(parseInt(r[i])-t.w[i])%10;
-    if(v<0)v+=10;
-    m+=String(v);
-  }
-  return m;
-}
-function val(id){return parseInt($(id).value,10)}
-function today(){var n=new Date();return {b:n.getDate(),c:n.getHours()}}
-function setToday(){
-  var t=today();
-  if(!$('d1').value)$('d1').value=t.b;
-  if(!$('c1').value)$('c1').value=t.c;
-  if(!$('d2').value)$('d2').value=t.b;
-  if(!$('c2').value)$('c2').value=t.c;
-}
-$('b1').addEventListener('click',function(){
-  var b=val('d1'),c=val('c1'),o=$('o1');
-  if(!b||b<1||b>31||isNaN(c)||c<0||c>23){o.textContent='请输入有效日期(1-31)与钟点(0-23)';o.className='out bad';return}
-  o.textContent=p2(b,c);o.className='out';
-});
-$('b1n').addEventListener('click',function(){
-  var t=today();$('d1').value=t.b;$('c1').value=t.c;
-  var b=val('d1'),c=val('c1');
-  var o=$('o1');o.textContent=p2(b,c);o.className='out';
-});
-$('b2').addEventListener('click',function(){
-  var b=val('d2'),c=val('c2'),e=$('e2').value.trim(),o=$('o2');
-  if(!b||b<1||b>31||isNaN(c)||c<0||c>23){o.textContent='请输入有效日期(1-31)与钟点(0-23)';o.className='out bad';return}
-  if(!/^\d{6}$/.test(e)){o.textContent='请输入 6 位数字密文';o.className='out bad';return}
-  o.textContent=dec(b,c,e);o.className='out';
-});
-$('e2').addEventListener('keydown',function(ev){if(ev.key==='Enter')$('b2').click()});
-$('d1').addEventListener('keydown',function(ev){if(ev.key==='Enter')$('b1').click()});
-$('c1').addEventListener('keydown',function(ev){if(ev.key==='Enter')$('b1').click()});
-setToday();
-(function(){try{var m=location.pathname.split('/').pop().split('?')[0]||'',MAP={'index.html':'index','守夜人论坛.html':'forum','卡塞尔学院官网.html':'cassel','changelog.html':'chg','终端接口.html':'term','PRTS泰拉大典终端.html':'prts','prts.html':'prts','莱茵生命终端.html':'rhine','技能树.html':'skill','模组开发.html':'mod','解码器.html':'dec'};if(m===''||m==='wtz-YEE.github.io')m='index.html';var k=MAP[m];if(k)localStorage.setItem('wz_map_'+k,'1')}catch(e){}})();
-(function(){var m=location.pathname.split('/').pop().split('?')[0],a=document.querySelectorAll('#wNav a[data-w]');for(var i=0;i<a.length;i++){var t=a[i].getAttribute('data-w');if(t==='index'&&(m==='index.html'||m===''||m==='wtz-YEE.github.io'))a[i].classList.add('cur');else if(t==='forum'&&m.indexOf('守夜人论坛')===0)a[i].classList.add('cur');else if(t==='cassel'&&m.indexOf('卡塞尔学院')===0)a[i].classList.add('cur');else if(t==='chg'&&m.indexOf('changelog')===0)a[i].classList.add('cur')}})();
-})();
-</script>
 <script>
 /* ===== 世界碎片收集（各页共用） ===== */
 (function(){

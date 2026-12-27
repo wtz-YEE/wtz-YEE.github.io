@@ -1,4 +1,4 @@
-var C='wtz-site-v39';
+var C='wtz-site-v40';
 var U=[
   './',
   './index.html',

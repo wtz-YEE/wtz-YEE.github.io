@@ -1264,15 +1264,7 @@ body.light.ui-frost .card::before{background:
  repeating-linear-gradient(180deg,transparent 0 22px,rgba(130,175,205,.09) 22px 23px)}
 
 
-.w-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px 8px;background:rgba(10,12,14,.86);border:1px solid var(--w16);border-radius:20px;font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:11px;letter-spacing:.05em;backdrop-filter:blur(4px);box-shadow:0 6px 22px rgba(0,0,0,.45)}
-.w-nav a{color:#C9D2D6;text-decoration:none;padding:3px 9px;border-radius:14px;transition:background .18s,color .18s;white-space:nowrap}
-.w-nav a:hover{background:var(--w08);color:#FFF}
-.w-nav a.cur{background:var(--w1);color:var(--warn)}
-.w-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:8px;margin-right:6px;cursor:pointer;flex:none}
-.w-dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
-.w-dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}
-.w-dot.off{background:#6E7681;box-shadow:0 0 6px #6E7681}.w-nav a.w-upd{color:var(--acc)}.w-nav a.w-upd:hover{color:#B8F2FF;background:rgba(126,231,255,.12)}
-@media(max-width:640px){.w-nav{font-size:10px;bottom:8px}.w-nav a{padding:3px 6px}}
+
 
 /* ===== 美术补强 · 质感层 v1 ===== */
 /* 全局胶片噪点：给纯黑底加印刷/显像管颗粒，主题切换不冲突 */
