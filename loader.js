@@ -1,7 +1,8 @@
 /* ===== 全站资源加载进度条 · loader.js =====
-   在 <head> 里以 async 方式尽早引入。顶部细进度条 + 右上角百分比，统计首屏
-   样式/脚本/非懒加载图片等静态资源的完成情况，window.load 后平滑收尾。
-   只做只读监听，不改动页面原有逻辑；异常或超时都会自动收起，不会卡住界面。 */
+   放在 <head> 里、所有页面脚本之前同步引入。
+   顶部进度条 + 右上角百分比：统计首屏样式/脚本/图片，以及页面初始化阶段由
+   fetch / XMLHttpRequest 拉取的论坛、留言、公告、社区数据等动态资源。
+   只做只读监听，不改动页面原有逻辑；请求失败、超时都会自动收尾，不会卡住界面。 */
 (function(){
   'use strict';
   if(window.__WTZ_LOADER__) return;
@@ -10,15 +11,34 @@
   if(document.readyState==='complete') return;
 
   var t0=(window.performance&&performance.now)?performance.now():Date.now();
-  var MIN_SHOW=480, MAX_WAIT=25000;
+  var MIN_SHOW=480;        // 至少展示这么久，避免秒闪
+  var MAX_WAIT=25000;      // 全局兜底，避免异常时永远不结束
+  var QUIET=360;           // 请求链之间的静默等待，防止刚结束就发起下一段请求
+  var NET_SOFT=6000;       // 单个动态请求最多占用进度条这么久
   var bar=null,fill=null,hud=null;
   var tracked=[], doneMap={};
-  var readyDone=false, finished=false, display=0, timer=null, maxTimer=null;
+  var domReady=false, winReady=false, finished=false, display=0;
+  var timer=null, maxTimer=null, quietTimer=null;
+  var netSeq=0, netPending={}, netStarted=0, netFinished=0;
+  // 这些是后台心跳/挂件轮询，不阻塞首屏内容进度
+  var NET_BG=/^\/(?:health|tfrag|tfrag_catch|frag_get)\/?$/i;
   var SELECTOR='link[rel~="stylesheet"][href], link[rel~="preload"][href], script[src], img[src]:not([loading="lazy"])';
 
   function now(){return (window.performance&&performance.now)?performance.now():Date.now();}
   function abs(u){
-    try{ return new URL(u,location.href).href; }catch(e){ return String(u||''); }
+    try{ return new URL(String(u),location.href).href; }catch(e){ return String(u||''); }
+  }
+  function isBG(u){
+    try{ return NET_BG.test(new URL(u,location.href).pathname); }catch(e){ return NET_BG.test(String(u||'').split(/[?#]/)[0]); }
+  }
+  function trackable(u){
+    if(!u) return false;
+    if(!/^https?:/i.test(u)) return false;
+    return !isBG(u);
+  }
+  function netCount(){
+    var n=0; for(var k in netPending) if(Object.prototype.hasOwnProperty.call(netPending,k)) n++;
+    return n;
   }
   function inject(){
     if(bar) return;
@@ -49,7 +69,7 @@
   }
   function alreadyDone(el,u){
     if(el.tagName==='IMG') return !!el.complete;
-    if(el.tagName==='LINK' && el.sheet) return true;
+    if(el.tagName==='LINK'){ try{ if(el.sheet) return true; }catch(e){} }
     return !!doneMap[u];
   }
   function addEl(el){
@@ -78,16 +98,90 @@
     }
   }
   function onRes(e){ markDone(e.target); }
+
+  /* ---------- 动态请求（fetch / XHR）进度 ---------- */
+  function clearQuiet(){ if(quietTimer){clearTimeout(quietTimer);quietTimer=null;} }
+  function beginNet(u){
+    if(finished) return function(){};
+    var id=++netSeq, d={done:false,started:now()};
+    netPending[id]=d; netStarted++; clearQuiet();
+    var soft=setTimeout(function(){ if(!d.done) end(); },NET_SOFT);
+    function end(){
+      if(d.done) return;
+      d.done=true; clearTimeout(soft);
+      if(netPending[id]) delete netPending[id];
+      netFinished++;
+      tick(); maybeFinish();
+    }
+    tick();
+    return end;
+  }
+  function hookFetch(){
+    if(typeof window.fetch!=='function') return;
+    var orig=window.fetch;
+    window.fetch=function(input,init){
+      var p=orig.apply(this,arguments);
+      try{
+        var raw=(typeof input==='string')?input:((input&&input.url)||'');
+        var u=raw?abs(raw):'';
+        if(trackable(u)){
+          var end=beginNet(u);
+          if(p&&typeof p.then==='function') p.then(end,function(){end();});
+          else end();
+        }
+      }catch(e){}
+      return p;
+    };
+  }
+  function hookXHR(){
+    if(typeof XMLHttpRequest!=='function') return;
+    var proto=XMLHttpRequest.prototype;
+    if(!proto||!proto.open||!proto.send) return;
+    var _open=proto.open,_send=proto.send;
+    proto.open=function(m,u){
+      try{ this.__wtzU=arguments.length>1?abs(u):''; }catch(e){ this.__wtzU=''; }
+      return _open.apply(this,arguments);
+    };
+    proto.send=function(){
+      var x=this, end=null;
+      try{
+        if(trackable(x.__wtzU)){
+          end=beginNet(x.__wtzU);
+          var fin=function(){
+            if(end){ var f=end; end=null; try{f();}catch(e){} }
+            try{
+              x.removeEventListener('loadend',fin,false);
+              x.removeEventListener('abort',fin,false);
+              x.removeEventListener('error',fin,false);
+              x.removeEventListener('timeout',fin,false);
+            }catch(e){}
+          };
+          x.addEventListener('loadend',fin,false);
+          x.addEventListener('abort',fin,false);
+          x.addEventListener('error',fin,false);
+          x.addEventListener('timeout',fin,false);
+        }
+      }catch(e){}
+      try{ return _send.apply(this,arguments); }
+      catch(err){ if(end){ try{end();}catch(e){} } throw err; }
+    };
+  }
+
+  /* ---------- 进度计算与收尾 ---------- */
   function compute(){
+    var elapsed=now()-t0;
+    if(!domReady){
+      // 解析 HTML / 等待 DOM：6% → 34% 缓慢推进
+      return 6+Math.min(28,elapsed/55);
+    }
     var total=tracked.length,done=0,i;
     for(i=0;i<total;i++) if(tracked[i].done) done++;
-    var elapsed=now()-t0;
-    if(!readyDone){
-      // 解析 HTML / 等待首屏 DOM：6% → 38% 缓慢推进
-      return 6+Math.min(32,elapsed/40);
-    }
-    var base=42+(total?52*(done/total):0);
-    return Math.min(94,base);
+    var sRatio=total?(done/total):1;
+    var nRatio=netStarted?Math.min(1,netFinished/netStarted):0;
+    // DOM 后：静态资源占 44%，动态数据请求占 16%
+    var target=36+44*sRatio+16*nRatio;
+    if(!winReady||netCount()>0||done<total) target=Math.min(94,target);
+    return Math.max(0,Math.min(95,target));
   }
   function tick(){
     if(finished||!bar) return;
@@ -97,15 +191,24 @@
       paint(display);
     }
   }
+  function maybeFinish(){
+    if(finished||!domReady||!winReady||netCount()>0) return;
+    clearQuiet();
+    quietTimer=setTimeout(function(){
+      quietTimer=null;
+      if(!finished&&domReady&&winReady&&netCount()===0) finish();
+    },QUIET);
+  }
   function ready(){
-    if(readyDone) return;
-    readyDone=true; collect(); tick();
+    if(domReady) return;
+    domReady=true; collect(); tick(); maybeFinish();
   }
   function finish(){
     if(finished) return;
     finished=true;
     if(timer){clearInterval(timer);timer=null;}
     if(maxTimer){clearTimeout(maxTimer);maxTimer=null;}
+    clearQuiet();
     display=100; paint(100);
     var wait=Math.max(0,MIN_SHOW-(now()-t0));
     setTimeout(hide,wait+240);
@@ -120,6 +223,9 @@
     },360);
   }
 
+  // 先挂载网络监听，保证页面脚本发起的首轮请求能被计入进度
+  hookFetch();
+  hookXHR();
   inject();
   paint(4);
   collect();
@@ -127,7 +233,30 @@
   document.addEventListener('error',onRes,true);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ready,{once:true});
   else ready();
-  window.addEventListener('load',function(){ readyDone=true; finish(); });
+  window.addEventListener('load',function(){
+    if(finished) return;
+    winReady=true;
+    if(domReady) collect();
+    tick();
+    maybeFinish();
+  });
   timer=setInterval(tick,110);
-  maxTimer=setTimeout(function(){ readyDone=true; finish(); },MAX_WAIT);
+  maxTimer=setTimeout(function(){
+    domReady=true; winReady=true;
+    var ks=Object.keys(netPending);
+    for(var i=0;i<ks.length;i++) delete netPending[ks[i]];
+    finish();
+  },MAX_WAIT);
+
+  // 可选：给页面里非 fetch/XHR 的自定义异步加载使用
+  window.WTZLoader={
+    active:function(){return !finished;},
+    track:function(p){
+      if(finished) return p;
+      var end=beginNet('manual');
+      if(p&&typeof p.then==='function') p.then(end,function(){end();});
+      else end();
+      return p;
+    }
+  };
 })();

@@ -54,7 +54,7 @@ function toast(msg,sub){
 /* ---------- 状态 ---------- */
 var K_API='gb_api_url',K_SESS='gb_session',K_DB='gb_db_v2',K_GB='gb_cache_v2';
 var AUTH_ERR={ok:false,msg:'登录已失效，请重新登录'};
-var S={api:'',apis:[],user:null,peer:null,timer:null,avatar:0,img:'',pmImg:'',replyTo:'',thread:[],ntF:'all'};
+var S={api:'',apis:[],user:null,peer:null,timer:null,avatar:0,img:'',pmImg:'',replyTo:'',replyToInfo:null,thread:[],ntF:'all'};
 var VOTE37={items:[],img:null,busy:false};
 var AVATARS=[{c:'#3FE0C8',s:'◆'},{c:'#FF5C7A',s:'▲'},{c:'#FFD166',s:'★'},{c:'#6C8CFF',s:'●'},{c:'#B58CFF',s:'✦'},{c:'#5CE08A',s:'■'},{c:'#FF9F6B',s:'✿'},{c:'#4FD8EB',s:'☂'},{c:'#FFC36B',s:'⚡'},{c:'#8F9BB3',s:'☾'},{c:'#FF7AB8',s:'❖'},{c:'#7BFFB8',s:'☯'}];
 
@@ -136,10 +136,17 @@ function localCall(path,p){
       var cu=me();
       if(!cu) return AUTH_ERR;
       var nm=(cu?cu.name:(String(p.name||'').trim()||'访客')).slice(0,16);
+      var grt='';
+      if(p.reply_to){
+        var gpar=null,gi;
+        for(gi=0;gi<d.guests.length;gi++) if(String(d.guests[gi].id)===String(p.reply_to)&&!d.guests[gi].hide){ gpar=d.guests[gi]; break; }
+        if(!gpar) return {ok:false,msg:'被回复的留言不存在或已删除'};
+        grt=String(gpar.id);
+      }
       var gid=d.seq++;
-      d.guests.push({id:gid,user:cu?cu.name:null,name:nm,text:gt,time:nowStr(),avatar:(+p.avatar||0)%12,image:p.image||'',reply_to:p.reply_to||'',likes:[],reson:[]});
+      d.guests.push({id:gid,user:cu?cu.name:null,name:nm,text:gt,time:nowStr(),avatar:(+p.avatar||0)%12,image:p.image||'',reply_to:grt,likes:[],reson:[]});
       dbSave(d);
-      return {ok:true,id:gid};
+      return {ok:true,id:gid,reply_to:grt};
     }
     case '/guest_del':{
       var cd=me(); if(!cd) return AUTH_ERR;
@@ -449,6 +456,7 @@ function applyAuth(){
     var gn2=$('gb_name');
     if(gn2){ gn2.disabled=false; gn2.placeholder='昵称（访客）'; }
   }
+  try{ if(isOn) updateReplyBar(); else clearReply(); }catch(e){}
   try{ document.dispatchEvent(new CustomEvent('wz:auth',{detail:{user:S.user}})); }catch(e){}
 }
 
@@ -604,7 +612,7 @@ var GB_REPORTED={};
 var GB_FILTER_TAG='';
 function sortGB(list){
   var k=$('gb_sort')?$('gb_sort').value:'new';
-  var a=list.slice();
+  var a=(list||[]).slice();
   if(GB_FILTER_TAG){
     a=a.filter(function(x){
       var t='#'+GB_FILTER_TAG;
@@ -616,20 +624,117 @@ function sortGB(list){
   else a.sort(function(x,y){return (y.id||0)-(x.id||0)});
   return a;
 }
+var GB_BY_ID={};
+function gbRawText(g){
+  var t=String((g&&g.text)||'');
+  if(g&&g.reply_to){
+    var pfx='回复 #'+g.reply_to+'：';
+    if(t.indexOf(pfx)===0) t=t.slice(pfx.length);
+  }
+  return t;
+}
+function gbExcerpt(g,n){
+  n=n||64;
+  var t=gbRawText(g).replace(/\s+/g,' ').trim();
+  if(g&&g.image) t=(t?t+' ':'')+'[图片]';
+  return t.length>n?(t.slice(0,n)+'…'):t;
+}
+function gbRawById(id){
+  id=String(id==null?'':id);
+  if(!id) return null;
+  if(GB_BY_ID&&GB_BY_ID[id]) return GB_BY_ID[id];
+  if(GB_ALL){for(var i=0;i<GB_ALL.length;i++) if(GB_ALL[i]&&String(GB_ALL[i].id)===id) return GB_ALL[i];}
+  try{
+    var c=JSON.parse(localStorage.getItem(K_GB)||'null');
+    if(c&&c.list) for(var j=0;j<c.list.length;j++) if(c.list[j]&&String(c.list[j].id)===id) return c.list[j];
+  }catch(e){}
+  return null;
+}
+function gbReplyRefHTML(g){
+  if(!g||!g.reply_to) return '';
+  var tid=String(g.reply_to),par=gbRawById(tid);
+  if(!par) return '<div class="gb-reply-ref gone">↳ 回复 #'+esc(tid)+'：原留言已删除</div>';
+  var nm=par.name||par.user||'访客';
+  var ex=gbExcerpt(par,58);
+  return '<button type="button" class="gb-reply-ref" data-jump="'+esc(tid)+'" title="查看原留言 #'+esc(tid)+'">'+
+    '↳ 回复 <b>@'+esc(nm)+'</b><span class="gb-rr-id">#'+esc(tid)+'</span>'+
+    (ex?'<span class="gb-rr-txt">'+esc(ex)+'</span>':'')+
+  '</button>';
+}
+function gbRootId(g,by){
+  var cur=g,seen={},n=0;
+  while(cur&&n++<24){
+    var pid=cur.reply_to?String(cur.reply_to):'';
+    if(!pid) return String(cur.id);
+    if(seen[pid]) return String(cur.id);
+    var par=by[pid];
+    if(!par) return String(cur.id);
+    seen[String(cur.id)]=1;
+    cur=par;
+  }
+  return String((cur||g).id);
+}
+function buildGuestThreads(list){
+  var by={},i;
+  for(i=0;i<list.length;i++){var g0=list[i]; if(g0&&g0.id!=null) by[String(g0.id)]=g0;}
+  GB_BY_ID=by;
+  var map={},order=[];
+  for(i=0;i<list.length;i++){
+    var g=list[i]; if(!g||g.id==null) continue;
+    var rid=gbRootId(g,by);
+    var th=map[rid];
+    if(!th){th={root:null,replies:[],lastId:0};map[rid]=th;order.push(rid);}
+    th.lastId=Math.max(th.lastId,Number(g.id)||0);
+    if(String(rid)===String(g.id)) th.root=g;
+  }
+  for(i=0;i<list.length;i++){
+    var it=list[i]; if(!it||it.id==null) continue;
+    var rr=gbRootId(it,by);
+    if(map[rr]&&!map[rr].root) map[rr].root=it;
+  }
+  var arr=[];
+  for(i=0;i<order.length;i++){
+    var t=map[order[i]];
+    if(t&&t.root) arr.push(t);
+  }
+  for(i=0;i<arr.length;i++){
+    var rootId=String(arr[i].root.id);
+    var reps=[];
+    for(var j=0;j<list.length;j++){
+      var x=list[j]; if(!x||x.id==null||String(x.id)===rootId) continue;
+      if(gbRootId(x,by)===rootId) reps.push(x);
+    }
+    reps.sort(function(a,b){return (a.id||0)-(b.id||0)});
+    arr[i].replies=reps;
+  }
+  var k=$('gb_sort')?$('gb_sort').value:'new';
+  if(k==='old') arr.sort(function(a,b){return (a.root.id||0)-(b.root.id||0)});
+  else if(k==='hot') arr.sort(function(a,b){return ((b.root.likes||[]).length-(a.root.likes||[]).length)||(b.lastId-a.lastId)});
+  else arr.sort(function(a,b){return b.lastId-a.lastId});
+  return arr;
+}
 function renderGuests(list, fresh){
   var box=$('guestbookList');
   if(!box) return;
-  GB_ALL=list;
-  if(list) list=sortGB(list);
-  if(!list||!list.length){
+  GB_ALL=list||[];
+  var by={},i;
+  for(i=0;i<GB_ALL.length;i++){var g0=GB_ALL[i]; if(g0&&g0.id!=null) by[String(g0.id)]=g0;}
+  GB_BY_ID=by;
+  var views;
+  if(GB_FILTER_TAG){
+    views=sortGB(GB_ALL).map(function(g){return {root:g,replies:[]};});
+  }else{
+    views=buildGuestThreads(GB_ALL);
+  }
+  if(!views.length){
     box.innerHTML='<div class="gb-empty">'+(GB_FILTER_TAG?('标签 #'+esc(GB_FILTER_TAG)+' 下没有留言'):'还没人留言，沙发给你留着')+'</div>';
     return;
   }
   var freshIds={};
   if(fresh&&Array.isArray(fresh)) fresh.forEach(function(x){ freshIds[x.id]=1; });
-  box.innerHTML=list.map(function(g){
-    var mine = S.user && g.user===S.user.username;
-    var canDel = S.user && (S.user.is_admin || mine);
+  function itemHTML(g,isNew,depth,replyCount){
+    var mine=S.user&&g.user===S.user.username;
+    var canDel=S.user&&(S.user.is_admin||mine);
     var _r=GB_ADMINS[g.user],_avT='';
     if(_r==='root')_avT='<span class="gb-tag" style="color:#c8a84a;border-color:#c8a84a;font-size:9px;padding:1px 6px">站长</span>';
     else if(_r==='admin')_avT='<span class="gb-tag" style="color:#9a7ae0;border-color:#9a7ae0;font-size:9px;padding:1px 6px">管理员</span>';
@@ -637,22 +742,22 @@ function renderGuests(list, fresh){
     var av=g.avatar,avH;
     if(typeof av==='string'&&av.indexOf('/uploads/')===0) avH='<img class="gb-ava-img" src="'+esc(S.api+av)+'">';
     else{var av0=AVATARS[(+g.avatar||0)%AVATARS.length];avH='<span class="gb-ava" style="background:'+av0.c+'">'+av0.s+'</span>'}
-    var isNew=fresh===true||freshIds[g.id];
-    var rref='';
-    if(g.reply_to) rref='<div class="gb-reply-ref">↳ 引用 #'+esc(g.reply_to)+'</div>';
-    var _tt=esc(g.text).replace(/#([\u4e00-\u9fa5\w]{1,12})/g,'<span class="gb-tag gb-tag-hash" data-tag="$1" style="cursor:pointer;color:#7bdff2;border-color:#7bdff2;font-size:9.5px;padding:1px 6px">#$1</span>');
-    var txtBody=isNew?'<div class="gb-text gb-ty" data-t="'+esc(g.text)+'"></div>':'<div class="gb-text">'+_tt+'</div>';
+    var rref=gbReplyRefHTML(g);
+    var raw=gbRawText(g);
+    var _tt=esc(raw).replace(/#([\u4e00-\u9fa5\w]{1,12})/g,'<span class="gb-tag gb-tag-hash" data-tag="$1" style="cursor:pointer;color:#7bdff2;border-color:#7bdff2;font-size:9.5px;padding:1px 6px">#$1</span>');
+    var txtBody=isNew?'<div class="gb-text gb-ty" data-t="'+esc(raw)+'"></div>':'<div class="gb-text">'+_tt+'</div>';
     var _hot=(g.likes&&g.likes.length>=5)?'<span class="gb-tag" style="color:#ff9f43;border-color:#ff9f43;font-size:9px;padding:1px 6px" title="热评 · 赞≥5">🔥</span>':'';
-    return '<div class="gb-item'+(isNew?' gb-item-new':'')+'">'+
+    var _rc=(depth===0&&replyCount>0)?'<span class="gb-tag gb-rcount" title="回复数">↳ '+replyCount+'</span>':'';
+    return '<div class="gb-item'+(depth>0?' gb-reply-item':'')+(isNew?' gb-item-new':'')+'" data-gid="'+esc(g.id)+'">'+
       '<div class="gb-item-h">'+
         avH+
         '<span class="gb-name" data-u="'+esc(g.user||g.name)+'">'+esc(g.name)+'</span>'+
         _avT+
         (g.user?'<span class="gb-tag" style="font-size:9px;padding:1px 6px">已认证</span>':'')+
-        _hot+
-        '<span class="gb-time">#'+esc(g.id)+' · '+esc(g.time)+'</span>'+
+        _hot+_rc+
+        '<span class="gb-time">#'+esc(g.id)+' · '+esc(g.time)+(depth>0?' · 回复':'')+'</span>'+
         (canDel?'<button class="gb-del" data-del="'+esc(g.id)+'">删除</button>':'')+
-        (S.user?'<button class="gb-reply-btn" data-reply="'+esc(g.id)+'">回复</button>':'')+
+        '<button type="button" class="gb-reply-btn" data-reply="'+esc(g.id)+'">回复</button>'+
         (_canRep?'<button class="gb-del gb-rep" data-rep="'+esc(g.id)+'" title="举报不当内容 · 3 人举报自动隐藏">举报</button>':'')+
       '</div>'+
       rref+
@@ -661,9 +766,20 @@ function renderGuests(list, fresh){
       likeBtn(g)+
       resonBtn(g)+
     '</div>';
+  }
+  box.innerHTML=views.map(function(v){
+    var root=v.root;
+    var isNew=fresh===true||freshIds[root.id];
+    var html=itemHTML(root,isNew,0,(v.replies||[]).length);
+    if(v.replies&&v.replies.length){
+      html+='<div class="gb-replies" data-root="'+esc(root.id)+'">'+v.replies.map(function(r){
+        return itemHTML(r,fresh===true||freshIds[r.id],1,0);
+      }).join('')+'</div>';
+    }
+    return html;
   }).join('');
   var tys=box.querySelectorAll('.gb-ty');
-  for(var i=0;i<tys.length;i++)(function(el){
+  for(var ti=0;ti<tys.length;ti++)(function(el){
     var full=el.getAttribute('data-t')||'';
     el.removeAttribute('data-t');
     el.textContent='';
@@ -673,7 +789,63 @@ function renderGuests(list, fresh){
       el.textContent=full.slice(0,++ci);
       if(ci>=full.length){ clearInterval(iv); el.classList.remove('gb-ty-cu'); }
     },9);
-  })(tys[i]);
+  })(tys[ti]);
+}
+function focusGuest(id){
+  id=String(id==null?'':id);
+  if(!id) return false;
+  var box=$('guestbookList');
+  if(!box) return false;
+  var items=box.querySelectorAll('[data-gid]'),target=null;
+  for(var i=0;i<items.length;i++) if(items[i].getAttribute('data-gid')===id){target=items[i];break}
+  if(!target){
+    if(GB_FILTER_TAG&&GB_ALL){ GB_FILTER_TAG=''; renderGuests(GB_ALL); return focusGuest(id); }
+    return false;
+  }
+  try{ target.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ try{target.scrollIntoView()}catch(e2){} }
+  target.classList.remove('gb-hit');
+  void target.offsetWidth;
+  target.classList.add('gb-hit');
+  clearTimeout(focusGuest._t);
+  focusGuest._t=setTimeout(function(){ target.classList.remove('gb-hit'); },2200);
+  return true;
+}
+function updateReplyBar(){
+  var bar=$('gb_reply_bar'),ta=$('gb_text');
+  if(!bar) return;
+  if(!S.replyTo){
+    bar.style.display='none';
+    if(ta) ta.placeholder=S.user?'写点留言…':'登录后可留言';
+    return;
+  }
+  var info=S.replyToInfo||{};
+  var g=gbRawById(S.replyTo);
+  if(g){
+    info={id:String(S.replyTo),name:g.name||g.user||'访客',text:gbExcerpt(g,56)};
+    S.replyToInfo=info;
+  }
+  var nm=info.name||('#'+S.replyTo);
+  var rt=$('gb_reply_txt');
+  if(rt) rt.innerHTML='<span class="gb-reply-ico">↩</span> 回复 <b>@'+esc(nm)+'</b> <span class="gb-reply-bar-id">#'+esc(S.replyTo)+'</span>'+(info.text?'<span class="gb-reply-bar-ex">'+esc(info.text)+'</span>':'');
+  bar.style.display='flex';
+  if(ta) ta.placeholder=S.user?('回复 '+nm+'…'):'登录后可回复';
+}
+function setReplyTo(id){
+  if(!S.user){ say('先登录再回复',false); var u=$('gb_user'); if(u) u.focus(); return; }
+  var g=gbRawById(id);
+  if(!g){ say('这条留言已不存在，无法回复',false); return; }
+  S.replyTo=String(id);
+  S.replyToInfo={id:String(id),name:g.name||g.user||'访客',text:gbExcerpt(g,56)};
+  updateReplyBar();
+  var form=$('cmCompose')||$('gb_text');
+  if(form&&form.scrollIntoView){ try{ form.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){ try{form.scrollIntoView()}catch(e2){} } }
+  var ta=$('gb_text');
+  setTimeout(function(){ if(ta){ try{ ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length); }catch(e){ try{ta.focus()}catch(e2){} } } },180);
+  say('正在回复 '+(S.replyToInfo.name)+' #'+id+' · 点「取消回复」可退出',false);
+}
+function clearReply(){
+  S.replyTo=''; S.replyToInfo=null;
+  updateReplyBar();
 }
 
 function loadGuestBook(){
@@ -836,28 +1008,45 @@ function submitGuestBook(){
   if(!text) return say('先写点内容，别整空的',false);
   var body={name:name,text:text,avatar:S.avatar};
   if(S.img) body.image=S.img;
-  if(S.replyTo) body.reply_to=S.replyTo;
+  var oldReply=S.replyTo;
+  var oldInfo=S.replyToInfo;
+  if(oldReply) body.reply_to=oldReply;
+  var btn=$('gb_submit');
+  if(btn){ btn.disabled=true; btn.textContent='发送中…'; }
   return call('/guest_add',body).then(function(j){
-    if(!j.ok) return say(j.msg||'提交失败',false);
-    var oldImg=S.img,oldReply=S.replyTo;
+    if(btn){ btn.disabled=false; btn.textContent='发留言'; }
+    if(!j.ok){
+      say(j.msg||'提交失败',false);
+      if(oldReply&&/不存在|已删除/.test(String(j.msg||''))){
+        clearReply();
+        setTimeout(loadGuestBook,500);
+      }
+      return;
+    }
+    var oldImg=S.img;
     $('gb_text').value='';
     if($('gb_file')) $('gb_file').value='';
-    S.img='';S.replyTo=''; show('gb_att','none');
+    S.img='';show('gb_att','none');
+    clearReply();
     if(j.id){
       try{
         var cache=null;try{cache=JSON.parse(localStorage.getItem(K_GB)||'null')}catch(e){}
         if(!cache||!cache.list) cache={list:[],maxId:0};
-        var it={id:j.id,user:S.user?S.user.username:'',name:name,text:text,time:nowStr(),avatar:S.avatar,image:oldImg,reply_to:oldReply,likes:[]};
+        var it={id:j.id,user:S.user?S.user.username:'',name:name,text:text,time:nowStr(),avatar:S.avatar,image:oldImg,reply_to:(j.reply_to!==undefined?j.reply_to:oldReply),likes:[]};
         var dup=false;
         for(var k=0;k<cache.list.length;k++) if(cache.list[k]&&cache.list[k].id===j.id){dup=true;break}
         if(!dup){cache.list.push(it);cache.list.sort(function(a,b){return (b.id||0)-(a.id||0)});cache.maxId=Math.max(cache.maxId||0,j.id)}
         try{localStorage.setItem(K_GB,JSON.stringify(cache))}catch(e){}
         renderGuests(cache.list,[it]);
+        setTimeout(function(){ focusGuest(j.id); }, 120);
       }catch(e){}
     }
-    say('留言发送成功',true);
+    say(oldReply?('回复发送成功'+(oldInfo&&oldInfo.name?(' · @'+oldInfo.name):'')):'留言发送成功',true);
     setTimeout(loadGuestBook,2600);
-  }).catch(function(e){ say('提交失败：'+ferr(e.message),false); });
+  }).catch(function(e){
+    if(btn){ btn.disabled=false; btn.textContent='发留言'; }
+    say('提交失败：'+ferr(e.message),false);
+  });
 }
 
 /* ---------- 公告 / 访问 ---------- */
@@ -1106,14 +1295,18 @@ function ntRefresh(){
     if(ls){
       var arr=(j&&j.list)||[];
       var f=S.ntF||'all';
-      var fa=f==='all'?arr:arr.filter(function(x){return x.type===f});
+      var fa=f==='all'?arr:arr.filter(function(x){
+        if(f==='reply') return x.type==='reply'||x.type==='gb_reply';
+        return x.type===f;
+      });
       if(!arr.length) ls.innerHTML='<div style="color:var(--ink3);padding:12px 14px">暂无通知</div>';
       else if(!fa.length) ls.innerHTML='<div style="color:var(--ink3);padding:12px 14px">该分类暂无通知</div>';
       else ls.innerHTML=fa.map(function(x){
-        var kc=x.type==='at'?'nt-at':(x.type==='reply'?'nt-rp':(x.type==='pm'?'nt-pm':'nt-sys'));
-        var ki=x.type==='at'?'@':(x.type==='reply'?'↩':(x.type==='pm'?'✉':'●'));
-        var kind=x.type==='at'?'提到了你':(x.type==='reply'?'评论了你的帖子':(x.type==='pm'?'私信你':'系统'));
-        return '<div class="nt-it '+kc+(x.read?'':' unread')+'" data-nt="'+esc(x.id)+'" data-kind="'+esc(x.type)+'" data-from="'+esc(x.from||'')+'"><span class="nt-ic">'+ki+'</span><b>'+esc((x.from||'系统'))+'</b> '+kind+'<div class="nt-m">'+esc((x.text||'').slice(0,120))+'<span class="nt-t">'+rt(x.time)+'</span></div></div>';
+        var isGb=x.type==='gb_reply';
+        var kc=x.type==='at'?'nt-at':((x.type==='reply'||isGb)?'nt-rp':(x.type==='pm'?'nt-pm':'nt-sys'));
+        var ki=x.type==='at'?'@':((x.type==='reply'||isGb)?'↩':(x.type==='pm'?'✉':'●'));
+        var kind=x.type==='at'?'提到了你':(x.type==='reply'?'评论了你的帖子':(isGb?'回复了你的留言':(x.type==='pm'?'私信你':'系统')));
+        return '<div class="nt-it '+kc+(x.read?'':' unread')+'" data-nt="'+esc(x.id)+'" data-kind="'+esc(x.type)+'" data-from="'+esc(x.from||'')+'" data-ref="'+esc(x.ref||'')+'"><span class="nt-ic">'+ki+'</span><b>'+esc((x.from||'系统'))+'</b> '+kind+'<div class="nt-m">'+esc((x.text||'').slice(0,120))+'<span class="nt-t">'+rt(x.time)+'</span></div></div>';
       }).join('');
     }
     try{ ntPush(arr); }catch(e){}
@@ -1130,7 +1323,7 @@ function ntPush(arr){
     if(document.hidden){
       if(Notification.permission==='granted'){
         try{
-          var kind=x.type==='at'?'@ 提到了你':(x.type==='reply'?'评论了你的帖子':(x.type==='pm'?'私信你':'系统通知'));
+          var kind=x.type==='at'?'@ 提到了你':(x.type==='reply'?'评论了你的帖子':(x.type==='gb_reply'?'回复了你的留言':(x.type==='pm'?'私信你':'系统通知')));
           var n=new Notification('WTZ 个人网站 · '+kind,{body:(x.from||'')+'：'+(x.text||'').slice(0,80),tag:'wznt'+x.id});
           n.onclick=function(){ window.focus(); };
         }catch(e){}
@@ -1893,15 +2086,15 @@ function bind(){
   on('gb_cfg_cancel','click',gbCloseConfig);
   on('gb_config_dialog','click',function(e){ if(e.target===$('gb_config_dialog')) gbCloseConfig(); });
   on('gb_sort','change',function(){ if(GB_ALL) renderGuests(GB_ALL); });
+  on('gb_reply_cancel','click',function(){ clearReply(); var ta=$('gb_text'); if(ta) ta.focus(); });
+  on('gb_text','keydown',function(e){ if(e.key==='Escape'&&S.replyTo){ e.preventDefault(); clearReply(); } });
 
   on('guestbookList','click',function(e){
+    var jp=e.target.closest('[data-jump]');
+    if(jp){ focusGuest(jp.getAttribute('data-jump')); return; }
     var rb=e.target.closest('[data-reply]');
     if(rb){
-      var ridv=rb.getAttribute('data-reply');
-      S.replyTo=ridv;
-      var ta=$('gb_text');
-      ta.value='回复 #'+ridv+'：';ta.focus();
-      say('正在回复 #'+ridv+' · 填写内容后提交',false);
+      setReplyTo(rb.getAttribute('data-reply'));
       return;
     }
     var pu=e.target.closest('[data-u]');
@@ -2255,6 +2448,20 @@ function bind(){
         var pn=$('ntPanel'); if(pn) pn.classList.remove('on');
         var pp=$('gb_pm_panel'); if(pp) pp.classList.add('on');
         pmOpen(from);
+      }
+    }else if(t.getAttribute('data-kind')==='gb_reply'){
+      var gbr=t.getAttribute('data-ref')||'';
+      var pn2=$('ntPanel'); if(pn2) pn2.classList.remove('on');
+      if(gbr){
+        if(!focusGuest(gbr)){
+          loadGuestBook().then(function(){
+            setTimeout(function(){
+              if(!focusGuest(gbr)){
+                var c=$('cmCompose'); if(c&&c.scrollIntoView){ try{c.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){} }
+              }
+            },350);
+          }).catch(function(){});
+        }
       }
     }
     call('/notify_read',{id:id}).then(function(){}).catch(function(){});

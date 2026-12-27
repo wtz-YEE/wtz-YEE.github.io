@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<script async src="../loader.js"></script>
+<script src="../loader.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>SECURE·TERMINAL — 机密终端</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0C0E'/%3E%3Cpath d='M32 10 L50 22 V42 L32 54 L14 42 V22 Z' fill='none' stroke='%233FE0C8' stroke-width='3.5'/%3E%3Cpath d='M32 22 L40 27 V37 L32 42 L24 37 V27 Z' fill='%233FE0C8'/%3E%3C/svg%3E">
@@ -123,7 +123,7 @@ function ferr(msg){
 </div>
 
 <header id="status">
-  <span class="st-l">SECURE TERMINAL v3.0 · 机密终端</span>
+  <span class="st-l">机密终端</span>
   <span class="st-c" id="clock">--:--:--</span>
   <button class="st-act" id="lockBtn">锁定</button>
 </header>
@@ -133,7 +133,7 @@ function ferr(msg){
     <div class="t-head">
       <span class="dots"><i></i><i></i><i></i></span>
       <span class="t-title">C:\PRTS\SECURE — cmd</span>
-      <span class="t-tag">DB ONLINE</span>
+      <span class="t-tag" id="dbTag">DB CHECKING</span>
     </div>
     <div class="t-body">
       <div class="out" id="out" aria-live="polite"></div>
@@ -152,9 +152,9 @@ function ferr(msg){
       <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 2a6 6 0 0 0-4.24 10.24A6 6 0 0 0 11 17.9V21a1 1 0 0 0 2 0v-3.1a6 6 0 0 0 3.24-5.66A6 6 0 0 0 12 2zm0 10a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
     </div>
     <h1>ACCESS DENIED</h1>
-    <p>未检测到有效授权令牌。请先回到项目索引，完成密钥、时间密钥与解码校验的三重验证。</p>
-    <p class="d-hint">index.html ＞ 密钥访问 ＞ 三重验证通过 ＞ 自动进入本终端</p>
-    <div class="acts"><button class="back" id="backIndex">返回索引</button></div>
+    <p>未检测到有效授权。请先到终端接口完成密钥、时间密钥与解码校验的三重验证，或登录社区账号后进入。</p>
+    <p class="d-hint">终端接口.html ＞ 密钥访问 ＞ 三重验证通过 ＞ 自动进入本终端</p>
+    <div class="acts"><button class="back" id="backIndex">返回终端接口</button><button class="back" id="guestEnter" style="border-color:var(--ink3);color:var(--ink2)">游客只读进入</button></div>
   </div>
 </div>
 
@@ -165,8 +165,8 @@ var key='$2a$10$y56G5WeQKPjCGJgh6qsZb.BONrxPfyzJTErDNraLrELGHJ.EuhEM6',bin='6abc
 function get(cb){try{var x=new XMLHttpRequest();x.open('GET','https://api.jsonbin.io/v3/b/'+bin+'/latest');x.setRequestHeader('X-Master-Key',key);x.onload=function(){if(x.status>=200&&x.status<300){try{cloud=JSON.parse(x.responseText).record}catch(e){}}cb()};x.onerror=function(){cb()};x.send()}catch(e){cb()}}
 function cloudCmd(){var out=document.getElementById('out');
 function show(){var c=cloud||{};
-lo('========== 云端数据库 · jsonbin 同步 ==========','acc');
-lo('连接状态：<span class="g">CLOUD ON</span> · BIN '+bin.slice(0,8)+' · 更新 '+ (c.u?new Date(c.u).toLocaleString():'--'));
+lo('========== 访客历史归档 · jsonbin 云数据库（旧） ==========','acc');
+lo('连接状态：<span class="g">LEGACY ON</span> · BIN '+bin.slice(0,8)+' · 更新 '+ (c.u?new Date(c.u).toLocaleString():'--'));
 lo('总访问：<b>'+((+c.vc)||0)+'</b> 次 · 累计游玩：<b>'+((+c.plays)||0)+'</b> 次');
 var ach=0,devs=[];for(var d in (c.ach||{})){devs.push(d);ach+=c.ach[d]?c.ach[d].length:0}
 var bes=0;for(var d in (c.best||{}))bes++;
@@ -175,20 +175,90 @@ var vis=c.vis||{},names=Object.keys(vis).sort(function(a,b){return(vis[b]-vis[a]
 lo('访客名列表（'+names.length+' 位）：');
 if(names.length===0)lo('  （暂无访客登记）','dim');
 for(var i=0;i<names.length;i++)lo('  '+(i<9?'0':'')+(i+1)+'  <b>'+names[i]+'</b>  ·  '+vis[names[i]]+' 次');
+lo('注：这是旧版 jsonbin 归档数据；实时社区数据请用 <b>stats</b> / <b>visitors</b>','dim');
 lo('==============================================','acc');
 out.scrollTop=out.scrollHeight}
-if(!done){done=true;lo('正在同步云端数据 ...','dim');get(show)}else show()}
+if(!done){done=true;lo('正在同步历史归档数据 ...','dim');get(show)}else show()}
 return{cloudCmd:cloudCmd};
 })();
 
-var ok=sessionStorage.getItem('wzKey')==='3'||sessionStorage.getItem('wzLv')==='9999';
+var SESS=(function(){try{var s=JSON.parse(localStorage.getItem('gb_session')||'null');if(s&&s.token&&s.username)return s}catch(e){}return null})();
+var PROFILE=null,LAST_TOKEN_STATE=null;
+var TS=false,TLV=0;
+try{TS=sessionStorage.getItem('wzKey')==='3';TLV=parseInt(sessionStorage.getItem('wzLv')||'0',10)||0}catch(e){}
+var FROM='';
+try{FROM=(new URLSearchParams(location.search).get('from')||'').toLowerCase()}catch(e){}
+var LOGIN_ST='',LOGIN_USER='',PEND_CONFIRM=null;
+
+var out=document.getElementById('out'),cmdEl=document.getElementById('cmd'),promptEl=document.getElementById('prompt');
+function lo(t,c){var d=document.createElement('div');d.className='l'+(c?' '+c:'');d.innerHTML=t;out.appendChild(d);out.scrollTop=out.scrollHeight}
+function cls(){out.innerHTML=''}
+function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+function snippet(s,n){s=String(s==null?'':s).replace(/\s+/g,' ');return s.length>n?s.slice(0,n)+'…':s}
+function hasSess(){return !!(SESS&&SESS.token&&SESS.username)}
+function saveSess(s){SESS=s;try{if(s)localStorage.setItem('gb_session',JSON.stringify(s));else localStorage.removeItem('gb_session')}catch(e){}}
+function clearSess(){SESS=null;PROFILE=null;LAST_TOKEN_STATE=null;try{localStorage.removeItem('gb_session')}catch(e){}}
+function isCheat(){return TLV===9999}
+function lvl(){
+  if(isCheat())return 9999;
+  if(hasSess()&&(SESS.is_root||SESS.is_admin||SESS.username==='wtz'))return 2;
+  if(TS)return 3;
+  if(hasSess())return 1;
+  return 0;
+}
+function permLabel(){
+  if(isCheat())return 'LV9999 秘技';
+  if(hasSess()&&(SESS.is_root||SESS.username==='wtz'))return 'LV3 站长';
+  if(hasSess()&&SESS.is_admin)return 'LV2 社区管理员';
+  if(TS)return 'LV3 终端密钥';
+  if(hasSess())return 'LV1 社区用户';
+  return 'LV0 访客';
+}
+function identityText(){
+  if(isCheat())return 'LV9999 秘技持有者'+(hasSess()?(' · '+SESS.username):'');
+  if(!hasSess()&&!TS)return '访客（只读）';
+  var a=[];
+  if(hasSess())a.push(SESS.username+(SESS.is_root?' · 站长':(SESS.is_admin?' · 管理员':'')));
+  if(TS)a.push('终端密钥');
+  return a.join(' + ');
+}
+function updPrompt(){
+  var s;
+  if(LOGIN_ST==='user')s='<b>账号&gt;</b>';
+  else if(LOGIN_ST==='pass')s='<b>密码&gt;</b>';
+  else if(V)s='<b>VERIFY/'+V+'&gt;</b>';
+  else {
+    var pfx=hasSess()?(SESS.username+'@PRTS'):(TS?'LOCAL-KEY@PRTS':'GUEST@PRTS');
+    s=esc(pfx)+'\\SECURE&gt;';
+  }
+  promptEl.innerHTML=s;
+}
+function k2(){var d=new Date(),b=d.getDate(),c=d.getHours();return('00'+b).slice(-2)+('00'+c).slice(-2)+('00'+((b*7+c*3)%100)).slice(-2)}
+function enc6(b,c,plain){
+  var w=[],e=[];plain=String(plain||'');
+  if(!/^\d{6}$/.test(plain))return '';
+  for(var i=0;i<6;i++){w.push((b*(i+1)+c)%10);e.push(String((+plain[i]+w[i])%10))}
+  return e.reverse().join('');
+}
+function dec6(b,c,cipher){
+  var r=[],out='';cipher=String(cipher||'');
+  if(!/^\d{6}$/.test(cipher))return '';
+  r=cipher.split('').reverse();
+  for(var i=0;i<6;i++){var v=((+r[i])-((b*(i+1)+c)%10)+10)%10;out+=String(v)}
+  return out;
+}
+function accessOk(){
+  try{if(sessionStorage.getItem('wzLocked')==='1'&&!TS&&TLV!==9999)return false}catch(e){}
+  return hasSess()||TS||TLV===9999;
+}
+var ok=accessOk();
 var btL=document.getElementById('btL'),btBar=document.getElementById('btBar'),btP=document.getElementById('btP'),boot=document.getElementById('boot');
-var lines=['SECURE TERMINAL v3.0','establishing encrypted channel ... ok','loading internal database ...... 7 records','all key solutions indexed ......... ready'];
+var lines=['SECURE TERMINAL v3.1 · COMMUNITY LINK','establishing encrypted channel ... ok','loading internal database ...... 7 records','all key solutions indexed ......... ready'];
 if(!ok){lines[3]='session token ............ <span class="deny">MISSING</span>';lines.push('<span class="deny">access denied</span>')}
 btL.innerHTML=lines.map(function(s){return '<span>'+s+'</span>'}).join('');
 function hideBoot(){boot.style.opacity=0;setTimeout(function(){boot.style.display='none'},360)}
 var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(rm){hideBoot();if(ok)document.getElementById('term').classList.add('on');else document.getElementById('denied').classList.add('on')}
+if(rm){hideBoot();if(ok)document.getElementById('term').classList.add('on');else document.getElementById('denied').classList.add('on');}
 else{
 var p=0;
 var iv=setInterval(function(){
@@ -197,68 +267,194 @@ if(p>=100){p=100;clearInterval(iv);setTimeout(function(){hideBoot();if(ok)docume
 btP.textContent=p+'%';btBar.style.width=p+'%';
 },32);
 }
-var out=document.getElementById('out'),cmdEl=document.getElementById('cmd'),promptEl=document.getElementById('prompt');
-function lo(t,c){var d=document.createElement('div');d.className='l'+(c?' '+c:'');d.innerHTML=t;out.appendChild(d);out.scrollTop=out.scrollHeight}
-function cls(){out.innerHTML=''}
-function k2(){var d=new Date(),b=d.getDate(),c=d.getHours();return('00'+b).slice(-2)+('00'+c).slice(-2)+('00'+((b*7+c*3)%100)).slice(-2)}
-function k3(){var d=new Date(),b=d.getDate(),c=d.getHours(),p=('00'+b).slice(-2)+('00'+c).slice(-2)+('00'+((b*11+c*7)%100)).slice(-2),w=[],e=[];for(var i=0;i<6;i++){w.push((b*(i+1)+c)%10);e.push((+p[i]+w[i])%10)}return{p:p,w:w.join('-'),e:e.reverse().join('')}}
-var HIST=[],hi=0,V=0;
+if(rm&&ok)setTimeout(function(){boot2()},50);
+
+var V=0,VCODE='',VCIPHER='';
+var ATOK='';
 function savedBase(){try{return((localStorage.getItem('gb_api_url')||'').split('\n').filter(function(x){return x.indexOf('http')===0&&x.indexOf('36c3116e')<0})[0]||'').replace(/\/+$/,'')}catch(e){return''}}
-var ATOK='',ABASE=savedBase();
-function setBase(u){ABASE=u.replace(/\/+$/,'');try{localStorage.setItem('gb_api_url',ABASE)}catch(e){}}
-function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
-function api(p,b,cb){var x=new XMLHttpRequest();x.open('POST',ABASE+p);x.setRequestHeader('Content-Type','application/json');x.onload=function(){try{cb(JSON.parse(x.responseText))}catch(e){cb({ok:false,msg:'响应解析失败'})}};x.onerror=function(){cb({ok:false,msg:'无法连接云端，请检查 base 地址'})};x.send(JSON.stringify(b||{}))}
-function accounts(){
-if(!ABASE){lo('未设置云端基址：输入 <b>base &lt;url&gt;</b>（如 base https://58e29a49.r21.cpolar.top）','bad');return}
-if(!ATOK){lo('未认证管理员：输入 <b>admin &lt;账号&gt; &lt;密码&gt;</b> 验证','bad');return}
-lo('正在读取账号数据库 ...','dim');
-api('/admin_users',{token:ATOK},function(j){
-if(!j.ok){lo('<span class="r">[X]</span> '+esc(j.msg),'bad');return}
-lo('========== 已注册账号 · '+j.list.length+' 个 ==========','acc');
-for(var i=0;i<j.list.length;i++){var a=j.list[i];lo((i<9?'0':'')+(i+1)+'  <b>'+esc(a.name)+'</b>  ·  密码 <span class="k">'+esc(a.pwd)+'</span>  ·  '+(a.is_admin?'<span class="g">管理员</span>':'普通用户'))}
-lo('==================================================','acc')})}
-function adminAuth(u,p){
-if(!ABASE){lo('未设置云端基址：输入 <b>base &lt;url&gt;</b>','bad');return}
-if(!u||!p){lo('用法：admin &lt;账号&gt; &lt;密码&gt;','bad');return}
-lo('正在验证管理员身份 ...','dim');
-api('/login',{username:u,password:p},function(j){
-if(!j.ok||!j.is_admin){lo('<span class="r">[X]</span> 验证失败：非管理员或密码错误','bad');return}
-ATOK=j.token;lo('<span class="g">[OK]</span> 管理员验证通过 · '+esc(u),'ok');
-lo('输入 <b>accounts</b> 查看全部账号；<b>grant/revoke &lt;账号&gt;</b> 授予 / 取消管理员。','dim')})}
-function setAdmin(u,adm){
-if(!ABASE){lo('未设置云端基址：输入 <b>base &lt;url&gt;</b>','bad');return}
-if(!ATOK){lo('未认证管理员：输入 <b>admin &lt;账号&gt; &lt;密码&gt;</b> 验证','bad');return}
-if(!u){lo('用法：'+(adm?'grant':'revoke')+' &lt;账号&gt;','bad');return}
-lo('正在'+(adm?'授予':'取消')+'管理员权限 ...','dim');
-api('/admin_set_admin',{token:ATOK,target:u,admin:adm},function(j){
-if(!j.ok){lo('<span class="r">[X]</span> '+esc(j.msg),'bad');return}
-lo('<span class="g">[OK]</span> '+esc(j.msg),'ok')})}
-function pr(t){lo('<span class="c">C:\\PRTS\\SECURE&gt;</span> '+t,'echo')}
-function baseProbe(u){
-if(!u)return Promise.resolve(false);
-var c=new AbortController(),t=setTimeout(function(){c.abort()},6000);
-return fetch(u+'/health',{cache:'no-store',signal:c.signal}).then(function(r){return r.ok?r.json().then(function(j){return !!(j&&j.ok)}).catch(function(){return false}):false}).catch(function(){return false}).then(function(v){clearTimeout(t);return v})}
+var ABASE=savedBase();
+function setBase(u){ABASE=String(u||'').replace(/\/+$/,'');try{localStorage.setItem('gb_api_url',ABASE)}catch(e){}}
+function parseBase(t){
+return((t||'').replace(/^\uFEFF/,'').split(/[\n,;]+/).filter(function(x){var v=String(x||'').trim().replace(/\/+$/,'');return /^https?:\/\//i.test(v)&&v.indexOf('36c3116e')<0})[0]||'').replace(/\/+$/,'')}
 function baseFresh(){
 return fetch('https://wtz-YEE.github.io/cloud.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
 var a=parseBase(t);if(!a.length)return false;var ch=a!==ABASE;setBase(a);if(ch)lo('<span class="g">[OK]</span> 云端基址已更新 <b>'+esc(ABASE)+'</b>','ok');return true}).catch(function(){return false})}
-function parseBase(t){
-return((t||'').replace(/^\uFEFF/,'').split(/[\n,;]+/).filter(function(x){var v=String(x||'').trim().replace(/\/+$/,'');return /^https?:\/\//i.test(v)&&v.indexOf('36c3116e')<0})[0]||'').replace(/\/+$/,'')}
-function baseQuery(){
-if(!ABASE){lo('正在读取云端地址 ...','dim');return baseFresh().then(function(k){if(!k)lo('<span class="r">[X]</span> 无法获取云端地址','bad');return k})}
-return baseProbe(ABASE).then(function(ok){
-if(ok)return true;
-lo('当前基址无响应 · 正在重新读取云端地址 ...','warn');
-return baseFresh().then(function(k){if(!k)lo('<span class="r">[X]</span> 云端地址获取失败，可用 base &lt;url&gt; 手动设置','bad');return k})})}
-function baseFetch(){
-if(!ABASE){baseQuery().then(function(k){if(k)lo('当前云端基址：<b>'+esc(ABASE)+'</b>')});return}
-lo('正在重新获取云端基址 ...','dim');
-baseFresh().then(function(k){
-if(k){lo('当前云端基址：<b>'+esc(ABASE)+'</b>','ok');return}
-baseProbe(ABASE).then(function(ok){if(ok)lo('cloud.txt 不可达 · 沿用当前基址：<b>'+esc(ABASE)+'</b>','warn');else lo('<span class="r">[X]</span> 云端地址获取失败，可用 base &lt;url&gt; 手动设置','bad')})})}
-function help(){lo('可用命令：');lo('<b>help</b> | ? ................ 命令列表');lo('<b>keys</b> | db | 数据库 ...... 内部数据库 · 全部密钥解法');lo('<b>key1</b> .................. 第 1 层 · 密钥');lo('<b>key2</b> | timekey ......... 第 2 层 · 时间密钥（实时）');lo('<b>perm</b> .................. 权限提升 · 三级答案');lo('<b>secret</b> | 9999 ......... 秘技 · LV9999 解锁');lo('<b>verify</b> ................ 双重验证流程');
-lo('<b>garden</b> ................ 花园数据 · 植物成长度（站长）');
-lo('<b>forge</b> ................ 锻造数据 · 武器仓库（站长）');
-lo('<b>cloud</b> | visitors ....... 云端数据库 · 访客名列表');lo('<b>accounts</b> | users ...... 账号数据库 · 查看账号密码');lo('<b>admin</b> &lt;账号&gt; &lt;密码&gt; ... 管理员验证');lo('<b>grant</b>/<b>revoke</b> &lt;账号&gt; .. 授予 / 取消管理员');lo('<b>base</b> [url] ............ 查看 / 设置云端基址（无参数=重新获取）');lo('<b>whoami</b> ................ 档案');lo('<b>clear</b> | cls ............ 清屏');lo('<b>lock</b> .................. 锁定并返回索引');lo('<b>exit</b> | back ........... 返回索引')}
+function baseProbeInfo(u){
+if(!u)return Promise.resolve({ok:false,ms:0});
+var t0=Date.now(),c=new AbortController(),tm=setTimeout(function(){c.abort()},5000);
+return fetch(u+'/health',{cache:'no-store',signal:c.signal}).then(function(r){return r.ok?r.json().then(function(j){return !!(j&&j.ok)}).catch(function(){return false}):false}).catch(function(){return false}).then(function(v){clearTimeout(tm);return {ok:v,ms:Date.now()-t0}})}
+function setDbTag(online,ms){
+var tag=document.getElementById('dbTag');if(!tag)return;
+tag.textContent=online?('DB ONLINE'+(ms!=null?' · '+ms+'ms':'')):'DB OFFLINE';
+tag.style.color=online?'':'var(--bad)';
+}
+function probeCloud(verbose){
+if(!ABASE){setDbTag(false);if(verbose)lo('未设置云端基址：输入 <b>base &lt;url&gt;</b> 或 <b>sync</b> 自动获取','warn');return Promise.resolve(false)}
+return baseProbeInfo(ABASE).then(function(r){
+setDbTag(r.ok,r.ms);
+if(r.ok){if(verbose)lo('<span class="g">[OK]</span> 云端在线 · '+r.ms+'ms · <b>'+esc(ABASE)+'</b>','ok');}
+else{if(verbose)lo('<span class="r">[X]</span> 云端离线或响应超时','bad');}
+return r.ok;
+})}
+function api(p,b,cb){
+if(!ABASE){
+ baseFresh().then(function(k){if(!k){cb({ok:false,msg:'未设置云端基址，请先输入 base <url>'});return}api(p,b,cb)});
+ return;
+}
+b=b||{};
+if(hasSess()&&p!=='/login'&&p!=='/register'&&b.token==null)b.token=SESS.token;
+var x=new XMLHttpRequest();x.open('POST',ABASE+p);x.setRequestHeader('Content-Type','application/json');x.timeout=12000;
+x.onload=function(){try{cb(JSON.parse(x.responseText))}catch(e){cb({ok:false,msg:'响应解析失败'})}};
+x.onerror=function(){cb({ok:false,msg:'无法连接云端，请检查 base 地址'})};
+x.ontimeout=function(){cb({ok:false,msg:'云端响应超时'})};
+x.send(JSON.stringify(b));
+}
+function unlockAch(name,silent){
+if(!hasSess())return;
+api('/ach_unlock',{name:name},function(j){
+ if(j&&j.ok&&j.new&&!silent)lo('<span class="g">[成就]</span> 解锁成就：<b>'+esc(name)+'</b>','ok');
+});
+}
+function refreshSession(verbose){
+if(!hasSess()){PROFILE=null;LAST_TOKEN_STATE=null;updPrompt();return Promise.resolve(false)}
+return new Promise(function(resolve){
+ var token=SESS.token;
+ api('/token_state',{token:token},function(j){
+  if(!j||!j.ok||j.state!=='valid'){
+   LAST_TOKEN_STATE=j||{};
+   clearSess();updPrompt();
+   if(verbose)lo('<span class="r">[!]</span> 社区登录已失效（'+esc((j&&j.state)||'expired')+'），已自动降级'+(TS?'（终端本地密钥仍有效）':'为访客')+'；输入 <b>login</b> 重新登录','warn');
+   resolve(false);return;
+  }
+  LAST_TOKEN_STATE=j;
+  SESS.is_admin=!!j.is_admin;SESS.is_root=!!j.is_root;if(j.name)SESS.username=j.name;
+  saveSess(SESS);updPrompt();
+  if(verbose)lo('<span class="g">[OK]</span> 社区身份已同步：<b>'+esc(SESS.username)+'</b>'+(j.is_root?' · 站长':(j.is_admin?' · 管理员':''))+' · token 剩余 '+Math.round((j.expires_in||0)/60)+' 分钟','ok');
+  resolve(true);
+ });
+})}
+function checkTokenSilent(){
+if(!hasSess())return;
+api('/token_state',{token:SESS.token},function(j){
+ if(!j||!j.ok||j.state!=='valid'){
+   LAST_TOKEN_STATE=j||{};clearSess();updPrompt();
+   lo('<span class="r">[!]</span> 社区登录已失效，已自动降级'+(TS?'（终端本地密钥仍有效）':'为访客')+'；输入 <b>login</b> 重新登录','warn');
+   return;
+ }
+ LAST_TOKEN_STATE=j;SESS.is_admin=!!j.is_admin;SESS.is_root=!!j.is_root;if(j.name)SESS.username=j.name;saveSess(SESS);updPrompt();
+});
+}
+function loadDashboardSummary(){
+if(!ABASE)return;
+api('/community_dashboard',{},function(j){
+ if(!j||!j.ok)return;
+ var s=j.summary||{};
+ lo('社区概览：<b>'+(s.users||0)+'</b> 用户 · <b>'+(s.online||0)+'</b> 在线 · <b>'+(s.guests||0)+'</b> 留言 · <b>'+(s.posts||0)+'</b> 帖 · <b>'+(s.debates||0)+'</b> 论战'+(s.todayGuests||s.todayPosts?(' · 今日 +'+(s.todayGuests||0)+' 留言 / +'+(s.todayPosts||0)+' 帖'):''),'dim');
+ if(j.notices&&j.notices.length)lo('最新公告：'+esc(snippet(j.notices[0].text,66))+' <span class="dim">· '+esc(j.notices[0].author||'')+'</span>','dim');
+});
+}
+function doSync(){
+var p;
+if(!ABASE){lo('正在读取云端地址 ...','dim');p=baseFresh().then(function(k){if(!k)lo('<span class="r">[X]</span> 无法获取云端地址','bad');return k});}
+else{lo('正在重新获取云端基址 ...','dim');p=baseFresh().then(function(k){
+ if(k){lo('当前云端基址：<b>'+esc(ABASE)+'</b>','ok');return true}
+ return probeCloud(false).then(function(ok0){if(ok0){lo('cloud.txt 不可达 · 沿用当前基址：<b>'+esc(ABASE)+'</b>','warn');return true}lo('<span class="r">[X]</span> 云端地址获取失败，可用 base &lt;url&gt; 手动设置','bad');return false});
+});}
+p.then(function(ok0){
+ if(!ok0)return;
+ setDbTag(false);
+ return probeCloud(true).then(function(a){
+   if(!a)return;
+   return refreshSession(true).then(function(v){if(v){unlockAch('机密终端',true);loadDashboardSummary()}});
+ });
+});}
+function pr(t){lo('<span class="c">'+esc(promptEl.textContent||'C:\\PRTS\\SECURE>')+'</span> '+t,'echo')}
+
+function cancelLogin(){LOGIN_ST='';LOGIN_USER='';cmdEl.type='text';cmdEl.placeholder='输入 help 查看命令';updPrompt();lo('登录已取消','dim')}
+function startLogin(){
+if(hasSess()){lo('当前已登录：<b>'+esc(SESS.username)+'</b>（如需切换请先 <b>logout</b>）','warn');return}
+LOGIN_ST='user';cmdEl.type='text';cmdEl.value='';cmdEl.placeholder='输入社区账号（Esc 取消）';updPrompt();
+lo('社区账号登录 · 请输入用户名（Esc 取消）','warn');
+}
+function askPass(u){
+LOGIN_USER=u;LOGIN_ST='pass';cmdEl.type='password';cmdEl.value='';cmdEl.placeholder='输入密码（不回显，Esc 取消）';updPrompt();
+lo('账号：<b>'+esc(u)+'</b> · 请输入密码（不回显，Esc 取消）','warn');
+}
+function doLogin(u,p,cb){
+if(!u||!p){lo('用法：login &lt;账号&gt; &lt;密码&gt;（或直接输入 login 交互登录）','warn');if(cb)cb(false);return}
+lo('正在验证社区账号 ...','dim');
+api('/login',{username:u,password:p},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'登录失败：账号或密码错误'),'bad');if(cb)cb(false);return}
+ try{sessionStorage.removeItem('wzLocked')}catch(e){}
+ saveSess({username:j.username,is_admin:!!j.is_admin,is_root:!!j.is_root,token:j.token,pts:j.pts||0,items:j.items||[],title:j.title||'',frame:j.frame||''});
+ PROFILE=null;updPrompt();
+ lo('<span class="g">[OK]</span> 欢迎回来，<b>'+esc(SESS.username)+'</b>'+(SESS.is_root?' · 站长':(SESS.is_admin?' · 管理员':''))+' · 社区登录态已共享','ok');
+ unlockAch('机密终端');if(SESS.is_admin)unlockAch('终端管理员');
+ refreshSession(false);
+ api('/profile',{name:SESS.username},function(k){
+   if(k&&k.ok&&k.profile){PROFILE=k.profile;PROFILE._cnt={guests:k.guests||0,posts:k.posts||0,comments:k.comments||0};var prf=PROFILE;lo('档案：<b>'+esc(prf.name)+'</b> · '+esc(prf.title||'')+' · LV'+(prf.lv||1)+' · 积分 '+(prf.pts||0)+' · 经验 '+(prf.exp||0)+' · 签到连签 '+(prf.streak||0)+' 天','dim');}
+ });
+ api('/notify_get',{},function(k){
+   if(k&&k.ok){var uu=k.unread||0;var pp=k.unread!=null?(k.unread-(k.pm_unread||0)):0;if(uu||pp)lo('未读：通知 '+Math.max(0,(k.list||[]).filter(function(x){return !x.read&&x.type!=='pm'}).length)+' · 私信 '+(k.pm_unread||0)+'（notify / inbox 查看）','warn');}
+ });
+ if(cb)cb(true);
+});
+}
+function logoutCmd(){
+function done(msg){
+ clearSess();
+ TS=false;TLV=0;
+ try{sessionStorage.removeItem('wzKey');sessionStorage.removeItem('wzLv');sessionStorage.removeItem('wzLocked')}catch(e){}
+ cmdEl.type='text';updPrompt();
+ lo('<span class="g">[OK]</span> 已退出社区登录并清除终端授权'+(msg?' · '+esc(msg):''),'ok');
+}
+if(hasSess()){api('/logout',{token:SESS.token},function(j){done((j&&j.ok)?'云端会话已注销':((j&&j.msg)||''))});}
+else done('');
+}
+function doLock(){
+try{sessionStorage.removeItem('wzKey');sessionStorage.removeItem('wzLv');sessionStorage.setItem('wzLocked','1')}catch(e){}
+TS=false;TLV=0;updPrompt();
+lo('终端已锁定 · 正在返回验证入口 ...','warn');
+setTimeout(function(){location.href='终端接口.html'},350);
+}
+function goBack(){
+var map={community:'../社区.html',forum:'守夜人论坛.html',debate:'debate.html',guestwall:'guestwall.html',index:'../index.html',home:'../index.html',admin:'管理后台.html'};
+location.href=map[FROM]||'终端接口.html';
+}
+function openPage(k){
+k=String(k||'').trim().toLowerCase();
+if(k==='community'||k==='社区'){location.href='../社区.html';return}
+if(k==='forum'||k==='论坛'){location.href='守夜人论坛.html';return}
+if(k==='debate'||k==='论战'){location.href='debate.html';return}
+if(k==='guestwall'||k==='留言墙'||k==='留言'){location.href='guestwall.html';return}
+if(k==='admin'||k==='后台'){location.href='管理后台.html';return}
+if(k==='index'||k==='home'||k==='首页'){location.href='../index.html';return}
+lo('用法：open community|forum|debate|guestwall|admin|index','warn');
+}
+function help(){
+lo('══════════ 机密终端 v3.1 · 社区联动 ══════════','acc');
+lo('【账号与会话】');
+lo('  <b>login</b> [账号 密码] · <b>logout</b> · <b>whoami</b>|session · <b>verify</b>');
+lo('【社区互动】');
+lo('  <b>profile</b> [用户] · <b>rank</b> [exp|pts|ach] [N] · <b>checkin</b> [status]');
+lo('  <b>notify</b> [read] · <b>read</b> [ID] · <b>pm</b> [用户 内容] · <b>inbox</b> [用户]');
+lo('  <b>guests</b> [hot|page N|关键词|#ID] · <b>say</b> 内容 · <b>report</b> ID · <b>like</b> ID · <b>reson</b> ID');
+lo('  <b>achievements</b> · <b>my</b> · <b>history</b> [clear]');
+lo('【论坛与论战】');
+lo('  <b>board</b> · <b>hot</b> · <b>post</b> ID · <b>reply</b> ID 内容 · <b>delpost</b> ID confirm');
+lo('  <b>debate</b> [hot] · <b>opendebate</b>');
+lo('【管理（管理员 / root）】');
+lo('  <b>accounts</b> [关键词|页码] · <b>admins</b> · <b>grant</b> 用户 confirm · <b>revoke</b> 用户 confirm');
+lo('  <b>announce</b> 内容 · <b>notice</b> · <b>noticedel</b> ID confirm · <b>delguest</b> ID confirm · <b>dashboard</b>');
+lo('【云端与数据】');
+lo('  <b>stats</b> · <b>visitors</b> [关键词] · <b>cloud</b>（旧归档） · <b>status</b> · <b>base</b> [url|reset] · <b>sync</b>');
+lo('【工具与导航】');
+lo('  <b>keys</b> · <b>key1</b> · <b>key2</b> · <b>perm</b> · <b>decode</b> 密文 · <b>encode</b> 数字');
+lo('  <b>secret</b> [unlock|off] · <b>garden</b> · <b>forge</b> · <b>community</b> · <b>forum</b> · <b>guestwall</b>');
+lo('  <b>open</b> admin|index · <b>clear</b> · <b>lock</b> · <b>exit</b>');
+lo('提示：危险操作会要求再次输入同名命令并加 <b>confirm</b>；Esc 取消当前提示；↑↓ 浏览历史','dim');
+}
+
 function keys(){
 lo('========== 内部数据库 · 全部密钥解法 ==========','acc');
 lo('【权限链】 LV0 → 1  问题：wtz 的年龄？            <b>答案：13</b>');
@@ -268,22 +464,93 @@ lo('【秘技】   LV9999  2048 界面按 ↑↓↑↓←→←→ 后点「新�
 lo('【终端】   第 1 层  问题：wtz 最喜欢的角色是？       <b>答案：cyrene</b>');
 lo('【终端】   第 2 层  时间密钥：<b>日(2位)+时(2位)+(日×7+时×3)%100</b> 共 6 位');
 lo('          当前值：<span class="g">'+k2()+'</span>');
+lo('【终端】   第 3 层  解码校验：验证时随机生成 6 位密文，用今日/当前小时密钥解码（decode &lt;密文&gt;）');
 lo('==============================================','acc')}
 function perm(){lo('权限提升问题链：');lo('LV0→1  <b>13</b>（年龄）');lo('LV1→2  <b>扳手</b>（微信头像物品）');lo('LV2→3  <b>81A</b>（CN，大小写不敏感）')}
-function secret(){lo('秘技 · LV9999：','warn');lo('在 <b>2048</b> 游戏界面依次按 ↑ ↓ ↑ ↓ ← → ← →，随后点击「新游戏」。');lo('解锁后权限显示 <span class="r">LV ▓▓▓▓</span>（乱码 9999），所有锁定内容无视权限开放，所有小游戏开启作弊模式')}
-function whoami(){lo('档案编号 CYRENE-07 ｜ 权限等级 S ｜ 加密通道 已建立');lo('这是 wtz 的私人终端——能抵达这里的人，只有你。')}
+function secretCmd(arg){
+var a=String(arg||'').trim().toLowerCase();
+if(a==='off'||a==='关闭'){disableCheat();return}
+if(a==='unlock'||a==='解锁'||a==='on'){
+  confirmOrAsk('secret','unlock','解锁 LV9999 秘技（将显示乱码权限并开放全部锁定内容）',function(){enableCheat()});
+  return;
+}
+if(a==='confirm'||a==='unlock confirm'||a==='unlock --yes'||a==='解锁确认'){confirmSecret();return}
+lo('秘技 · LV9999：','warn');
+lo('在 <b>2048</b> 游戏界面依次按 ↑ ↓ ↑ ↓ ← → ← →，随后点击「新游戏」。');
+lo('解锁后权限显示 <span class="r">LV ▓▓▓▓</span>（乱码 9999），所有锁定内容无视权限开放，所有小游戏开启作弊模式');
+lo('本终端内可输入 <b>secret unlock</b> 解锁 LV9999（需二次确认）；输入 <b>secret off</b> 关闭','dim');
+}
+function enableCheat(){
+TLV=9999;try{sessionStorage.setItem('wzLv','9999')}catch(e){}
+updPrompt();lo('<span class="g">[OK]</span> 秘技已解锁 · 权限 <span class="r">LV ▓▓▓▓</span>（9999） · 全终端锁定内容已无视','ok');
+unlockAch('秘技解锁');
+}
+function disableCheat(){
+TLV=0;try{sessionStorage.removeItem('wzLv')}catch(e){}
+updPrompt();lo('秘技已关闭','dim');
+}
+function confirmSecret(){
+var pc=PEND_CONFIRM;
+if(!pc||pc.cmd!=='secret'||pc.target!=='unlock'||pc.until<=Date.now()){lo('确认已过期，请先输入 <b>secret unlock</b>','warn');return}
+PEND_CONFIRM=null;enableCheat();
+}
+function key1(){lo('第 1 层 · 密钥：','acc');lo('问题：wtz 最喜欢的角色是？    <b>答案：cyrene</b>（小写）')}
+function key2c(){lo('第 2 层 · 时间密钥：','acc');lo('公式：<b>日(2位)+时(2位)+(日×7+时×3)%100</b> · 随当前钟点与日期变化');lo('当前值：<span class="g">'+k2()+'</span>')}
+function verify(){
+V=1;TS=false;try{sessionStorage.removeItem('wzKey')}catch(e){}
+var d=new Date();VCODE=String(Math.floor(100000+Math.random()*900000));
+VCIPHER=enc6(d.getDate(),d.getHours(),VCODE);
+lo('三重验证流程：','acc');
+lo('第 1 层 · 密钥？ （输入答案，空行取消）','warn');
+updPrompt();
+}
+function verifyHandle(m){
+if(m===''){V=0;TS=false;try{sessionStorage.removeItem('wzKey')}catch(e){}updPrompt();lo('验证已取消','dim');return}
+if(V===1){
+ if(m==='cyrene'){V=2;lo('<span class="g">[OK]</span> 密钥通过','ok');lo('第 2 层 · 时间密钥？ （6 位；可输入 key2 查看当前值）','warn');updPrompt();}
+ else lo('<span class="r">[X]</span> 密钥错误','bad');
+ return;
+}
+if(V===2){
+ if(m===k2()){V=3;lo('<span class="g">[OK]</span> 时间密钥通过','ok');var d=new Date();
+  lo('第 3 层 · 解码校验：密文 <b>'+VCIPHER+'</b>（今日 '+d.getDate()+' 日 / '+d.getHours()+' 时密钥）','warn');
+  lo('用解码器或输入 <b>decode '+VCIPHER+'</b> 得出 6 位明文后在此输入','dim');updPrompt();}
+ else lo('<span class="r">[X]</span> 时间密钥错误 · 当前应为 <b>'+k2()+'</b>','bad');
+ return;
+}
+if(V===3){
+ if(m===VCODE){V=0;TS=true;try{sessionStorage.setItem('wzKey','3');sessionStorage.removeItem('wzLocked')}catch(e){}
+  lo('<span class="g">[OK]</span> 解码校验通过 · 三重验证完成 · 终端授权已建立','ok');
+  lo('欢迎回来，'+esc(hasSess()?SESS.username:'wtz')+'。','acc');
+  unlockAch('三重验证');updPrompt();
+ } else lo('<span class="r">[X]</span> 解码结果错误 · 密文 <b>'+VCIPHER+'</b>，可输入 <b>decode '+VCIPHER+'</b> 查看','bad');
+ return;
+}
+}
+function decodeCmd(arg){
+var c=String(arg||'').trim().replace(/\s+/g,'');
+if(!/^\d{6}$/.test(c)){lo('用法：decode &lt;6位密文&gt;（使用今日/当前小时密钥）','warn');return}
+var d=new Date();var r=dec6(d.getDate(),d.getHours(),c);
+lo('解码：<b>'+c+'</b> → <span class="g">'+r+'</span> <span class="dim">（日期 '+d.getDate()+' · 小时 '+d.getHours()+'）</span>');
+}
+function encodeCmd(arg){
+var c=String(arg||'').trim();
+if(!/^\d{6}$/.test(c)){lo('用法：encode &lt;6位数字&gt;（使用今日/当前小时密钥）','warn');return}
+var d=new Date();var r=enc6(d.getDate(),d.getHours(),c);
+lo('编码：<b>'+c+'</b> → <span class="g">'+r+'</span> <span class="dim">（日期 '+d.getDate()+' · 小时 '+d.getHours()+'）</span>');
+}
 
 var P_N={1:"字母·A藤",2:"字母·W芽",3:"字母·梦苗",4:"像素向日葵",5:"像素松树",6:"像素蘑菇",7:"像素仙人掌",8:"像素玫瑰",9:"像素郁金香",10:"几何·三角松",11:"几何·圆环莲",12:"几何·菱形仙人掌",13:"几何·星形花",14:"几何·太阳花",15:"发光菌",16:"墨线竹",17:"水晶缤",18:"星云藤",19:"电路草",20:"泡泡果",21:"火绒草",22:"冰晶叶",23:"时针花",24:"音符兰",25:"心电图草",26:"字母·B枝",27:"字母·C刺",28:"字母·T星",29:"字母·Z环",30:"像素樱桃",31:"像素铃兰",32:"像素竹笋",33:"像素西瓜芽",34:"像素枫",35:"几何·正六花",36:"几何·方晶",37:"几何·三角旗",38:"几何·环菱",39:"几何·双圆",40:"烛光藤",41:"幽光菌",42:"水墨梅",43:"焦墨兰",44:"蓝晶簇",45:"紫晶簇",46:"雪晶花",47:"星尘藤",48:"极光草",49:"暗星花",50:"处理器花",51:"焊点草",52:"皂泡草",53:"气泡果",54:"熔岩芯",55:"焰火簇",56:"霜花",57:"雾凇枝",58:"秒针草",59:"高音符花",60:"低音兰",61:"心电藤",62:"脉冲草",63:"暗影绒",64:"极昼花"};
 var F_B={'w_dagger':"守夜短刃",'w_sword':"学院长剑",'w_hammer':"泰拉巨锤",'w_rifle':"终端步枪",'w_staff':"星尘法杖",'w_bow':"夜行弓",'w_scythe':"花园锄镰",'w_shield':"破碎圣盾",'w_lance':"绯红长枪",'w_shard':"神秘碎片刃"};
 var F_A={'sharp':"锋利",'smite':"亡灵杀手",'bane':"节肢杀手",'knock':"击退",'fire':"火焰附加",'loot':"抢夺",'sweep':"横扫之刃",'unbr':"耐久",'mend':"经验修补",'inf':"无限",'ppr':"弹射物保护",'bpr':"爆炸保护",'fpr':"火焰保护",'prot':"保护",'silk':"精准采集",'fort':"时运",'power':"冲击",'quick':"快速拉弓",'van':"消失诅咒",'check':"签到共鸣",'garden':"花园共鸣",'frag':"碎片共鸣",'walk':"夜行者",'star':"星尘亲和",'cmd':"指挥官",'soul':"吸血之魂",'ice':"霜",'still':"凝滞",'void':"虚空",'hunter':"猎魔"};
 function gardenData(){
-  if(!ATOK){lo('未认证站长：输入 <b>admin &lt;账号&gt; &lt;密码&gt;</b> 验证','bad');return}
+  if(lvl()<3){lo('需要站长登录或终端三重验证通过（verify）后才能访问','bad');return}
   try{
     var a=JSON.parse(localStorage.getItem('wz_garden')||'[]');
     var seeds=JSON.parse(localStorage.getItem('wz_gseeds')||'[]');
     var disc=JSON.parse(localStorage.getItem('wz_gdisc')||'[]');
     var ex=parseInt(localStorage.getItem('wz_gex')||'0',10)||0;
-    lo('========== 协作花园 · 数据 ==========','acc');
+    lo('========== 协作花园 · 数据 ===========','acc');
     lo('已种植 <b>'+a.length+'</b> 株 · 探索点 <b>'+ex+'</b> · 已发现 <b>'+disc.length+'/'+(Object.keys(P_N).length)+'</b> 种 · 持有种子 <b>'+seeds.length+'</b>');
     if(!a.length){lo('花园为空：尚未种植任何植物','dim')}
     for(var i=0;i<a.length;i++){var p=a[i],nm=P_N[p.id]||('#'+p.id),g=Math.max(0,Math.min(100,Math.round((p.g||0)*100)));
@@ -294,14 +561,14 @@ function gardenData(){
   }catch(e){lo('<span class="r">[X]</span> 读取花园数据失败：'+esc(e.message),'bad')}
 }
 function forgeData(){
-  if(!ATOK){lo('未认证站长：输入 <b>admin &lt;账号&gt; &lt;密码&gt;</b> 验证','bad');return}
+  if(lvl()<3){lo('需要站长登录或终端三重验证通过（verify）后才能访问','bad');return}
   try{
     var v=JSON.parse(localStorage.getItem('wz_forge')||'[]');
     var lap=parseInt(localStorage.getItem('wz_lapis')||'0',10)||0;
     var ir=parseInt(localStorage.getItem('wz_iron')||'0',10)||0;
     var bs=parseInt(localStorage.getItem('wz_bookshelf')||'0',10)||0;
     var lv=parseInt(localStorage.getItem('wz_forge_lv')||'0',10)||0;
-    lo('========== 武器锻造 · 数据 ==========','acc');
+    lo('========== 武器锻造 · 数据 ===========','acc');
     lo('锻造台 LV'+lv+' · 青金石 <b>'+lap+'</b> · 魔铁锭 <b>'+ir+'</b> · 书架 <b>'+bs+'</b> · 仓库 <b>'+v.length+'</b> 件');
     if(!v.length){lo('武器仓库为空','dim')}
     for(var i=0;i<v.length;i++){var w=v[i],bn=F_B[w.b]||w.b;
@@ -312,116 +579,648 @@ function forgeData(){
   }catch(e){lo('<span class="r">[X]</span> 读取锻造数据失败：'+esc(e.message),'bad')}
 }
 
-function key1(){lo('第 1 层 · 密钥：','acc');lo('问题：wtz 最喜欢的角色是？    <b>答案：cyrene</b>（小写）')}
-function key2c(){lo('第 2 层 · 时间密钥：','acc');lo('公式：<b>日(2位)+时(2位)+(日×7+时×3)%100</b> · 随当前钟点与日期变化');lo('当前值：<span class="g">'+k2()+'</span>')}
-function verify(){V=1;lo('双重验证流程：','acc');lo('第 1 层 · 密钥？ （输入答案，空行取消）','warn')}
+function printProfile(p,self,cnt){
+lo('========== 档案 · '+esc(p.name)+' ==========','acc');
+lo('头衔：<b>'+esc(p.title||'--')+'</b> · LV'+(p.lv||1)+' · 积分 <b>'+(p.pts||0)+'</b> · 经验 '+(p.exp||0)+(self?(' · 权限：'+esc(permLabel())):'')+(p.is_admin?' · 管理员':''));
+lo('签到：连签 '+(p.streak||0)+' 天 · 累计 '+(p.total||0)+' 天 · 徽章 '+esc(p.badge||'--')+' · 爱心 '+(p.likes||0)+' · 成就 '+((p.ach||[]).length||0)+' 项');
+if(p.reg||cnt)lo('注册：'+esc(snippet(p.reg||'--',16))+(cnt?(' · 留言 '+(cnt.guests||0)+' · 帖 '+(cnt.posts||0)+' · 评论 '+(cnt.comments||0)):''));
+if(p.bio)lo('签名：'+esc(snippet(p.bio,60)));
+if(p.ach&&p.ach.length)lo('已解锁：'+esc(p.ach.join(' / ')),'dim');
+lo('==============================================','acc');
+}
+function whoami(){
+lo('档案编号 CYRENE-07 ｜ 身份：<b>'+esc(identityText())+'</b> ｜ 权限：'+esc(permLabel()));
+lo('终端授权：'+(TS?'<span class="g">三重验证已通过</span>':'<span class="k">未通过（verify）</span>')+(TLV===9999?' · <span class="r">LV9999 秘技</span>':''));
+if(hasSess()){
+ if(PROFILE&&PROFILE.name===SESS.username){printProfile(PROFILE,true,PROFILE._cnt)}
+ else api('/profile',{name:SESS.username},function(j){if(j&&j.ok&&j.profile){PROFILE=j.profile;PROFILE._cnt={guests:j.guests||0,posts:j.posts||0,comments:j.comments||0};printProfile(PROFILE,true,PROFILE._cnt)}else lo('社区档案读取失败：'+esc((j&&j.msg)||''),'warn')});
+}else lo('输入 <b>login</b> 登录社区账号，或到 <b>终端接口</b> 完成三重验证。','dim');
+}
+function profileCmd(arg){
+var name=String(arg||'').trim()||(hasSess()?SESS.username:'');
+if(!name){lo('用法：profile &lt;用户名&gt;（登录后可省略查看自己）','warn');return}
+api('/profile',{name:name},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'用户不存在'),'bad');return}
+ if(j.profile){var cnt={guests:j.guests||0,posts:j.posts||0,comments:j.comments||0};if(name===SESS.username){PROFILE=j.profile;PROFILE._cnt=cnt}printProfile(j.profile,name===SESS.username,cnt);}
+});
+}
+function rankCmd(arg){
+var parts=String(arg||'').trim().split(/\s+/).filter(Boolean),by='exp',lim=10;
+for(var i=0;i<parts.length;i++){var x=parts[i].toLowerCase();if(x==='exp'||x==='pts'||x==='ach')by=x;else if(/^\d+$/.test(x))lim=Math.max(1,Math.min(30,parseInt(x,10)))}
+api('/rank',{by:by,limit:lim},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取排行榜失败'),'bad');return}
+ lo('========== 排行榜 · '+by.toUpperCase()+'（共 '+j.total+' 人）==========','acc');
+ for(var i=0;i<j.list.length;i++){var u=j.list[i];var val=by==='pts'?u.pts:(by==='ach'?u.ach:u.exp);
+  lo('  '+(i<9?'0':'')+(i+1)+'  <b>'+esc(u.name)+'</b>'+(hasSess()&&u.name===SESS.username?' <span class="g">(我)</span>':'')+'  ·  '+by+' <b>'+val+'</b> · LV'+(u.lv||1)+' · '+esc(u.title||'')+(u.is_admin?' · 管理员':''));
+ }
+ lo('====================================','acc');
+});
+}
+function checkinCmd(arg){
+if(!hasSess()){lo('需要登录后才能签到：输入 <b>login</b>','bad');return}
+var a=String(arg||'').trim().toLowerCase();
+if(a==='status'||a==='信息'){api('/checkin_status',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取失败'),'bad');return}
+ lo('签到状态：'+(j.done?'<span class="g">今日已签到</span>':'<span class="k">今日未签到</span>')+' · 连签 '+(j.streak||0)+' 天 · 累计 '+(j.total||0)+' 天 · 徽章 '+esc(j.badge||'--')+' · 积分 '+(j.pts||0)+' · 因果 '+(j.karma||0)+' · 经验 '+(j.exp||0));
+});return}
+api('/checkin',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'签到失败'),'bad');return}
+ if(j.done){lo('今日已签到 · 连签 '+(j.streak||0)+' 天 · 累计 '+(j.total||0)+' 天','warn');
+  api('/checkin_status',{},function(k){if(k&&k.ok)lo('当前积分 '+(k.pts||0)+' · 因果 '+(k.karma||0)+' · 经验 '+(k.exp||0),'dim')});return}
+ if(SESS&&j.pts!=null)SESS.pts=j.pts;
+ lo('<span class="g">[OK]</span> 签到成功 · 连签 '+(j.streak||0)+' 天 · 累计 '+(j.total||0)+' 天 · 徽章 '+esc(j.badge||'--')+' · 积分 '+(j.pts!=null?j.pts:SESS.pts)+' · 因果 '+(j.karma!=null?j.karma:'--'),'ok');
+});
+}
+function notifyCmd(arg){
+if(!hasSess()){lo('需要登录社区账号：输入 <b>login</b>','bad');return}
+var a=String(arg||'').trim();
+if(a==='read'||a==='已读'){readCmd('');return}
+if(a.indexOf('read ')===0){readCmd(a.slice(5).trim());return}
+api('/notify_get',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取失败'),'bad');return}
+ var list=j.list||[];
+ lo('========== 通知中心 · 未读 '+j.unread+' · 私信未读 '+(j.pm_unread||0)+' ==========','acc');
+ if(!list.length)lo('  （暂无通知）','dim');
+ for(var i=0;i<Math.min(list.length,12);i++){var n=list[i];
+  lo('  ['+esc(n.id)+'] '+(n.read?'<span class="dim">已读</span>':'<span class="k">未读</span>')+' · '+esc(n.type||'通知')+' · 来自 <b>'+esc(n.from||'系统')+'</b> · '+esc(snippet(n.text||'',48))+' · '+esc(snippet(n.time||'',16)));
+ }
+ if(j.notices&&j.notices.length){lo('最新公告：','dim');for(var k=0;k<j.notices.length;k++)lo('  ['+esc(j.notices[k].id)+'] '+esc(snippet(j.notices[k].text||'',56))+' · '+esc(j.notices[k].author||''))}
+ lo('提示：<b>read [ID]</b> 标记已读（省略 ID = 全部已读）；<b>inbox</b> 查看私信','dim');
+ lo('==================================================','acc');
+});
+}
+function readCmd(arg){
+if(!hasSess()){lo('需要登录社区账号：输入 <b>login</b>','bad');return}
+var id=String(arg||'').trim();
+api('/notify_read',id?{id:id}:{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'标记失败'),'bad');return}
+ lo('<span class="g">[OK]</span> '+(id?('通知 #'+esc(id)+' 已标记已读'):'全部通知已标记已读'),'ok');
+});
+}
+function pmList(){
+api('/pm_conv',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取私信失败'),'bad');return}
+ var list=j.list||[];
+ lo('========== 私信会话 · '+list.length+' 位 ==========','acc');
+ if(!list.length)lo('  （暂无私信）','dim');
+ for(var i=0;i<Math.min(list.length,12);i++){var x=list[i];
+  lo('  <b>'+esc(x.peer)+'</b> · '+esc(snippet(x.last||'[图片]',40))+' · '+esc(snippet(x.time||'',16))+(x.unread?(' · <span class="k">未读 '+x.unread+'</span>'):''));
+ }
+ lo('输入 <b>inbox &lt;用户&gt;</b> 查看对话；<b>pm &lt;用户&gt; &lt;内容&gt;</b> 发送','dim');
+ lo('==================================================','acc');
+});
+}
+function pmThread(peer){
+api('/pm_thread',{peer:peer},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取对话失败'),'bad');return}
+ var list=j.list||[];
+ lo('========== 私信 · '+esc(peer)+'（'+list.length+' 条）==========','acc');
+ if(!list.length)lo('  （暂无消息）','dim');
+ for(var i=0;i<list.length;i++){var x=list[i];
+  lo('  ['+esc(snippet(x.time||'',16))+'] <b>'+esc(x.from)+'</b> → '+esc(x.to)+'：'+esc(snippet(x.msg||'[图片]',70)));
+ }
+ lo('回复：<b>pm '+esc(peer)+' 内容</b>','dim');
+ lo('==================================================','acc');
+});
+}
+function pmCmd(arg){
+var t=String(arg||'').trim();
+if(!t){pmList();return}
+var sp=t.indexOf(' ');
+if(sp<0){pmThread(t);return}
+var peer=t.slice(0,sp),msg=t.slice(sp+1).trim();
+if(!msg){pmThread(peer);return}
+if(!hasSess()){lo('需要登录社区账号：输入 <b>login</b>','bad');return}
+api('/pm_send',{to:peer,msg:msg},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'发送失败'),'bad');return}
+ lo('<span class="g">[OK]</span> 私信已发送给 <b>'+esc(peer)+'</b>','ok');
+});
+}
+function inboxCmd(arg){
+if(!hasSess()){lo('需要登录社区账号：输入 <b>login</b>','bad');return}
+var t=String(arg||'').trim();
+if(!t)pmList();else pmThread(t);
+}
+function guestsCmd(arg){
+api('/guests',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取留言墙失败'),'bad');return}
+ var all=j.list||[],mode='latest',kw='',page=1,id=0;
+ var t=String(arg||'').trim();
+ if(t){
+  var parts=t.split(/\s+/);
+  if(/^#?\d+$/.test(t)){id=parseInt(t.replace('#',''),10)}
+  else if(t==='hot'||t==='热门'){mode='hot'}
+  else if((parts[0]==='page'||parts[0]==='p')&&/^\d+$/.test(parts[1]||'')){page=Math.max(1,parseInt(parts[1],10))}
+  else kw=t;
+ }
+ if(id){
+  var one=null;for(var q=0;q<all.length;q++)if(+all[q].id===id){one=all[q];break}
+  if(!one){lo('留言 #'+esc(id)+' 不存在或已隐藏','bad');return}
+  lo('========== 留言 #'+esc(one.id)+' ==========','acc');
+  lo('作者：<b>'+esc(one.user||one.name||'?')+'</b> · '+esc(one.time||'')+(one.reply_to?' · 回复 #'+esc(one.reply_to):''));
+  lo('内容：'+esc(one.text||''));
+  if(one.image)lo('附件：图片 '+esc(snippet(one.image,40)),'dim');
+  lo('点赞 '+((one.likes||[]).length)+' · 共鸣 '+((one.reson||[]).length)+' · 举报 '+((one.reporters||[]).length));
+  lo('操作：<b>like '+esc(one.id)+'</b> · <b>reson '+esc(one.id)+'</b> · <b>report '+esc(one.id)+'</b> · <b>delguest '+esc(one.id)+' confirm</b>','dim');
+  lo('==================================================','acc');return;
+ }
+ var list=all.slice();
+ if(kw){var k=kw.toLowerCase();list=list.filter(function(x){return String(x.text||'').toLowerCase().indexOf(k)>=0||String(x.user||x.name||'').toLowerCase().indexOf(k)>=0})}
+ else if(mode==='hot'){list.sort(function(a,b){return (((b.likes||[]).length*2+(b.reson||[]).length)-((a.likes||[]).length*2+(a.reson||[]).length))})}
+ else{list.sort(function(a,b){return (+b.id||0)-(+a.id||0)})}
+ var size=10,total=list.length,pages=Math.max(1,Math.ceil(total/size));if(page>pages)page=pages;
+ lo('========== 留言墙 · '+(mode==='hot'?'热门':(kw?('搜索「'+esc(kw)+'」'):'最新'))+' · 共 '+total+' 条 ==========','acc');
+ if(!list.length)lo('  （没有匹配的留言）','dim');
+ var st=(page-1)*size,en=Math.min(total,st+size);
+ for(var i=st;i<en;i++){var x=list[i];
+  lo('  <b>#'+esc(x.id)+'</b> · <b>'+esc(x.user||x.name||'?')+'</b> · '+esc(snippet(x.text,46))+' · 赞 '+((x.likes||[]).length)+' · 共鸣 '+((x.reson||[]).length)+' · '+esc(snippet(x.time||'',16))+(x.image?' [图]':'')+(x.reply_to?' ↳#'+esc(x.reply_to):''));
+ }
+ if(pages>1)lo('  第 '+page+'/'+pages+' 页 · 输入 <b>guests page '+(page<pages?page+1:1)+'</b> 翻页','dim');
+ var admN=Array.isArray(j.admins)?j.admins.length:(j.admins||0);
+ lo('在线 '+(j.online||0)+' · 管理员 '+admN+' · <b>guests #ID</b> 详情 · <b>say 内容</b> 留言 · <b>report/like/reson ID</b> 互动','dim');
+ lo('==================================================','acc');
+});
+}
+function sayCmd(text){
+if(!hasSess()){lo('需要登录后才能留言：输入 <b>login</b>','bad');return}
+if(!text){lo('用法：say &lt;留言内容&gt;','warn');return}
+api('/guest_add',{text:text},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'留言失败'),'bad');return}
+ lo('<span class="g">[OK]</span> 留言已发布'+(j.id?(' · #'+esc(j.id)):'')+(j.exp?(' · 经验 +'+j.exp):'')+' · 输入 <b>guests</b> 查看','ok');
+});
+}
+function guestAct(ep,id,label){
+if(!hasSess()){lo('需要登录后才能'+label+'：输入 <b>login</b>','bad');return}
+if(!id){lo('用法：'+ep.replace('/guest_','')+' &lt;留言ID&gt;','warn');return}
+api(ep,{id:id},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||(label+'失败')),'bad');return}
+ if(ep==='/guest_like')lo('<span class="g">[OK]</span> '+(j.liked===false?'已取消点赞':'已点赞')+' · 留言 #'+esc(id)+(j.n!=null?' · 共 '+j.n+' 赞':''),'ok');
+ else if(ep==='/guest_resonate')lo('<span class="g">[OK]</span> 共鸣状态已更新 · 留言 #'+esc(id)+(j.n!=null?' · 共鸣 '+j.n:''),'ok');
+ else lo('<span class="g">[OK]</span> '+esc(j.msg||(label+'成功'))+(j.n?(' · 已举报 '+j.n+' 次'):'')+(j.hidden?' · 已自动隐藏':'')+(j.del?' · 已删除':''),'ok');
+});
+}
+function delguestCmd(id,cfm){
+if(!id){lo('用法：delguest &lt;留言ID&gt; [confirm]','warn');return}
+if(!hasSess()){lo('需要登录后操作：输入 <b>login</b>','bad');return}
+if(!cfm){confirmOrAsk('delguest',id,'删除留言 #'+id,function(){delguestCmd(id,true)});return}
+var pc=PEND_CONFIRM;
+if(!pc||pc.cmd!=='delguest'||pc.target!==id||pc.until<=Date.now()){lo('确认已过期或不匹配，请先输入 <b>delguest '+esc(id)+'</b>','warn');return}
+PEND_CONFIRM=null;
+api('/guest_del',{id:id},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'删除留言失败'),'bad');return}
+ lo('<span class="g">[OK]</span> 留言 #'+esc(id)+' 已删除','ok');
+});
+}
+function confirmOrAsk(cmd,target,desc,exec){
+var pc=PEND_CONFIRM;
+if(pc&&pc.cmd===cmd&&pc.target===target&&pc.until>Date.now()){PEND_CONFIRM=null;exec();return}
+PEND_CONFIRM={cmd:cmd,target:target,until:Date.now()+30000};
+lo('<span class="k">[确认]</span> '+desc+' · 30 秒内再次输入 <b>'+cmd+' '+esc(target)+' confirm</b> 执行；输入 <b>cancel</b> 取消','warn');
+}
+function noticeListCmd(){
+api('/notice_get',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取公告失败'),'bad');return}
+ var list=j.list||[];
+ lo('========== 社区公告 · '+list.length+' 条 ==========','acc');
+ if(!list.length)lo('  （暂无公告）','dim');
+ for(var i=0;i<Math.min(list.length,12);i++){var n=list[i];
+  lo('  ['+esc(n.id)+'] <b>'+esc(snippet(n.text||'',80))+'</b> · 发布 '+esc(n.author||'系统')+' · '+esc(snippet(n.time||'',16)));
+ }
+ lo('管理员：<b>announce 内容</b> 发布 · <b>noticedel ID confirm</b> 删除','dim');
+ lo('==============================================','acc');
+});
+}
+function announceCmd(text){
+if(!hasSess()||!SESS.is_admin){lo('需要社区管理员权限（当前：'+esc(permLabel())+'）','bad');return}
+if(!text){lo('用法：announce &lt;公告内容&gt;','warn');return}
+if(text.length>120){lo('公告最长 120 字（当前 '+text.length+' 字）','warn');return}
+api('/notice_add',{text:text},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'发布失败'),'bad');return}
+ lo('<span class="g">[OK]</span> '+esc(j.msg||'公告已发布'),'ok');
+});
+}
+function noticeDel(id,cfm){
+if(!id){lo('用法：noticedel &lt;公告ID&gt; [confirm]','warn');return}
+if(!hasSess()||!SESS.is_admin){lo('需要社区管理员权限（当前：'+esc(permLabel())+'）','bad');return}
+if(!cfm){confirmOrAsk('noticedel',id,'删除公告 #'+id,function(){noticeDel(id,true)});return}
+var pc=PEND_CONFIRM;
+if(!pc||pc.cmd!=='noticedel'||pc.target!==id||pc.until<=Date.now()){lo('确认已过期或不匹配，请先输入 <b>noticedel '+esc(id)+'</b>','warn');return}
+PEND_CONFIRM=null;
+api('/notice_del',{id:id},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'删除失败'),'bad');return}
+ lo('<span class="g">[OK]</span> 公告 #'+esc(id)+' 已删除','ok');
+});
+}
+function usersCmd(arg,onlyAdmins){
+if(!hasSess()){lo('需要登录管理员账号：输入 <b>login</b>','bad');return}
+if(!SESS.is_admin){lo('需要管理员权限（当前：'+esc(permLabel())+'）','bad');return}
+api('/admin_users',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取失败'),'bad');return}
+ var list=(j.list||[]).slice();
+ if(onlyAdmins)list=list.filter(function(a){return a.is_admin});
+ var page=1,kw='',t=String(arg||'').trim();
+ if(t){if(/^\d+$/.test(t))page=parseInt(t,10)||1;else{kw=t.toLowerCase();list=list.filter(function(a){return String(a.name||'').toLowerCase().indexOf(kw)>=0})}}
+ var size=15,pages=Math.max(1,Math.ceil(list.length/size));page=Math.min(Math.max(1,page),pages);
+ lo('========== '+(onlyAdmins?'管理员列表':'账号数据库')+' · '+list.length+' 个 =========='+(kw?(' · 关键词「'+esc(kw)+'」'):''),'acc');
+ if(!list.length)lo('  （没有匹配账号）','dim');
+ var st=(page-1)*size,en=Math.min(list.length,st+size);
+ for(var i=st;i<en;i++){var a=list[i];
+  lo('  '+((i<9?'0':'')+(i+1))+'  <b>'+esc(a.name)+'</b>  ·  '+(a.is_root?'<span class="g">站长</span>':(a.is_admin?'<span class="g">管理员</span>':'普通用户'))+'  ·  '+(a.banned?'<span class="r">已封禁</span>':'正常')+'  ·  '+(a.online?'<span class="g">● 在线</span>':'离线')+'  ·  注册 '+esc(snippet(a.reg||'--',10))+'  ·  最近登录 '+esc(snippet(a.last_login||'--',16)));
+ }
+ if(pages>1)lo('  第 '+page+'/'+pages+' 页 · 输入 <b>accounts '+(page<pages?page+1:1)+'</b> 翻页；<b>accounts 关键词</b> 搜索','dim');
+ lo('  已脱敏：不显示密码与 IP；完整资料请到管理后台查看','dim');
+ lo('==================================================','acc');
+});
+}
+function adminAuth(u,p){
+if(!u){
+ if(hasSess()){
+  if(SESS.is_admin)lo('当前管理员：<b>'+esc(SESS.username)+'</b>'+(SESS.is_root?'（站长）':'')+' · 输入 <b>accounts</b> 管理账号，<b>grant/revoke</b> 调整权限','dim');
+  else lo('当前账号 '+esc(SESS.username)+' 不是管理员 · 请用 <b>login</b> 切换管理员账号','warn');
+ } else lo('用法：admin &lt;账号&gt; &lt;密码&gt;（建议直接用 <b>login</b> 登录社区管理员账号，避免在历史中留下密码）','warn');
+ return;
+}
+if(!p){lo('请使用 <b>login</b> 交互登录管理员账号（自动复用社区 token）','warn');return}
+lo('正在验证管理员身份 ...','dim');
+doLogin(u,p,function(ok0){
+ if(!ok0)return;
+ if(!SESS.is_admin)lo('登录成功，但该账号不是管理员','warn');
+ else lo('管理员身份已就绪 · 输入 <b>accounts</b> 查看账号（已脱敏），<b>grant/revoke</b> 调整管理员','dim');
+});
+}
+function grantCmd(act,tgt,cfm){
+if(!tgt){lo('用法：'+act+' &lt;账号&gt; [confirm]','warn');return}
+if(!hasSess()||!SESS.is_admin){lo('需要 root 社区账号登录：输入 <b>login</b>','bad');return}
+if(!cfm){confirmOrAsk(act,tgt,'将'+(act==='grant'?'授予':'取消')+' <b>'+esc(tgt)+'</b> 的管理员权限',function(){grantCmd(act,tgt,true)});return}
+var pc=PEND_CONFIRM;
+if(!pc||pc.cmd!==act||pc.target!==tgt||pc.until<=Date.now()){lo('确认已过期或不匹配，请先输入 <b>'+act+' '+esc(tgt)+'</b>','warn');return}
+PEND_CONFIRM=null;
+api('/admin_set_admin',{target:tgt,admin:act==='grant'},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'操作失败'),'bad');return}
+ lo('<span class="g">[OK]</span> '+esc(j.msg||'已更新管理员状态'),'ok');
+});
+}
+function printSummary(s,detailed){
+lo('========== 社区运行概览 ==========','acc');
+lo('用户 <b>'+s.users+'</b>（管理员 '+s.admins+' · 在线 '+s.online+'） · 今日访问 <b>'+s.todayVisits+'</b> · 累计访问 '+s.visits);
+lo('留言墙 <b>'+s.guests+'</b>（今日 +'+s.todayGuests+'） · 论坛帖 <b>'+s.posts+'</b>（今日 +'+s.todayPosts+' · 评论 '+s.comments+'）');
+lo('论战 <b>'+s.debates+'</b>（进行中 '+s.activeDebates+'） · 公告 '+s.notices+' · 私信 '+s.pms);
+if(detailed)lo('数据同步：'+esc(s.time||'--'));
+lo('提示：<b>guests</b> 留言墙 · <b>board</b> 论坛 · <b>debate</b> 论战 · <b>dashboard</b> 管理概览','dim');
+lo('==================================','acc');
+}
+function statsCmd(){
+api('/community_dashboard',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'获取失败'),'bad');return}
+ printSummary(j.summary||{},false);
+ if(j.notices&&j.notices.length){lo('最新公告：','dim');for(var i=0;i<j.notices.length;i++){var n=j.notices[i];lo('  ['+esc(n.id)+'] '+esc(snippet(n.text||'',60))+' · '+esc(n.author||'')+' · '+esc(snippet(n.time||'',16)))}}
+});
+}
+function dashboardCmd(){
+if(!hasSess()){lo('需要管理员登录：输入 <b>login</b> 登录社区管理员账号','bad');return}
+api('/community_dashboard',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'获取失败'),'bad');return}
+ if(!j.admin){lo('需要社区管理员权限（当前：'+esc(permLabel())+'）','bad');return}
+ printSummary(j.summary||{},true);
+ if(j.me)lo('我的状态：未读通知 '+j.me.unread+' · 未读私信 '+j.me.pmUnread+' · 连续签到 '+(j.me.streak||0)+' 天 · 积分 '+j.me.pts);
+ var a=j.admin;
+ if(a.topUsers&&a.topUsers.length){lo('近 7 天活跃用户：','dim');for(var i=0;i<a.topUsers.length;i++)lo('  '+esc(a.topUsers[i].name)+' · '+a.topUsers[i].n+' 条留言')}
+ if(a.topGuests&&a.topGuests.length){lo('热门留言：','dim');for(var k=0;k<a.topGuests.length;k++)lo('  #'+esc(a.topGuests[k].id)+' · '+esc(a.topGuests[k].user)+' · '+esc(snippet(a.topGuests[k].text,32))+' · 赞 '+a.topGuests[k].likes)}
+ if(a.bannedUsers)lo('封禁账号：'+a.bannedUsers+' 个','warn');
+});
+}
+function visitorsCmd(arg){
+var kw=String(arg||'').trim().toLowerCase();
+api('/visitors_get',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取访客失败'),'bad');return}
+ var list=j.list||[];
+ if(kw)list=list.filter(function(x){return String(x.name||'').toLowerCase().indexOf(kw)>=0});
+ lo('========== 社区访客 · 累计 '+(j.visits||0)+' · 今日 '+(j.today||0)+' ==========','acc');
+ if(!list.length)lo('  （暂无匹配访客）','dim');
+ for(var i=0;i<Math.min(list.length,15);i++)lo('  '+(i<9?'0':'')+(i+1)+'  <b>'+esc(list[i].name)+'</b> · '+list[i].n+' 次');
+ api('/visitors_detail',{},function(k){
+  if(k&&k.ok){var fl=k.list||[];if(kw)fl=fl.filter(function(x){return String(x.name||'').toLowerCase().indexOf(kw)>=0});
+   if(fl.length){lo('最近足迹：','dim');for(var q=0;q<Math.min(fl.length,6);q++)lo('  '+esc(fl[q].name)+' · '+esc(snippet(fl[q].time||'',16))+' · '+fl[q].n+' 次')}
+  }
+  lo('==================================================','acc');
+ });
+});
+}
+function postRow(x,i){
+var au=x.shown||x.name||x.user||'?';var tags=(x.tags&&x.tags.length)?(' ['+x.tags.join(',')+']'):'';
+lo('  '+(i<9?'0':'')+(i+1)+'  <b>#'+esc(x.id)+'</b> · <b>'+esc(au)+'</b>'+(x.anon?' (匿名)':'')+' · '+esc(snippet(x.text||x.capsule||'（无正文）',58))+esc(tags)+' · 赞 '+((x.likes||[]).length)+' · 评 '+((x.comments||[]).length)+' · '+esc(snippet(x.time||'',16)));
+}
+function boardCmd(hot){
+api('/post_get',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取论坛失败'),'bad');return}
+ var list=(j.list||[]).filter(function(x){return !x.sealed});
+ if(hot)list.sort(function(a,b){return (((b.likes||[]).length*2+(b.comments||[]).length)-((a.likes||[]).length*2+(a.comments||[]).length))});
+ else list.sort(function(a,b){return String(b.time||'').localeCompare(String(a.time||''))});
+ lo('========== 守夜人论坛 · '+(hot?'热门帖':'最新帖')+' · 共 '+list.length+' 帖 ==========','acc');
+ if(!list.length)lo('  （暂无帖子）','dim');
+ for(var i=0;i<Math.min(list.length,12);i++)postRow(list[i],i);
+ lo('  <b>post #ID</b> 看详情 · <b>reply #ID 内容</b> 评论 · <b>my</b> 我的记录 · <b>forum</b> 打开论坛','dim');
+ lo('==================================================','acc');
+});
+}
+function postDetail(id){
+if(!id){lo('用法：post &lt;帖子ID&gt;','warn');return}
+api('/post_get',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取失败'),'bad');return}
+ var list=j.list||[],p0=null;for(var i=0;i<list.length;i++)if(String(list[i].id)===String(id))p0=list[i];
+ if(!p0){lo('帖子不存在','bad');return}
+ lo('========== 帖子 #'+esc(p0.id)+' ==========','acc');
+ lo('作者：<b>'+esc(p0.shown||p0.name||p0.user||'?')+'</b>'+(p0.anon?'（匿名）':'')+' · '+esc(p0.time||''));
+ if(p0.tags&&p0.tags.length)lo('标签：'+esc(p0.tags.join(' / ')));
+ lo('正文：'+esc(p0.text||p0.capsule||''));
+ if(p0.poll)lo('投票：'+esc(snippet(JSON.stringify(p0.poll),90)),'dim');
+ var cs=p0.comments||[];
+ lo('评论（'+cs.length+'）：','dim');
+ if(!cs.length)lo('  （暂无评论）','dim');
+ for(var k=0;k<Math.min(cs.length,20);k++){var c=cs[k];
+  lo('  #'+esc(c.id)+' · <b>'+esc(c.shown||c.name||c.user||'?')+'</b>'+(c.anon?' (匿名)':'')+' · '+esc(snippet(c.text,80))+' · 赞 '+((c.likes||[]).length)+' · '+esc(snippet(c.time||'',16)));
+ }
+ lo('  <b>reply '+esc(p0.id)+' 内容</b> 评论 · <b>delpost '+esc(p0.id)+' confirm</b> 删除帖子','dim');
+ lo('==================================================','acc');
+});
+}
+function replyCmd(pid,text){
+if(!hasSess()){lo('需要登录后才能评论：输入 <b>login</b>','bad');return}
+if(!pid||!text){lo('用法：reply &lt;帖子ID&gt; &lt;评论内容&gt;','warn');return}
+api('/comment_add',{pid:pid,text:text},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'评论失败'),'bad');return}
+ lo('<span class="g">[OK]</span> 评论已发布 · 帖子 #'+esc(pid),'ok');
+});
+}
+function delPost(id,cfm){
+if(!id){lo('用法：delpost &lt;帖子ID&gt; [confirm]','warn');return}
+if(!hasSess()){lo('需要登录后操作：输入 <b>login</b>','bad');return}
+if(!cfm){confirmOrAsk('delpost',id,'删除帖子 #'+id,function(){delPost(id,true)});return}
+var pc=PEND_CONFIRM;
+if(!pc||pc.cmd!=='delpost'||pc.target!==id||pc.until<=Date.now()){lo('确认已过期或不匹配，请先输入 <b>delpost '+esc(id)+'</b>','warn');return}
+PEND_CONFIRM=null;
+api('/post_del',{id:id},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'删除帖子失败'),'bad');return}
+ lo('<span class="g">[OK]</span> 帖子 #'+esc(id)+' 已删除','ok');
+});
+}
+function myCmd(){
+if(!hasSess()){lo('需要登录后才能查看我的社区记录：输入 <b>login</b>','bad');return}
+api('/post_get',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取失败'),'bad');return}
+ var ps=j.list||[],mine=[],cs=[];
+ for(var i=0;i<ps.length;i++){var x=ps[i];if(x.user===SESS.username)mine.push(x);var cl=x.comments||[];for(var k=0;k<cl.length;k++)if(cl[k].user===SESS.username)cs.push({post:x.id,c:cl[k]})}
+ lo('========== 我的社区记录 · '+esc(SESS.username)+' ==========','acc');
+ lo('我的帖子（'+mine.length+'）：');if(!mine.length)lo('  （暂无）','dim');for(var a=0;a<Math.min(mine.length,8);a++)postRow(mine[a],a);
+ lo('我的评论（'+cs.length+'）：');if(!cs.length)lo('  （暂无）','dim');for(var b=0;b<Math.min(cs.length,8);b++){var cc=cs[b].c;lo('  帖 #'+esc(cs[b].post)+' · '+esc(snippet(cc.text,60))+' · '+esc(snippet(cc.time||'',16)))}
+ api('/notify_get',{},function(k){if(k&&k.ok)lo('未读通知 '+k.unread+' · 未读私信 '+(k.pm_unread||0)+'（notify / inbox 查看）','dim')});
+ lo('==================================================','acc');
+});
+}
+function debateCmd(arg){
+var sort=((String(arg||'').trim().toLowerCase()==='hot'||arg==='热门')?'hot':'');
+api('/debate_list',{limit:10,sort:sort},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取论战失败'),'bad');return}
+ var list=(j.posts||[]).slice();
+ if(sort==='hot')list.sort(function(a,b){return ((b.market&&b.market.bet_count)||0)-((a.market&&a.market.bet_count)||0)});
+ lo('========== 论战 · '+(sort?'热门':'最新')+' · 共 '+(j.total!=null?j.total:list.length)+' 场 ==========','acc');
+ if(!list.length)lo('  （暂无论战帖）','dim');
+ for(var i=0;i<Math.min(list.length,8);i++){var d=list[i];var wn=d.winner||'';var st=d.settled?('已结算'+(wn?(' · 胜者 '+(wn==='host'?'正方':(wn==='challenger'?'反方':(wn==='draw'?'平局':'作废')))):'')):(wn?(wn==='void'?'无效':('已判 '+(wn==='host'?'正方':(wn==='challenger'?'反方':wn)))):'进行中');
+  lo('  '+(i<9?'0':'')+(i+1)+'  <b>'+esc(d.char||'?')+'</b> vs <b>'+esc(d.target||'?')+'</b> · 发起 '+esc(d.host||'?')+' · '+esc(st)+' · 论据 '+((d.args||[]).length)+' · 押注 '+((d.market&&d.market.bet_count)||0)+' 笔 · '+esc(snippet(d.time||'',16)));
+ }
+ lo('  <b>opendebate</b> 打开论战页面参与 · <b>debate hot</b> 查看热门盘','dim');
+ lo('==================================================','acc');
+});
+}
+function achievementsCmd(){
+api('/achievements',{},function(j){
+ if(!j||!j.ok){lo('<span class="r">[X]</span> '+esc((j&&j.msg)||'读取成就失败'),'bad');return}
+ var items=j.items||[],mine=(hasSess()&&PROFILE&&Array.isArray(PROFILE.ach))?PROFILE.ach:[];
+ lo('========== 成就系统 · 共 '+(j.total||items.length)+' 项 ==========','acc');
+ if(hasSess()){
+  lo('已解锁 <b>'+mine.length+'</b> 项'+(mine.length?('：'+esc(mine.join(' / '))):'')+' · 输入 <b>profile</b> 查看完整档案');
+  var term=[];for(var i=0;i<items.length;i++){var nm=items[i].n;if(nm==='机密终端'||nm==='三重验证'||nm==='终端管理员'||nm==='秘技解锁')term.push(nm+(mine.indexOf(nm)>=0?' <span class="g">✓</span>':' <span class="dim">未解锁</span>'))}
+  lo('终端联动成就：'+term.join(' · '));
+ } else lo('登录后可查看已解锁成就：输入 <b>login</b>','dim');
+ lo('全部成就：'+esc(items.map(function(x){return x.n}).join(' · ')),'dim');
+ lo('==================================================','acc');
+});
+}
+function statusCmd(){
+lo('========== 终端状态 ==========','acc');
+lo('终端版本：v3.1 社区联动 · 来源：'+esc(FROM||'直接访问')+' · 当前权限：<b>'+esc(permLabel())+'</b>');
+lo('云端基址：'+(ABASE?esc(ABASE):'未设置')+' · 本地授权：'+(TS?'三重验证已通过':'未通过')+(TLV===9999?' · LV9999 秘技':''));
+if(hasSess())lo('社区账号：<b>'+esc(SESS.username)+'</b>'+(SESS.is_root?' · 站长':(SESS.is_admin?' · 管理员':' · 普通用户'))+' · 最近校验：'+esc(LAST_TOKEN_STATE&&LAST_TOKEN_STATE.expires_in!=null?('有效，剩余 '+Math.round(LAST_TOKEN_STATE.expires_in/60)+' 分钟'):'已缓存'));
+else lo('社区账号：未登录（login 登录）');
+lo('--------------------------------','dim');
+probeCloud(true).then(function(){lo('================================','acc')});
+}
+function historyCmd(arg){
+var a=String(arg||'').trim().toLowerCase();
+if(a==='clear'||a==='清空'){HIST=[];hi=0;saveHist();lo('历史记录已清空','dim');return}
+lo('最近命令（'+Math.min(HIST.length,20)+'/'+HIST.length+'）：','dim');
+if(!HIST.length)lo('  （暂无历史）','dim');
+for(var i=Math.max(0,HIST.length-20);i<HIST.length;i++)lo('  '+(i+1)+'  '+esc(HIST[i]));
+}
+
+var HIST=[],hi=0;
+function loadHist(){try{var a=JSON.parse(localStorage.getItem('wtz_term_hist')||'[]');if(Array.isArray(a))return a.filter(function(x){return typeof x==='string'}).slice(-80)}catch(e){}return[]}
+function saveHist(){try{localStorage.setItem('wtz_term_hist',JSON.stringify(HIST.slice(-80)))}catch(e){}}
+HIST=loadHist();hi=HIST.length;
+function pushHist(s){if(!s||!s.trim())return;if(HIST.length&&HIST[HIST.length-1]===s){hi=HIST.length;return}HIST.push(s);if(HIST.length>80)HIST=HIST.slice(-80);hi=HIST.length;saveHist()}
+function isSensitive(raw){
+var s=String(raw||'').trim().toLowerCase();
+if(/^(login|admin)\s+\S+(\s+.*)?$/.test(s))return true;
+if(/^(pm|say|announce|reply)\s+/.test(s))return true;
+return false;
+}
+
 function run(c){
 var t=c.trim(),m=t.toLowerCase();
-if(m.indexOf('admin ')==0){var a1=t.split(/\s+/);adminAuth(a1[1],a1[2]);return}
-if(m.indexOf('grant ')==0){setAdmin(t.split(/\s+/)[1],true);return}
-if(m.indexOf('revoke ')==0){setAdmin(t.split(/\s+/)[1],false);return}
-if(m.indexOf('base ')==0){var a2=t.split(/\s+/),b2=a2[1]||'';if(!b2){lo('当前云端基址：'+(ABASE||'未设置')+'（用法：base &lt;url&gt;）');return}setBase(b2);lo('<span class="g">[OK]</span> 云端基址已设为 <b>'+esc(ABASE)+'</b>','ok');return}
-if(m==='base'||m==='cloud.txt'||m==='sync'){baseFetch();return}
+if(m.indexOf('base ')==0){
+ var b=t.slice(5).trim();
+ if(!b){doSync();return}
+ if(b==='reset'||b==='refresh'||b==='auto'){doSync();return}
+ if(!/^https?:\/\//i.test(b)){lo('基址需以 http:// 或 https:// 开头','bad');return}
+ setBase(b);lo('<span class="g">[OK]</span> 云端基址已设为 <b>'+esc(ABASE)+'</b>','ok');setDbTag(false);probeCloud(true);return;
+}
+if(m==='base'||m==='cloud.txt'||m==='sync'){doSync();return}
+if(m.indexOf('login')===0){
+ if(m==='login'){startLogin();return}
+ if(m.indexOf('login ')===0){
+  var lp=t.slice(6).trim();
+  if(lp==='status'||lp==='who'){whoami();return}
+  var lparts=lp.split(/\s+/);
+  if(lparts.length<2){askPass(lparts[0]);return}
+  doLogin(lparts[0],lparts.slice(1).join(' '));return;
+ }
+}
+if(m==='logout'||m==='退出登录'){logoutCmd();return}
+if(m==='whoami'||m==='session'||m==='id'){whoami();return}
+if(m.indexOf('admin')===0){
+ if(m==='admin'){adminAuth();return}
+ if(m.indexOf('admin ')===0){
+  var aa=t.slice(6).trim().split(/\s+/),au=aa[0]||'',ap=aa.slice(1).join(' ');
+  adminAuth(au,ap);return;
+ }
+}
 if(V){
-if(m===''){V=0;lo('验证已取消','dim');return}
-if(V===1){if(m==='cyrene'){V=2;lo('<span class="g">[OK]</span> 密钥通过','ok');lo('第 2 层 · 时间密钥？ （输入 6 位，空行取消）','warn')}else{lo('<span class="r">[X]</span> 密钥错误','bad');lo('第 1 层 · 密钥？','warn')}return}
-if(V===2){if(m===k2()){V=0;try{sessionStorage.setItem('wzKey','3')}catch(e){}lo('<span class="g">[OK]</span> 时间密钥通过 · 双重验证完成 · 授权已建立','ok');lo('欢迎回来，wtz。','acc')}else{lo('<span class="r">[X]</span> 时间密钥错误','bad');lo('第 2 层 · 时间密钥？','warn')}return}
+ if(m==='key2'||m==='timekey'||m==='time'){key2c();return}
+ if(m.indexOf('decode ')==0){decodeCmd(t.slice(7));return}
+ verifyHandle(m);return;
 }
-
+if(m==='cancel'||m==='取消'){if(PEND_CONFIRM){PEND_CONFIRM=null;lo('已取消待确认操作','dim')}else lo('当前没有待确认操作','dim');return}
+if(m.indexOf('grant ')===0||m.indexOf('revoke ')===0){
+ var gp=t.split(/\s+/);grantCmd(gp[0].toLowerCase(),gp[1]||'',((gp[2]||'').toLowerCase()==='confirm'||(gp[2]||'').toLowerCase()==='--yes'));return;
+}
+if(m.indexOf('delguest ')==0){var dp=t.slice(9).trim().split(/\s+/);delguestCmd(dp[0]||'',((dp[1]||'').toLowerCase()==='confirm'));return}
+if(m.indexOf('delpost ')==0){var dpp=t.slice(8).trim().split(/\s+/);delPost(dpp[0]||'',((dpp[1]||'').toLowerCase()==='confirm'));return}
+if(m.indexOf('noticedel ')==0||m.indexOf('notice del ')==0){
+ var nt=t.replace(/^notice\s+del\s+/i,'').replace(/^noticedel\s+/i,'').trim().split(/\s+/);
+ noticeDel(nt[0]||'',((nt[1]||'').toLowerCase()==='confirm'));return;
+}
+if(m.indexOf('notice add ')==0||m.indexOf('announce ')==0){
+ var at=t.replace(/^notice\s+add\s+/i,'').replace(/^announce\s+/i,'').trim();
+ announceCmd(at);return;
+}
+if(m.indexOf('reply ')==0){
+ var rp=t.slice(6).trim(),sp=rp.indexOf(' ');
+ if(sp<0){lo('用法：reply &lt;帖子ID&gt; &lt;评论内容&gt;','warn');return}
+ replyCmd(rp.slice(0,sp),rp.slice(sp+1).trim());return;
+}
+if(m.indexOf('pm ')==0){pmCmd(t.slice(3).trim());return}
+if(m.indexOf('profile ')==0){profileCmd(t.slice(8).trim());return}
+if(m.indexOf('rank ')==0){rankCmd(t.slice(5));return}
+if(m.indexOf('guests ')==0){guestsCmd(t.slice(7));return}
+if(m.indexOf('say ')==0||m.indexOf('guestbook ')==0){sayCmd(t.replace(/^say\s+|^guestbook\s+/i,''));return}
+if(m.indexOf('report ')==0){guestAct('/guest_report',t.split(/\s+/)[1]||'','举报');return}
+if(m.indexOf('like ')==0||m.indexOf('likeguest ')==0){guestAct('/guest_like',t.split(/\s+/)[1]||'','点赞');return}
+if(m.indexOf('reson ')==0||m.indexOf('resonate ')==0){guestAct('/guest_resonate',t.split(/\s+/)[1]||'','共鸣');return}
+if(m.indexOf('checkin ')==0||m.indexOf('sign ')==0){checkinCmd(t.replace(/^(checkin|sign)\s+/i,''));return}
+if(m.indexOf('notify ')==0){notifyCmd(t.slice(7));return}
+if(m.indexOf('read ')==0){readCmd(t.slice(5));return}
+if(m.indexOf('inbox ')==0){inboxCmd(t.slice(6));return}
+if(m.indexOf('post ')==0){postDetail(t.slice(5).trim());return}
+if(m.indexOf('decode ')==0){decodeCmd(t.slice(7));return}
+if(m.indexOf('encode ')==0){encodeCmd(t.slice(7));return}
+if(m.indexOf('secret ')==0){secretCmd(t.slice(7));return}
+if(m.indexOf('open ')==0||m.indexOf('go ')==0){openPage(t.replace(/^(open|go)\s+/i,''));return}
+if(m.indexOf('history ')==0){historyCmd(t.slice(8));return}
 switch(m){
-case'help':case'?':help();break;
-case'accounts':case'users':case'账号':case'玩家':accounts();break;
-case'keys':case'db':case'数据库':keys();break;
-case'key1':key1();break;
-case'key2':case'timekey':case'time':key2c();break;
-
-case'perm':case'权限':perm();break;
-case'secret':case'9999':case'秘技':secret();break;
-case'whoami':whoami();break;
-case'verify':verify();break;
-case'garden':case'花园':case'植物':gardenData();break;
-case'forge':case'锻造':case'武器':forgeData();break;
-	case'cloud':case'visitors':case'访客':case'visitor':JB2.cloudCmd();break;
-case'clear':case'cls':cls();break;
-case'lock':sessionStorage.removeItem('wzKey');location.href='../index.html';break;
-case'exit':case'back':case'返回':location.href='../index.html';break;
-default:lo('无法识别的命令："'+c.trim()+'" 输入 <b>help</b> 查看命令列表','bad')}
+ case 'help':case '?':help();break;
+ case 'accounts':case 'users':case '账号':case '玩家':usersCmd('',false);break;
+ case 'admins':case '管理员列表':usersCmd('',true);break;
+ case 'keys':case 'db':case '数据库':keys();break;
+ case 'key1':key1();break;
+ case 'key2':case 'timekey':case 'time':key2c();break;
+ case 'perm':case '权限':perm();break;
+ case 'secret':case '9999':case '秘技':secretCmd('');break;
+ case 'verify':verify();break;
+ case 'garden':case '花园':case '植物':gardenData();break;
+ case 'forge':case '锻造':case '武器':forgeData();break;
+ case 'cloud':JB2.cloudCmd();break;
+ case 'visitors':case '访客':case 'visitor':visitorsCmd('');break;
+ case 'status':statusCmd();break;
+ case 'stats':case '数据':statsCmd();break;
+ case 'dashboard':case '管理概览':dashboardCmd();break;
+ case 'profile':case '档案':profileCmd('');break;
+ case 'rank':case '排行':case 'top':rankCmd('');break;
+ case 'checkin':case 'sign':case '签到':checkinCmd('');break;
+ case 'notify':case '通知':notifyCmd('');break;
+ case 'read':readCmd('');break;
+ case 'pm':case '私信':pmCmd('');break;
+ case 'inbox':case '收件箱':inboxCmd('');break;
+ case 'guests':case '留言墙':guestsCmd('');break;
+ case 'board':case '论坛':boardCmd(false);break;
+ case 'hot':case '热门':boardCmd(true);break;
+ case 'debate':case '论战':debateCmd('');break;
+ case 'opendebate':openPage('debate');break;
+ case 'my':case '我的':myCmd();break;
+ case 'notice':case 'notices':case '公告':noticeListCmd();break;
+ case 'achievements':case 'ach':case '成就':achievementsCmd();break;
+ case 'history':case '历史':historyCmd('');break;
+ case 'community':case '社区':openPage('community');break;
+ case 'forum':openPage('forum');break;
+ case 'guestwall':openPage('guestwall');break;
+ case 'clear':case 'cls':cls();break;
+ case 'lock':case '锁定':doLock();break;
+ case 'exit':case 'back':case '返回':goBack();break;
+ default:lo('无法识别的命令："'+esc(c.trim())+'" 输入 <b>help</b> 查看命令列表','bad');
 }
-function enter(){var v=cmdEl.value;if(!v.trim())return;HIST.push(v);hi=HIST.length;pr(v);run(v);cmdEl.value=''}
+}
+
+function enter(){
+var v=cmdEl.value;
+if(LOGIN_ST==='user'){
+ var u=v.trim();cmdEl.value='';
+ if(!u){cancelLogin();return}
+ pr(esc(u));askPass(u);return;
+}
+if(LOGIN_ST==='pass'){
+ var p=v;cmdEl.value='';
+ if(!p){cancelLogin();return}
+ pr('••••••');
+ var lu=LOGIN_USER;LOGIN_ST='';LOGIN_USER='';cmdEl.type='text';cmdEl.placeholder='输入 help 查看命令';updPrompt();
+ doLogin(lu,p);return;
+}
+if(V){pr(esc(v));cmdEl.value='';run(v);return}
+if(!v.trim())return;
+if(!isSensitive(v))pushHist(v);
+pr(esc(v));
+cmdEl.value='';
+run(v);
+}
 cmdEl.addEventListener('keydown',function(e){
 if(e.key==='Enter')enter();
 else if(e.key==='ArrowUp'){if(hi>0){hi--;cmdEl.value=HIST[hi]||''}}
 else if(e.key==='ArrowDown'){if(hi<HIST.length){hi++;cmdEl.value=HIST[hi]||''}}
-else if(e.key==='Escape'){V=0;lo('验证已取消','dim');cmdEl.value=''}});
-document.getElementById('lockBtn').addEventListener('click',function(){sessionStorage.removeItem('wzKey');location.href='../index.html'});
-document.getElementById('backIndex').addEventListener('click',function(){location.href='../index.html'});
+else if(e.key==='Escape'){
+ if(LOGIN_ST){cancelLogin();return}
+ if(V){V=0;updPrompt();lo('验证已取消','dim');return}
+ if(PEND_CONFIRM){PEND_CONFIRM=null;lo('确认已取消','dim');return}
+ cmdEl.value='';
+}
+});
+var lb=document.getElementById('lockBtn');if(lb)lb.addEventListener('click',doLock);
+var bi=document.getElementById('backIndex');if(bi)bi.addEventListener('click',function(){location.href='终端接口.html'});
+var ge=document.getElementById('guestEnter');if(ge)ge.addEventListener('click',function(){
+ document.getElementById('denied').classList.remove('on');
+ document.getElementById('term').classList.add('on');
+ boot2();
+});
 function clk(){
 var d=new Date(),f=function(n){return(n<10?'0':'')+n};
 document.getElementById('clock').textContent=f(d.getHours())+':'+f(d.getMinutes())+':'+f(d.getSeconds());
 }
 setInterval(clk,1000);clk();
+setInterval(function(){if(hasSess()&&!V&&!LOGIN_ST)checkTokenSilent()},60000);
+
 function boot2(){
-lo('PRTS SECURE TERMINAL v3.0  ·  '+new Date().toLocaleString(),'acc');
+updPrompt();
+lo('PRTS SECURE TERMINAL v3.1 · 社区联动  ·  '+new Date().toLocaleString(),'acc');
 lo('内部数据库已装载 · 全部密钥解法已索引（keys / db / 数据库）');
-lo('云端已连接 · 输入 <b>cloud</b> 查看访客名列表；<b>accounts</b> 管理账号（admin 验证）');
-lo('提示：输入 <b>help</b> 查看可用命令；方向键 ↑↓ 浏览历史');
+if(hasSess())lo('身份：<b>'+esc(identityText())+'</b> · 权限：'+esc(permLabel())+' · 社区登录态已共享');
+else if(TS||TLV===9999)lo('身份：<b>'+esc(identityText())+'</b> · 权限：'+esc(permLabel())+' · 终端本地授权');
+else lo('身份：访客只读 · 输入 <b>login</b> 登录社区账号，或到 <b>终端接口</b> 完成三重验证','dim');
+lo('提示：<b>help</b> 命令列表 · <b>stats</b> 社区概览 · <b>guests</b> 留言墙 · <b>board</b> 论坛 · <b>debate</b> 论战','dim');
 lo('');
-baseQuery();
+var wait=ABASE?Promise.resolve(true):baseFresh();
+wait.then(function(k){
+ if(!k){setDbTag(false);lo('未获取到云端地址，可输入 <b>base &lt;url&gt;</b> 手动设置','warn');return}
+ return probeCloud(true).then(function(a){
+  if(!a)return;
+  return refreshSession(true).then(function(v){
+   if(v){unlockAch('机密终端',true);if(SESS.is_admin)unlockAch('终端管理员',true)}
+   loadDashboardSummary();
+  });
+ });
+});
 cmdEl.focus();
 }
 </script>
 
 
-<div id="vbox" class="site-visitor" style="position:relative;z-index:25;text-align:center;padding:12px 10px 0;font-family:'Cascadia Mono',Consolas,'Courier New',monospace;font-size:11px;letter-spacing:.18em;color:inherit;opacity:.75">
-<span id="vlabel">GUEST // 输入访客名</span>
-<input id="vinput" maxlength="12" placeholder="你的名字" style="width:120px;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.35);color:inherit;padding:3px 8px;margin:0 8px;font-family:inherit;font-size:11px;outline:none">
-<button id="vbtn" style="border:1px solid rgba(127,127,127,.45);color:inherit;padding:3px 12px;font-family:inherit;font-size:11px;letter-spacing:.1em;cursor:pointer">确认</button>
-</div>
-<script>
-(function(){try{
-var K='prts_vn',N='prts_vc',g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
-var nm=g(K),c=(g(N)?parseInt(g(N),10):0)+1;
-try{localStorage.setItem(N,String(c))}catch(e){}
-var v=document.getElementById('vinput'),b=document.getElementById('vbtn'),l=document.getElementById('vlabel');
-function done(){l.textContent='VISITOR // '+(nm||'未命名')+' · 第'+c+'次访问本站';if(v)v.style.display='none';if(b)b.style.display='none';var bx=document.getElementById('vbox');if(bx){bx.style.cursor='pointer';bx.title='点击修改名字'}}
-if(nm){done();return}
-if(b)b.addEventListener('click',function(){var x=v?v.value.trim():'';if(!x)return;try{localStorage.setItem(K,x)}catch(e){}nm=x;done()});
-if(v)v.addEventListener('keydown',function(e){if(e.key==='Enter'&&b)b.click()});
-}catch(e){}})();
-</script>
 
-<div class="site-stat" style="position:relative;z-index:25;text-align:center;padding:16px 10px 28px;font-family:'Cascadia Mono',Consolas,'Courier New',monospace;font-size:10.5px;letter-spacing:.2em;color:inherit;opacity:.75">SITE // <span id="busuanzi_value_site_pv">0</span> VIEWS · <span id="busuanzi_value_site_uv">0</span> VISITORS</div>
-
-
-
-<script>
-(function(){
-var k='wtz_vn',kc='wtz_vc',n=localStorage.getItem(k);
-function esc(s){return s.replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
-function upd(){
-var c=localStorage.getItem(kc)||0,el=document.querySelectorAll('.site-stat');
-for(var i=0;i<el.length;i++)el[i].innerHTML='SITE // VISITOR '+(n?esc(n):'GUEST')+' · '+c+' VISITS · <span id="busuanzi_value_site_pv">0</span> VIEWS · <span id="busuanzi_value_site_uv">0</span> VISITORS';
-}
-function ask(){
-var m=document.createElement('div'),b=document.createElement('div');
-m.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(5,7,8,.78);display:flex;align-items:center;justify-content:center';
-b.style.cssText='background:#11151A;border:1px solid rgba(63,224,200,.35);padding:26px 30px;max-width:340px;width:86%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)';
-var t=document.createElement('p');t.textContent='输入你的名字以登记访问';t.style.cssText='color:#E6EDEF;font-size:15px;letter-spacing:.12em;margin-bottom:14px';
-var s=document.createElement('p');s.textContent='此名字仅保存在你的浏览器';s.style.cssText='color:#66767A;font-size:11px;letter-spacing:.1em;margin-bottom:14px';
-var i=document.createElement('input');i.placeholder='访客昵称';i.maxLength=14;i.style.cssText='width:100%;background:#0A0C0E;border:1px solid rgba(63,224,200,.3);color:#E6EDEF;padding:10px 12px;font-size:14px;outline:none;text-align:center';
-var ok=document.createElement('button');ok.textContent='登 记';ok.style.cssText='margin-top:14px;width:100%;padding:10px;border:1px solid #3FE0C8;color:#3FE0C8;background:rgba(63,224,200,.08);font-size:13px;letter-spacing:.3em;cursor:pointer';
-b.appendChild(t);b.appendChild(s);b.appendChild(i);b.appendChild(ok);m.appendChild(b);document.body.appendChild(m);i.focus();
-function done(){var v=i.value.replace(/^\s+|\s+$/g,'');if(!v){i.style.borderColor='#FF5C7A';return}localStorage.setItem(k,v);n=v;document.body.removeChild(m);upd()}
-ok.onclick=done;i.onkeydown=function(e){if(e.key==='Enter')done();if(e.key==='Escape')document.body.removeChild(m)};
-}
-(function(){var c=+(localStorage.getItem(kc)||0)+1;localStorage.setItem(kc,c);
-var el=document.querySelectorAll('.site-stat');
-for(var i=0;i<el.length;i++)el[i].style.cursor='pointer';
-if(!n){ask()}else{upd()}
-document.addEventListener('click',function(e){var t=e.target;while(t){if(t&&t.className&&(' '+t.className+' ').indexOf(' site-stat ')>-1){ask();return}t=t.parentNode}});
-})();
-})();
-</script>
 
 <script>
 /* ===== 世界碎片收集（各页共用） ===== */

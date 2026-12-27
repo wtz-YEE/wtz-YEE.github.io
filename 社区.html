@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<script async src="loader.js"></script>
+<script src="loader.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>社区 · WTZ 个人网站</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0C0E'/%3E%3Cpath d='M32 10 L50 22 V42 L32 54 L14 42 V22 Z' fill='none' stroke='%23FFFFFF' stroke-width='3.5'/%3E%3Cpath d='M32 22 L40 27 V37 L32 42 L24 37 V27 Z' fill='%23FFFFFF'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#080A0B">
 <link rel="stylesheet" href="index.css?v=33" onerror="this.onerror=null;this.href='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/index.css'">
-<link rel="stylesheet" href="community.css?v=33" onerror="this.onerror=null;this.href='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/community.css'">
+<link rel="stylesheet" href="community.css?v=34" onerror="this.onerror=null;this.href='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/community.css'">
 <link rel="stylesheet" href="intro.css?v=33" onerror="this.onerror=null;this.href='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/intro.css'">
 <link rel="stylesheet" href="appearance.css?v=3">
 <script src="appearance.js?v=4"></script>
@@ -52,6 +52,12 @@
       <span class="ca-k">ROOT ACCESS // CONTROL PLANE</span>
       <span class="ca-t">管理后台</span>
       <span class="ca-d">用户管理 · 风控 · 审计 · 数据 · 惩罚 · 备份</span>
+      <span class="ca-a">进入 <b>→</b></span>
+    </a>
+    <a href="pages/机密终端.html?from=community">
+      <span class="ca-k">SECURE TERMINAL // PRTS</span>
+      <span class="ca-t">机密终端</span>
+      <span class="ca-d">社区联动 · 留言/论坛/论战速览 · 管理命令 · 已脱敏</span>
       <span class="ca-a">进入 <b>→</b></span>
     </a>
   </div>
@@ -147,6 +153,10 @@
           <div class="gb-row cm-form-row">
             <span class="gb-who">头像</span>
             <span class="gb-pick" id="gb_pick"></span>
+          </div>
+          <div class="gb-reply-bar" id="gb_reply_bar" style="display:none">
+            <div class="gb-reply-bar-t" id="gb_reply_txt"></div>
+            <button type="button" class="gb-reply-cancel" id="gb_reply_cancel">取消回复</button>
           </div>
           <textarea id="gb_text" placeholder="写下留言…" maxlength="500"></textarea>
           <div class="gb-row" style="margin-top:10px">
@@ -352,7 +362,7 @@
   </div>
 </div>
 
-<script src="community.js?v=34" onerror="this.onerror=null;this.src='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/community.js'"></script>
+<script src="community.js?v=35" onerror="this.onerror=null;this.src='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/community.js'"></script>
 <script src="nav.js?v=34" onerror="this.onerror=null;this.src='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/nav.js'"></script>
 <script src="intro.js?v=32" onerror="this.onerror=null;this.src='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/intro.js'"></script>
 

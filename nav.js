@@ -109,7 +109,7 @@
     }
 
     var local=document.createElement('div');local.className='unav-local';
-    var ctrls=old.querySelectorAll('#pmBadge,#ntBadge,#achBtn,#permBadge,#navLoginBtn,.pbadge,.cm-ic');
+    var ctrls=old.querySelectorAll('#pmBadge,#ntBadge,#achBtn,#permBadge,#navLoginBtn,#lockBtn,.pbadge,.cm-ic');
     for(var i=0;i<ctrls.length;i++){
       var el=ctrls[i];
       if(el.id==='navLoginBtn'&&!el.textContent)el.textContent='登录';

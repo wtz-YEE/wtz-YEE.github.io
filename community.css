@@ -219,7 +219,7 @@ a.cm-card:hover{border-color:var(--line2);background:var(--panel2);transform:tra
 #gb_sta_tot,#gb_sta_trend,#gb_sta_hours{padding:0 12px}
 
 /* 管理后台入口：顶部权限条，不占主列 */
-.cm-admin-entry{max-width:1280px;margin:16px auto 0;padding:0 18px}
+.cm-admin-entry{max-width:1280px;margin:16px auto 0;padding:0 18px;display:flex;flex-direction:column;gap:8px}
 .cm-admin-entry a{
   position:relative;display:flex;align-items:center;gap:12px;
   padding:9px 13px;border:1px solid var(--ok-a28);
@@ -284,4 +284,66 @@ a.cm-card:hover{border-color:var(--line2);background:var(--panel2);transform:tra
   .cm-hero-st{align-items:flex-start}
   .cm-side{grid-template-columns:1fr}
   .cm-admin-entry{padding:0 10px}
+}
+
+/* ---------- 留言板回复增强 ---------- */
+.gb-reply-bar{
+  display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:7px 10px;
+  border:1px solid var(--line2);border-left:2px solid var(--accent);
+  background:var(--w03,var(--bg2));font-family:var(--mono);font-size:10.5px;
+  color:var(--ink2);border-radius:2px;line-height:1.5;
+}
+.gb-reply-bar-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb-reply-bar-t b{color:var(--accent);font-weight:700}
+.gb-reply-bar-id{color:var(--ink3);margin-left:4px}
+.gb-reply-bar-ex{color:var(--ink3);margin-left:8px}
+.gb-reply-cancel{
+  flex:none;border:1px solid var(--line2);background:none;color:var(--ink3);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;padding:3px 9px;
+  cursor:pointer;transition:.2s;
+}
+.gb-reply-cancel:hover{border-color:var(--bad);color:var(--bad)}
+.gb-replies{margin:2px 0 8px 34px;padding-left:12px;border-left:1px solid var(--line2)}
+.gb-item.gb-reply-item{
+  padding:9px 12px 10px 0;border-bottom:1px dashed var(--line2);
+  background:transparent;
+}
+.gb-item.gb-reply-item:hover{background:var(--w025,transparent)}
+.gb-item.gb-reply-item:last-child{border-bottom:none}
+.gb-item.gb-reply-item .gb-item-h{font-size:10px;gap:6px}
+.gb-item.gb-reply-item .gb-text{font-size:12.5px;margin-top:4px}
+.gb-reply-item .gb-ava,.gb-reply-item .gb-ava-img{width:20px;height:20px;font-size:9px}
+.gb-reply-item .gb-img{max-height:180px}
+.gb-reply-btn{
+  background:none;border:1px solid var(--line2);
+  color:var(--ink3);font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;
+  padding:2px 8px;cursor:pointer;transition:.2s;flex:none;
+}
+.gb-reply-btn:hover{border-color:var(--accent);color:var(--accent)}
+.gb-reply-ref{
+  display:block;width:100%;text-align:left;box-sizing:border-box;margin-top:6px;
+  padding:5px 9px;background:var(--w03,var(--bg2));border:none;
+  border-left:2px solid var(--accent);border-radius:0;
+  font-family:var(--mono);font-size:10.5px;line-height:1.55;color:var(--ink3);
+  cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:.2s;
+}
+.gb-reply-ref:hover{background:var(--w06,var(--bg2));color:var(--ink2)}
+.gb-reply-ref b{color:var(--accent);font-weight:700}
+.gb-reply-ref .gb-rr-id{color:var(--ink3);margin-left:3px}
+.gb-reply-ref .gb-rr-txt{color:var(--ink3);margin-left:6px}
+.gb-reply-ref.gone{cursor:default;border-left-color:var(--line2);opacity:.72}
+.gb-reply-ref.gone:hover{background:var(--w03,var(--bg2));color:var(--ink3)}
+.gb-rcount{color:var(--accent);border-color:var(--accent);font-size:9px;padding:1px 6px}
+.gb-item.gb-hit{animation:gbHit 1.9s ease-out}
+@keyframes gbHit{
+  0%{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+  55%{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+  100%{background:transparent}
+}
+@media(max-width:560px){
+  .gb-replies{margin-left:14px;padding-left:9px}
+  .gb-reply-bar{flex-wrap:wrap;gap:6px}
+  .gb-reply-bar-t{flex-basis:100%;white-space:normal}
+  .gb-reply-ref{white-space:normal}
+  .gb-reply-ref .gb-rr-txt{display:block;margin-left:0;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
