@@ -1,4 +1,4 @@
-var C='wtz-site-v40';
+var C='wtz-site-v41';
 var U=[
   './',
   './index.html',
@@ -7,6 +7,7 @@ var U=[
   './appearance.js',
   './fragments.css',
   './intro.css',
+  './loader.js',
   './nav.css',
   './community.css',
   './debate.css',
