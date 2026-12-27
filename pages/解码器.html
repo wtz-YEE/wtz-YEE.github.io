@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>密文解码器 · Cipher Decoder</title>
 <style>
-:root{--bg:#0A0A0A;--bg2:#101214;--ink:#E8E8E8;--ink2:#C9D2D6;--ink3:#6E7681;--line:#24292E;--accent:var(--acc);--mono:"Cascadia Mono",Consolas,"Courier New",monospace}
+:root{--bg:#0A0A0A;--bg2:#101214;--ink:#E8E8E8;--ink2:#C9D2D6;--ink3:#6E7681;--line:#24292E;--accent:#7EE7FF;--bad:#FF5C7A;--ok:#2EE6A8;--mono:"Cascadia Mono",Consolas,"Courier New",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:100vh;padding:28px 16px 80px}
 .wrap{max-width:860px;margin:0 auto}
@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:10
 .btn{background:transparent;border:1px solid var(--accent);color:var(--accent);padding:8px 18px;font-size:12px;font-family:var(--mono);cursor:pointer;letter-spacing:.1em;transition:all .18s}
 .btn:hover{background:rgba(126,231,255,.12)}
 .btn.alt{border-color:var(--ok);color:var(--ok)}
-.btn.alt:hover{background:var(--ok-a12)}
+.btn.alt:hover{background:rgba(46,230,168,.12)}
 .out{margin-top:6px;border:1px dashed var(--line);padding:14px 16px;font-size:16px;letter-spacing:.3em;color:var(--ok);min-height:52px;display:flex;align-items:center;word-break:break-all}
 .out.dim{color:var(--ink3);letter-spacing:.1em;font-size:11.5px}
 .out.bad{color:var(--bad)}
@@ -41,8 +41,6 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:10
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="../shared-ui.css">
-<link rel="stylesheet" href="../appearance.css?v=3">
-<script src="../appearance.js?v=4"></script>
 </head>
 <body>
 <div class="wrap">
@@ -99,6 +97,65 @@ body{background:var(--bg);color:var(--ink);font-family:var(--mono);min-height:10
 </div>
 
 
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function pad(n){return ('0'+n).slice(-2)}
+function p2(b,c){
+  var k=pad(b)+pad(c)+pad((b*7+c*3)%100);
+  return k;
+}
+function p3(b,c){
+  var m=pad(b)+pad(c)+pad((b*11+c*7)%100);
+  var w=[];
+  for(var i=0;i<6;i++)w.push((b*(i+1)+c)%10);
+  return {m:m,w:w};
+}
+function enc(b,c){
+  var t=p3(b,c),e='';
+  for(var i=0;i<6;i++)e+=String((parseInt(t.m[i])+t.w[i])%10);
+  return e.split('').reverse().join('');
+}
+function dec(b,c,cipher){
+  var t=p3(b,c),r=cipher.split('').reverse().join(''),m='';
+  for(var i=0;i<6;i++){
+    var v=(parseInt(r[i])-t.w[i])%10;
+    if(v<0)v+=10;
+    m+=String(v);
+  }
+  return m;
+}
+function val(id){return parseInt($(id).value,10)}
+function today(){var n=new Date();return {b:n.getDate(),c:n.getHours()}}
+function setToday(){
+  var t=today();
+  if(!$('d1').value)$('d1').value=t.b;
+  if(!$('c1').value)$('c1').value=t.c;
+  if(!$('d2').value)$('d2').value=t.b;
+  if(!$('c2').value)$('c2').value=t.c;
+}
+$('b1').addEventListener('click',function(){
+  var b=val('d1'),c=val('c1'),o=$('o1');
+  if(!b||b<1||b>31||isNaN(c)||c<0||c>23){o.textContent='请输入有效日期(1-31)与钟点(0-23)';o.className='out bad';return}
+  o.textContent=p2(b,c);o.className='out';
+});
+$('b1n').addEventListener('click',function(){
+  var t=today();$('d1').value=t.b;$('c1').value=t.c;
+  var b=val('d1'),c=val('c1');
+  var o=$('o1');o.textContent=p2(b,c);o.className='out';
+});
+$('b2').addEventListener('click',function(){
+  var b=val('d2'),c=val('c2'),e=$('e2').value.trim(),o=$('o2');
+  if(!b||b<1||b>31||isNaN(c)||c<0||c>23){o.textContent='请输入有效日期(1-31)与钟点(0-23)';o.className='out bad';return}
+  if(!/^\d{6}$/.test(e)){o.textContent='请输入 6 位数字密文';o.className='out bad';return}
+  o.textContent=dec(b,c,e);o.className='out';
+});
+$('e2').addEventListener('keydown',function(ev){if(ev.key==='Enter')$('b2').click()});
+$('d1').addEventListener('keydown',function(ev){if(ev.key==='Enter')$('b1').click()});
+$('c1').addEventListener('keydown',function(ev){if(ev.key==='Enter')$('b1').click()});
+setToday();
+})();
+</script>
 <script>
 /* ===== 世界碎片收集（各页共用） ===== */
 (function(){
