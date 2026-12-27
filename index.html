@@ -12,9 +12,9 @@
 <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="stylesheet" href="portal.css">
-<link rel="stylesheet" href="appearance.css?v=3">
+<link rel="stylesheet" href="appearance.css?v=4">
 <link rel="stylesheet" href="intro.css">
-<script src="appearance.js?v=4"></script>
+<script src="appearance.js?v=5"></script>
 </head>
 <body class="light" data-intro="home">
 <script>
@@ -22,9 +22,12 @@
   try{
     var x=JSON.parse(localStorage.getItem('wz_look')||'null');
     var t=x&&x.t?x.t:'paper',l=x&&x.l?x.l:'stack';
+    var q='';try{q=new URLSearchParams(location.search).get('wzlook')||''}catch(e){}
+    if(q)t=q;
     document.documentElement.setAttribute('data-look-theme',t);
     document.documentElement.setAttribute('data-look-lay',l);
-    if(t!=='paper')document.body.classList.remove('light');
+    var isLight=t==='paper'||document.documentElement.getAttribute('data-look-light')==='1';
+    document.body.classList.toggle('light',isLight);
   }catch(e){}
 })();
 </script>
@@ -152,7 +155,7 @@
         <div class="lk-copy">
           <div class="lk-kick">APPEARANCE / THEME + LAYOUT</div>
           <h2 id="lookTitle">外观系统<small>配色 · 主题 · 布局</small></h2>
-          <p>纸白、墨黑、终端青、蓝图；经典纵排、双栏工作台、紧凑目录。改动即时生效，下次打开保持。</p>
+          <p>纸白、墨黑、终端青、蓝图，或自定义背景、文字与强调色；经典纵排、双栏工作台、紧凑目录。改动即时生效，下次打开保持。</p>
         </div>
         <div class="lk-state">
           <span class="lk-badge" id="lookTheme">纸白</span>
@@ -183,12 +186,21 @@
       <section class="lk-sec">
         <div class="lk-sec-h"><h3>配色 / PALETTE</h3><span>颜色与页面氛围</span></div>
         <div class="lk-themes" id="lookThemes"></div>
+        <div class="lk-custom" id="lookCustom">
+          <div class="lk-custom-h"><b>自定义配色</b><span>选“自定义”后在这里调整，立即预览</span></div>
+          <div class="lk-colors">
+            <label class="lk-color"><input type="color" id="lookCbg" value="#0f172a" aria-label="背景色"><span><b>背景色</b><em id="lookCbgHex">#0F172A</em></span></label>
+            <label class="lk-color"><input type="color" id="lookCink" value="#e2e8f0" aria-label="文字色"><span><b>文字色</b><em id="lookCinkHex">#E2E8F0</em></span></label>
+            <label class="lk-color"><input type="color" id="lookCacc" value="#38bdf8" aria-label="强调色"><span><b>强调色</b><em id="lookCaccHex">#38BDF8</em></span></label>
+          </div>
+          <div class="lk-custom-foot"><button type="button" id="lookCRandom">随机一套</button><span>强调色用于按钮、链接、高亮与边框焦点</span></div>
+        </div>
       </section>
       <section class="lk-sec">
         <div class="lk-sec-h"><h3>布局 / LAYOUT</h3><span>内容排布方式</span></div>
         <div class="lk-lays" id="lookLays"></div>
       </section>
-      <div class="lk-note">配色与布局保存在本机。旧版的 8 套布局、主题切换器和 `prts_lay` 记录已移除，不会再出现在页面角落。</div>
+      <div class="lk-note">配色、自定义颜色与布局保存在本机。旧版的 8 套布局、主题切换器和 `prts_lay` 记录已移除，不会再出现在页面角落。</div>
     </div>
     <div class="lk-foot">
       <button class="lk-reset" id="lookReset" type="button">恢复默认</button>
