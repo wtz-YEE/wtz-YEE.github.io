@@ -359,11 +359,22 @@ function call(path,payload,method){
   function attempt(api){
     tried.push(api);
     var url=api+path+(m==='GET'&&body&&qs(body)?'?'+qs(body):'');
-    var opt={method:m,headers:{'Content-Type':'application/json'}};
-    if(m!=='GET') opt.body=JSON.stringify(body);
+    // GET 不带自定义请求头：跨域时属于“简单请求”，省掉一次 OPTIONS 预检往返；
+    // 同时给每个请求加 12s 超时，避免隧道卡死时界面一直转圈。
+    var opt={method:m};
+    if(m!=='GET'){ opt.headers={'Content-Type':'application/json'}; opt.body=JSON.stringify(body); }
+    var ctl=null,tm=null;
+    if(m==='GET'&&window.AbortController){
+      ctl=new AbortController(); opt.signal=ctl.signal;
+      tm=setTimeout(function(){try{ctl.abort()}catch(e){}},12000);
+    }
     return fetch(url,opt).then(function(res){
+      if(tm) clearTimeout(tm);
       if(!res.ok) throw new Error('HTTP '+res.status+' @ '+url);
       return res.json();
+    },function(err){
+      if(tm) clearTimeout(tm);
+      throw err;
     }).catch(function(err){
       var cands=(S.apis&&S.apis.length)?S.apis:[S.api];
       var next=null;
@@ -728,6 +739,7 @@ function autoRefreshGb(){
   }).catch(function(){});
 }
 function fullSyncGb(){
+  if(document.hidden) return;
   call('/guests_new',{since:0},'GET').then(function(j){
     if(!j||!j.ok) return;
     if(j.admins)GB_ADMINS=j.admins;
@@ -739,7 +751,7 @@ function fullSyncGb(){
   }).catch(function(){});
 }
 setInterval(autoRefreshGb,10000);
-setInterval(fullSyncGb,45000);
+setInterval(fullSyncGb,120000);
 
 function compressImg(file,cb){
   var r=new FileReader();r.onload=function(){
@@ -1628,16 +1640,44 @@ function gbSaveConfig(){
   wallLoad();
   if(S.user){ applyAuth(); pmRefreshConversations(); }
 }
+var _CLOUD_TXT={t:0,txt:'',p:null};
 function fetchCloudTxt(){
-  var t=Date.now();
-  var u2='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@latest/cloud.txt?t='+t;
-  var u1='https://wtz-YEE.github.io/cloud.txt?t='+t;
-  var u0='https://raw.githubusercontent.com/wtz-YEE/wtz-YEE.github.io/main/cloud.txt?t='+t;
-  return fetch(u2,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).catch(function(){
-    return fetch(u1,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()}).catch(function(){
-      return fetch(u0,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.text()});
-    });
+  // 30 秒内复用；多个调用方同时请求时共享同一个 Promise
+  var now=Date.now();
+  if(_CLOUD_TXT.txt&&now-_CLOUD_TXT.t<30000) return Promise.resolve(_CLOUD_TXT.txt);
+  if(_CLOUD_TXT.p) return _CLOUD_TXT.p;
+  var t=now;
+  var urls=[
+    'https://wtz-YEE.github.io/cloud.txt?t='+t,
+    'https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@latest/cloud.txt?t='+t,
+    'https://raw.githubusercontent.com/wtz-YEE/wtz-YEE.github.io/main/cloud.txt?t='+t
+  ];
+  var p=new Promise(function(resolve,reject){
+    var done=false,left=urls.length,lastErr=null,timers=[];
+    function one(u){
+      if(done) return;
+      var ctl=null,tm=null;
+      if(window.AbortController){ ctl=new AbortController(); tm=setTimeout(function(){try{ctl.abort()}catch(e){}},5000); timers.push(tm); }
+      var opt={cache:'no-store'}; if(ctl) opt.signal=ctl.signal;
+      fetch(u,opt).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }).then(function(txt){
+        if(tm) clearTimeout(tm);
+        var clean=String(txt||'').replace(/^\uFEFF/,'').trim();
+        if(!clean||!/^https?:\/\//m.test(clean)) throw new Error('empty');
+        if(done) return;
+        done=true; timers.forEach(function(x){clearTimeout(x)}); resolve(clean);
+      }).catch(function(e){
+        if(tm) clearTimeout(tm);
+        lastErr=e;
+        if(--left<=0&&!done){ done=true; reject(lastErr||new Error('cloud txt')); }
+      });
+    }
+    // 同源地址优先，700ms 未返回再并发请求镜像，谁先成功用谁
+    one(urls[0]);
+    setTimeout(function(){ if(done) return; one(urls[1]); one(urls[2]); },700);
   });
+  _CLOUD_TXT.p=p;
+  p.then(function(txt){ _CLOUD_TXT.t=Date.now(); _CLOUD_TXT.txt=txt; _CLOUD_TXT.p=null; },function(){ _CLOUD_TXT.p=null; });
+  return p;
 }
 function cloudProbe(u){
   if(!u) return Promise.resolve(false);
@@ -1661,9 +1701,18 @@ function pickAlive(apis){
   });
 }
 function autoCloud(){
+  var had=!!S.api;
   fetchCloudTxt().then(function(t){
     var apis=parseApis(t||'').filter(function(x){return !isBadApi(x)});
     if(!apis.length) return;
+    if(had&&apis.indexOf(S.api)>=0){
+      // 本地缓存的云端地址仍有效：页面启动时已用该地址发起加载，不再重复请求一套
+      S.apis=apis;
+      try{ localStorage.setItem(K_API,apis.join('\n')); }catch(e){}
+      updateModeLabel();
+      hitCloud();
+      return;
+    }
     S.apis=apis;
     pickAlive(apis).then(function(al){
       if(!al){ S.api=''; S.apis=apis; updateModeLabel(); say('云端离线 · 地址失效',true); loadGuestBook(); return; }

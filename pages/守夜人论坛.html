@@ -351,8 +351,10 @@ function call(path,payload,method){
   var m=method||'POST',tried=[];
   function attempt(api){
     tried.push(api);
-    var url=api+path,opt={method:m,headers:{'Content-Type':'application/json'}};
-    if(m!=='GET') opt.body=JSON.stringify(body);
+    // GET 不带 Content-Type，避免跨域 OPTIONS 预检多一次往返
+    var opt={method:m};
+    if(m!=='GET'){ opt.headers={'Content-Type':'application/json'}; opt.body=JSON.stringify(body); }
+    var url=api+path;
     return fetch(url,opt).then(function(res){ if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); })
       .catch(function(err){
         var cands=(S.apis&&S.apis.length)?S.apis:[S.api];
