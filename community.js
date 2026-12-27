@@ -1726,7 +1726,7 @@ function autoCloud(){
       if(S.user){ applyAuth(); pmRefreshConversations(); ntRefresh(); }
       autoRelogin();
     });
-  }).catch(function(){ updateModeLabel(); loadGuestBook(); });
+  }).catch(function(){ updateModeLabel(); if(!had) loadGuestBook(); });
 }
 function cloudRecover(){
   var cur=S.api;
