@@ -235,7 +235,7 @@ function mkE(t,x,y,hp2){var e={id:eid++,t:t,x:x,y:y,hp:hp2,hm:hp2,p:Math.random(
  if(t==='i'){e.sp=(0.9+0.08*wv)*ms;e.it=0}
  if(t==='c'){e.sp=(0.6+0.05*wv)*ms}
  if(t==='j'){e.sp=(0.8+0.07*wv)*ms;e.jt=0}
- e.sp=Math.min(e.sp,2.4*ms);
+ e.sp=Math.min(e.sp*1.85,3.8*ms);
  if(Math.random()<0.3&&t!=='t'&&t!=='l'&&t!=='f'&&t!=='k'&&t!=='b')e.fx=1;
  if(es.length<130||t==='t'||t==='l'||t==='f'||t==='k')es.push(e);return e}
 function mkBoss(t,x,y){var h2={t:30+13*wv+Math.pow(wv,1.7)*0.5,l:60+15*wv+Math.pow(wv,1.7)*0.7,f:110+16*wv+Math.pow(wv,1.7)*1.0,k:200+12*wv+Math.pow(wv,1.7)*1.4}[t]||30+15*wv+Math.pow(wv,1.7)*0.6;
@@ -761,7 +761,7 @@ if(hpReg>0)hp=Math.min(hpm,hp+hpReg*dt);if(fGainT>0)fGainT-=dt;if(blackT>0)black
   }
   if(d2<1.05){if(inv>0){e.x+=dx/d2*1.2;e.y+=dy/d2*1.2}else{px-=dx/d2*1.1;py-=dy/d2*1.1;lose(e);continue}}
   if(e.hp<=0)kill(e)}
- for(var a=0;a<es.length;a++){for(var b2=a+1;b2<es.length;b2++){var A=es[a],B=es[b2],ax=A.x-B.x,ay=A.y-B.y,ad=Math.sqrt(ax*ax+ay*ay)||0.001,rA=(A.r||(A.boss?13:6)),rB=(B.r||(B.boss?13:6)),min=(rA+rB)*0.85;
+ for(var a=0;a<es.length;a++){for(var b2=a+1;b2<es.length;b2++){var A=es[a],B=es[b2],ax=A.x-B.x,ay=A.y-B.y,ad=Math.sqrt(ax*ax+ay*ay)||0.001,rA=(A.r||(A.boss?13:6))/sc,rB=(B.r||(B.boss?13:6))/sc,min=(rA+rB)*0.85;
   if(ad<min){var push=(min-ad)/2;A.x+=ax/ad*push;B.x-=ax/ad*push;A.y+=ay/ad*push;B.y-=ay/ad*push}}}
  for(var j=es2.length-1;j>=0;j--){var b=es2[j];b.tt-=dt;
   if(b.fn){b.s2+=Math.sqrt(b.vx*b.vx+b.vy*b.vy)*dt;var FP=fxPt(b.ox,b.oy,b.th,b.fn,b.pr2,b.s2);b.x=FP.x;b.y=FP.y}else{b.x+=b.vx*dt;b.y+=b.vy*dt}
