@@ -41,6 +41,9 @@ h1 b{color:var(--gold)}
 .bar{height:4px;background:var(--w1);margin-top:10px;display:none;position:relative;overflow:hidden}
 .bar.show{display:block}
 .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--gold);transition:width .3s}
+.ustat{margin-top:8px;font-family:Consolas,monospace;font-size:11px;letter-spacing:.04em;color:#5E858A;line-height:1.7;display:none;word-break:break-all}
+.ustat.show{display:block}
+.ustat b{color:var(--teal);font-weight:600}
 video{width:100%;max-height:260px;background:#000;border:1px solid var(--line2);margin-top:12px;display:none}
 video.show{display:block}
 img.pvi{width:100%;max-height:150px;object-fit:cover;border:1px solid var(--line2);margin-top:12px;display:none}
@@ -165,15 +168,16 @@ input:focus,textarea:focus{border-color:var(--teal)}
 </header>
 <main>
   <h1>视频<b>发布</b></h1>
-  <p class="sub">投稿中心 · 上传即压缩 · 云端即时发布</p>
+  <p class="sub">投稿中心 · 云端转码 · 多清晰度发布</p>
   <div class="wrap">
     <div class="left">
       <div class="panel">
-        <h2>视频文件 <span class="n">自动适配云端带宽 · 高码率自动压缩保留原声</span></h2>
-        <div class="up" id="up"><span class="ic">▶</span><span class="t">点击或拖拽上传视频</span><span class="s">mp4 / webm / mov · 压缩后上传云端</span></div>
+        <h2>视频文件 <span class="n">云端自动转码 1080P / 720P / 480P · 保留原声</span></h2>
+        <div class="up" id="up"><span class="ic">▶</span><span class="t">点击或拖拽上传视频</span><span class="s">mp4 / mov / webm / mkv · 最大 250MB · 上传后由云端压缩</span></div>
         <input type="file" id="f" accept="video/*" hidden>
         <div class="finfo" id="finfo"></div>
         <div class="bar" id="bar"><i id="barin"></i></div>
+        <div class="ustat" id="ustat"></div>
         <video id="pv" controls></video>
       </div>
       <div class="panel">
@@ -279,114 +283,76 @@ input:focus,textarea:focus{border-color:var(--teal)}
     else{mine(lg());vlib([])}
   }
   ref();
-  var up=document.getElementById('up'),f=document.getElementById('f'),fi=document.getElementById('finfo'),pv=document.getElementById('pv'),bar=document.getElementById('bar'),barin=document.getElementById('barin');
-  var bl=null,bln='';
+  var up=document.getElementById('up'),f=document.getElementById('f'),fi=document.getElementById('finfo'),pv=document.getElementById('pv'),bar=document.getElementById('bar'),barin=document.getElementById('barin'),ustat=document.getElementById('ustat');
+  var bl=null,bln='',readyJob='',MAXUP=250*1024*1024;
   up.onclick=function(){f.click()};
   ['dragover','dragenter'].forEach(function(e){up.addEventListener(e,function(ev){ev.preventDefault();up.classList.add('drag')})});
   ['dragleave','drop'].forEach(function(e){up.addEventListener(e,function(ev){ev.preventDefault();up.classList.remove('drag')})});
   up.addEventListener('drop',function(ev){var x=ev.dataTransfer.files[0];if(x)pick(x)});
   f.onchange=function(){if(f.files[0])pick(f.files[0])};
+  function fmtMB(b){return (b/1048576).toFixed(b>=10485760?0:1)}
+  function fmtSpd(bps){return bps>=1048576?(bps/1048576).toFixed(1)+' MB/s':Math.max(1,Math.round(bps/1024))+' KB/s'}
+  function upStat(h){ustat.innerHTML=h;ustat.classList.add('show')}
   function pick(x){
-    if(x.type.indexOf('video')<0){fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">不是视频文件</span>';fi.classList.add('show');return}
-    var LIMIT=55*1024*1024,MAXBPS=850000;
-    pv.classList.remove('show');pv.removeAttribute('src');bar.classList.remove('show');
-    function direct(){
-      bl=x;bln=x.name;
-      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span style="color:var(--teal)">已适配云端带宽 · 原片直传（保留原声）</span>';
-      fi.classList.add('show');
-      pv.src=URL.createObjectURL(x);pv.classList.add('show');
+    var nm=(x.name||'').toLowerCase();
+    if((x.type||'').indexOf('video')<0&&!/\.(mp4|webm|mov|mkv|m4v|avi)$/.test(nm)){
+      fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">不是视频文件</span>';fi.classList.add('show');return;
     }
-    function compress(){
-      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span class="warn">压缩适配云端播放（保留原声）…</span>';
-      fi.classList.add('show');bar.classList.add('show');
-      com(x,function(b,err){
-        bar.classList.remove('show');
-        if(err||!b){fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">'+esc(err||'压缩失败')+'</span> · <span id="retryCom" style="cursor:pointer;text-decoration:underline">点击重试压缩</span>';var rc=document.getElementById('retryCom');if(rc)rc.onclick=function(){pick(x)};return}
-        bl=b;bln=x.name.replace(/\.[^.]+$/,'')+'.webm';
-        var r=bl.size/x.size;
-        fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB → 压 '+(bl.size/1048576).toFixed(1)+' MB · '+Math.round(r*100)+'%';
-        pv.src=URL.createObjectURL(bl);pv.classList.add('show');
-      },function(c,d){if(isFinite(d)&&d>0)barin.style.width=Math.round(Math.min(1,c/d)*100)+'%'});
+    readyJob='';
+    if(x.size>MAXUP){
+      bl=null;bln='';
+      pv.classList.remove('show');pv.removeAttribute('src');
+      fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">文件 '+(x.size/1048576).toFixed(1)+' MB，超过 250MB 上限，请先压缩</span>';
+      fi.classList.add('show');return;
     }
-    if(!/\.(mp4|webm)$/i.test(x.name||'')||x.size>LIMIT){compress();return}
-    var probe=document.createElement('video'),u=URL.createObjectURL(x),done=false;
-    function finish(directOk){
-      if(done)return;done=true;
-      try{probe.removeAttribute('src');probe.load()}catch(e){}
-      try{URL.revokeObjectURL(u)}catch(e){}
-      if(directOk)direct();else compress();
-    }
-    probe.preload='metadata';probe.muted=true;probe.src=u;
-    probe.onloadedmetadata=function(){
-      var d=probe.duration;
-      var bps=(isFinite(d)&&d>0)?x.size*8/d:0;
-      finish(bps>0&&bps<=MAXBPS);
-    };
-    probe.onerror=function(){finish(false)};
-    setTimeout(function(){finish(false)},2500);
+    bl=x;bln=x.name;
+    pv.classList.remove('show');pv.removeAttribute('src');
+    bar.classList.remove('show');barin.style.width='0%';
+    ustat.classList.remove('show');ustat.innerHTML='';
+    fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span style="color:var(--teal)">提交后由云端转码 1080P / 720P / 480P（保留原声）</span>';
+    fi.classList.add('show');
+    pv.src=URL.createObjectURL(x);pv.classList.add('show');
   }
-  function com(x,cb,prg){
-    var v=document.createElement('video');
-    var srcUrl=URL.createObjectURL(x);
-    v.src=srcUrl;v.playsInline=true;v.preload='auto';
-    var go=false,ch=[],m,c,g,st,ac=null,srcNode=null,destNode=null;
-    // 在用户选择文件的同一手势里创建并恢复 AudioContext，避免自动播放策略把音轨静音
-    try{
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(AC){ac=new AC();try{ac.resume()['catch'](function(){})}catch(e){}}
-    }catch(e){ac=null}
-    function cleanup(){
-      go=false;
-      try{v.pause()}catch(e){}
-      try{if(srcNode)srcNode.disconnect()}catch(e){}
-      try{if(destNode)destNode.disconnect()}catch(e){}
-      try{if(st)st.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}
-      try{if(ac&&ac.state!=='closed'){var cp=ac.close();if(cp&&cp.catch)cp.catch(function(){})}}catch(e){}
-      try{URL.revokeObjectURL(srcUrl)}catch(e){}
-    }
-    v.onloadedmetadata=function(){
-      var vw=v.videoWidth||1280,vh=v.videoHeight||720;
-      var w=Math.min(vw,1280),h=Math.max(1,Math.round(vh*w/vw));
-      c=document.createElement('canvas');c.width=w;c.height=h;
-      g=c.getContext('2d');
-      st=c.captureStream(30);
-      // 把原视频音轨接入压缩输出流（画面走 canvas，声音走 Web Audio）
-      try{
-        if(ac){
-          if(ac.state==='suspended'){try{ac.resume()}catch(e){}}
-          srcNode=ac.createMediaElementSource(v);
-          destNode=ac.createMediaStreamDestination();
-          srcNode.connect(destNode); // 只接到录制目标，不接扬声器
-          var ats=destNode.stream.getAudioTracks();
-          for(var i=0;i<ats.length;i++)st.addTrack(ats[i]);
-        }
-      }catch(e){}
-      function mk(o){try{return new MediaRecorder(st,o)}catch(e){return null}}
-      var base={videoBitsPerSecond:750000,audioBitsPerSecond:64000};
-      m=mk(Object.assign({},base,{mimeType:'video/webm;codecs=vp9,opus'}));
-      if(!m)m=mk(Object.assign({},base,{mimeType:'video/webm;codecs=vp8,opus'}));
-      if(!m)m=mk(base);
-      if(!m){cleanup();cb(null,'浏览器不支持视频压缩');return}
-      var ended=false;
-      m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
-      m.onerror=function(){if(ended)return;ended=true;cleanup();cb(null,'视频压缩失败')};
-      m.onstop=function(){if(ended)return;ended=true;var blob=new Blob(ch,{type:'video/webm'});cleanup();cb(blob)};
-      m.start(500);go=true;
-      (function dr(){
-        if(!go)return;
-        g.drawImage(v,0,0,w,h);
-        if(prg)prg(v.currentTime||0,v.duration||1);
-        requestAnimationFrame(dr);
-      })();
-      var pr=v.play();
-      if(pr&&pr['catch'])pr['catch'](function(){
-        if(ended)return;ended=true;
-        try{if(m&&m.state!=='inactive')m.stop()}catch(e){}
-        cleanup();cb(null,'浏览器阻止了带声音播放，请点击重试压缩');
-      });
-    };
-    v.onended=function(){go=false;setTimeout(function(){try{if(m&&m.state!=='inactive')m.stop()}catch(e){}},250)};
-    v.onerror=function(){cleanup();cb(null,'视频解码失败')};
+  function putCloud(file,token,onProg){
+    return new Promise(function(resolve,reject){
+      var fd=new FormData();
+      fd.append('file',file,file.name||'video.mp4');
+      fd.append('token',token);
+      fd.append('mode','cloud');
+      var x=new XMLHttpRequest();
+      x.open('POST',apiBase()+'/video_up',true);
+      x.timeout=0;
+      x.upload.onprogress=function(e){if(onProg&&e.lengthComputable)onProg(e.loaded,e.total)};
+      x.onload=function(){
+        if(x.status===413){reject('文件过大，云端拒收');return}
+        var j=null;try{j=JSON.parse(x.responseText)}catch(e){}
+        if(!j){reject('云端返回异常（HTTP '+x.status+'）');return}
+        resolve(j);
+      };
+      x.onerror=function(){reject('网络中断')};
+      x.ontimeout=function(){reject('上传超时')};
+      x.onabort=function(){reject('上传已取消')};
+      x.send(fd);
+    });
+  }
+  function pollJob(job,onTick){
+    var fails=0;
+    return new Promise(function(resolve,reject){
+      function tick(){
+        call('/video_status',{job:job}).then(function(j){
+          if(!j||!j.ok){reject((j&&j.msg)||'云端压缩任务不存在');return}
+          fails=0;onTick(j);
+          if(j.state==='done'){resolve(j);return}
+          if(j.state==='error'){reject(j.error||j.stage||'云端压缩失败');return}
+          setTimeout(tick,900);
+        }).catch(function(){
+          fails++;
+          if(fails>=3){reject('查询云端压缩进度失败（网络中断）');return}
+          setTimeout(tick,1500);
+        });
+      }
+      tick();
+    });
   }
   var cup=document.getElementById('cup'),cf=document.getElementById('cf'),cfi=document.getElementById('cfinfo'),pvi=document.getElementById('pvi');
   var cov='';
@@ -438,55 +404,104 @@ input:focus,textarea:focus{border-color:var(--teal)}
   sb.onclick=function(){
     var b=body();
     if(!b.t){say('// 错误：标题不能为空',1);return}
-    if(!bl){say('// 错误：请先选择并压缩视频',1);return}
+    if(!bl){say('// 错误：请先选择视频文件',1);return}
     if(zs_<0){say('// 错误：请选择分区',1);return}
     if(!apiToken()){
       say('// 请先登录后再投稿 · 已打开登录面板，登录后点此按钮重试',1);
       openLogin();return;
     }
     sb.disabled=true;
+    function resetBtn(txt){sb.disabled=false;sb.textContent=txt||'上传并发布'}
     function fin(){
       sb.disabled=false;sb.textContent='上传并发布';
       t.value='';d.value='';tc.textContent='0 / 80';dc.textContent='0 / 1000';tg.innerHTML='';
       fi.classList.remove('show');pv.classList.remove('show');pv.removeAttribute('src');
       cfi.classList.remove('show');pvi.classList.remove('show');pvi.removeAttribute('src');
-      f.value='';cf.value='';bl=null;cov='';
+      bar.classList.remove('show');barin.style.width='0%';ustat.classList.remove('show');ustat.innerHTML='';
+      f.value='';cf.value='';bl=null;bln='';cov='';readyJob='';
       var zz=zb.querySelectorAll('span');zz.forEach(function(n){n.classList.remove('on')});zs_=-1;
       ref();
     }
     if(!cloud()){
       lok();say('// 无云端连接 · 已存本地草稿');fin();return;
     }
-    sb.disabled=true;say('// 正在验证登录状态…');
+    function doPublish(job,qtxt){
+      b.job=job;
+      sb.disabled=true;sb.textContent='发布中…';
+      call('/video_add',b).then(function(j2){
+        if(j2.ok){
+          barin.style.width='100%';
+          say('// 已发布云端 #'+j2.id+(qtxt?' · 清晰度：'+qtxt:''));
+          fin();
+        }else{
+          resetBtn('重试发布');
+          if(/请先登录|登录已失效|登录状态/.test(j2.msg||'')){loginLost('登录已失效');return}
+          say('// 发布失败：'+(j2.msg||'未知错误')+' · 云端压缩结果已保留，点击按钮重试',1);
+        }
+      }).catch(function(){resetBtn('重试发布');say('// 发布中断 · 云端压缩结果已保留，点击按钮重试',1)});
+    }
+    function doUp(b){
+      if(readyJob){
+        bar.classList.add('show');barin.style.width='100%';
+        upStat('<b>云端压缩完成</b> · 正在发布…');
+        doPublish(readyJob,'');return;
+      }
+      var t0=Date.now();
+      bar.classList.add('show');barin.style.width='0%';ustat.classList.add('show');
+      sb.textContent='上传中…';say('// 正在上传到云端（请勿关闭页面）…');
+      upStat('<b>准备上传</b> · 原文件 '+fmtMB(bl.size)+' MB');
+      putCloud(bl,apiToken(),function(loaded,total){
+        total=total||bl.size||1;
+        var pct=Math.min(100,loaded/total*100);
+        barin.style.width=pct.toFixed(1)+'%';
+        var el=Math.max(.25,(Date.now()-t0)/1000);
+        var spd=loaded/el;
+        var left=Math.max(0,(total-loaded)/Math.max(spd,1));
+        upStat('<b>上传中</b> '+pct.toFixed(0)+'% · '+fmtMB(loaded)+' / '+fmtMB(total)+' MB · '+fmtSpd(spd)+(left>1?' · 约剩 '+Math.ceil(left)+'s':''));
+      }).then(function(j){
+        if(!j.ok){
+          resetBtn('重试上传');bar.classList.remove('show');
+          if(/请先登录|登录已失效|登录状态/.test(j.msg||'')){loginLost('登录已失效');return}
+          say('// 上传失败：'+(j.msg||'未知错误')+' · 表单已保留，点击按钮重试',1);return;
+        }
+        barin.style.width='100%';
+        upStat('<b>上传完成</b> · 云端开始压缩…');
+        sb.textContent='云端压缩中…';say('// 已上传到云端，正在转码压缩…');
+        var job=j.job;
+        if(!job){resetBtn('重试上传');say('// 上传失败：云端未返回压缩任务',1);return}
+        pollJob(job,function(st){
+          var p=Math.max(0,Math.min(100,Number(st.progress)||0));
+          bar.classList.add('show');barin.style.width=p+'%';
+          if(st.state==='queued'){upStat('<b>云端排队中</b> · '+esc(st.stage||'等待压缩'));}
+          else if(st.state==='processing'){
+            var sz='';if(st.height){sz=' · 源 '+st.height+'P'}
+            upStat('<b>云端压缩中</b> '+p+'% · '+esc(st.stage||'')+sz);
+          }
+        }).then(function(st){
+          var qs=st.qualities||[];
+          var qtxt=qs.map(function(q){return q.label||q.key}).join(' / ');
+          readyJob=job;
+          upStat('<b>云端压缩完成</b> · '+esc(qtxt||'已生成多清晰度')+' · 正在发布…');
+          say('// 云端压缩完成，正在发布…');
+          doPublish(job,qtxt);
+        }).catch(function(err){
+          resetBtn('重试上传');
+          say('// 云端压缩失败：'+err+' · 表单已保留，点击按钮重试',1);
+        });
+      }).catch(function(err){
+        resetBtn('重试上传');bar.classList.remove('show');
+        if(String(err).indexOf('登录')>=0){loginLost('登录已失效');return}
+        say('// 上传失败（'+err+'）· 表单已保留，点击按钮重试',1);
+      });
+    }
+    sb.disabled=true;sb.textContent='验证登录…';say('// 正在验证登录状态…');
     call('/token_state').then(function(r){
       if(r && r.state && r.state!=='valid'){
-        sb.disabled=false;sb.textContent='上传并发布';
+        resetBtn('上传并发布');
         loginLost(r.state==='expired'?'登录已过期':'登录已失效');return;
       }
       doUp(b);
     }).catch(function(){doUp(b)});
-    function doUp(b){
-      sb.disabled=true;say('// 正在上传压缩视频…');
-      var fd=new FormData();
-      fd.append('file',bl,bln||'v.webm');
-      fd.append('token',apiToken());
-      fetch(apiBase()+'/video_up',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){
-        if(!j.ok){
-          sb.disabled=false;sb.textContent='重试上传';
-          if(/请先登录|登录已失效|登录状态/.test(j.msg||'')){loginLost('登录已失效');return}
-          say('// 上传失败：'+j.msg+' · 表单已保留，点击按钮重试',1);return
-        }
-        b.src=j.src;
-        call('/video_add',b).then(function(j2){
-          if(j2.ok){say('// 已发布云端 #'+j2.id);fin()}
-          else{
-            sb.disabled=false;sb.textContent='重试上传';
-            if(/请先登录|登录已失效|登录状态/.test(j2.msg||'')){loginLost('登录已失效');return}
-            say('// 发布失败：'+j2.msg+' · 表单已保留，点击按钮重试',1)
-          }
-        }).catch(function(){sb.disabled=false;sb.textContent='重试上传';say('// 云端中断 · 压缩结果已保留，点击按钮重试',1)});
-      }).catch(function(){sb.disabled=false;sb.textContent='重试上传';say('// 上传失败（网络中断）· 压缩结果已保留，点击按钮重试',1)});
-    }
   };
 })();
 </script>

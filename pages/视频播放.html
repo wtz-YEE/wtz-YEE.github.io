@@ -45,6 +45,14 @@ h1 b{color:var(--gold)}
 #player-box{display:none}
 #player-box.show{display:block}
 .player{width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line2);outline:none}
+.qbar{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line2);background:var(--soft);font-family:Consolas,monospace;font-size:11.5px;color:#5E858A;letter-spacing:.04em}
+.qbar.show{display:flex}
+.qbar>b{color:var(--teal);font-weight:400;letter-spacing:.1em}
+.qbtn{border:1px solid var(--line2);background:#fff;color:#3E676C;padding:5px 11px;font-family:inherit;font-size:11.5px;cursor:pointer;transition:.15s;letter-spacing:.03em}
+.qbtn:hover{border-color:var(--teal);color:var(--teal)}
+.qbtn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.qcur{margin-left:auto;color:#6B8E93;font-size:10.5px}
+@media(max-width:600px){.qcur{width:100%;margin-left:0}}
 .meta{margin-top:18px;padding-bottom:20px;border-bottom:1px solid var(--line2)}
 .meta h2{margin:0 0 12px;font-size:20px;letter-spacing:.04em}
 .meta .row{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--ink3);font-size:12.5px;letter-spacing:.05em;align-items:center}
@@ -285,6 +293,7 @@ body.share-open{overflow:hidden}
   </div>
   <div id="player-box">
     <video class="player" id="pv" controls preload="metadata" poster=""></video>
+    <div class="qbar" id="qbar"></div>
     <div class="meta">
       <h2 id="mt"><span id="mineTag" class="mine-tag">MY VIDEO</span></h2>
       <div class="row" id="mrow"></div>
@@ -339,7 +348,7 @@ body.share-open{overflow:hidden}
 <script src="https://fastly.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script>
 (function(){
-  var g=document.getElementById('grid'),pb=document.getElementById('player-box'),pv=document.getElementById('pv');
+  var g=document.getElementById('grid'),pb=document.getElementById('player-box'),pv=document.getElementById('pv'),qbar=document.getElementById('qbar');
   var mt=document.getElementById('mt'),mrow=document.getElementById('mrow'),sub=document.getElementById('sub');
   var delb=document.getElementById('del'),lv=document.getElementById('list-view'),vh=document.getElementById('vhero');
   var vz=document.getElementById('vZones'),vs=document.getElementById('vSort'),vq=document.getElementById('vSearch');
@@ -599,8 +608,55 @@ body.share-open{overflow:hidden}
     pb.classList.add('show');
     g.innerHTML='';
     sub.textContent='// 云端播放 · 提交即公开';
+    var QS=(v.qualities&&v.qualities.length)?v.qualities.slice():[];
+    if(!QS.length&&v.src)QS=[{key:'orig',label:'原画',src:v.src,sz:v.sz||0,height:0,bps:0}];
+    function qk(x){return String((x&&x.key)||'')}
+    function qh(x){var h=Number(x&&x.height||0);if(!h){var m=/^(\d{3,4})p$/i.exec(qk(x));h=m?Number(m[1]):0}return h}
+    function autoPick(){
+      for(var i=0;i<QS.length;i++){if(qk(QS[i])==='720p')return QS[i]}
+      var best=null;
+      for(var i=0;i<QS.length;i++){var h=qh(QS[i]);if(h&&h<=720&&(!best||h>qh(best)))best=QS[i]}
+      if(best)return best;
+      for(var i=0;i<QS.length;i++){if(!best||(qh(QS[i])&&qh(QS[i])<qh(best)))best=QS[i]}
+      return best||QS[0];
+    }
+    function resolveQ(pref){
+      if(pref&&pref!=='auto'){for(var i=0;i<QS.length;i++){if(qk(QS[i])===String(pref))return {q:QS[i],auto:false}}}
+      return {q:autoPick(),auto:true};
+    }
+    var qPref='auto';try{qPref=localStorage.getItem('wtz_vq')||'auto'}catch(e){}
+    var qSel=resolveQ(qPref),qCur=qSel.q,qAuto=qSel.auto;
+    var switching=false,swTime=0,swPlay=false,initialSeeked=false;
+    function renderQbar(){
+      if(!qCur||QS.length<=1){qbar.classList.remove('show');qbar.innerHTML='';return}
+      qbar.classList.add('show');qbar.innerHTML='<b>清晰度</b>';
+      var ab=document.createElement('button');ab.type='button';ab.className='qbtn'+(qAuto?' on':'');ab.textContent='自动';
+      ab.title='按云端带宽自动选择（优先 720P）';ab.onclick=function(){chooseQ('auto')};qbar.appendChild(ab);
+      QS.forEach(function(x){
+        var b=document.createElement('button');b.type='button';b.className='qbtn'+(!qAuto&&x===qCur?' on':'');b.textContent=x.label||x.key;
+        var bps=Number(x.bps||0);
+        b.title=(bps?'约 '+Math.round(bps/1000)+' kbps · ':'')+'文件 '+((Number(x.sz||0))/1048576).toFixed(1)+' MB';
+        b.onclick=function(){chooseQ(qk(x))};qbar.appendChild(b);
+      });
+      var cur=document.createElement('span');cur.className='qcur';
+      cur.textContent='当前：'+(qAuto?'自动 · ':'')+(qCur.label||qCur.key||'原画');
+      qbar.appendChild(cur);
+    }
+    function chooseQ(pref){
+      try{localStorage.setItem('wtz_vq',pref)}catch(e){}
+      var ns=resolveQ(pref),nq=ns.q;
+      qAuto=ns.auto;
+      if(!nq||nq===qCur){renderQbar();return}
+      var t0=pv.currentTime||0,playing=!pv.paused&&!pv.ended;
+      qCur=nq;switching=true;swTime=t0;swPlay=playing;
+      pv.src=vsrc(nq.src);
+      try{pv.load()}catch(e){}
+      renderQbar();
+      try{window.toast?window.toast('已切换清晰度：'+(nq.label||nq.key)):0}catch(e){}
+    }
+    renderQbar();
     pv.poster=v.cov||'';
-    pv.src=vsrc(v.src);
+    pv.src=vsrc((qCur&&qCur.src)||v.src);
     try{pv.load()}catch(e){}
     var tg=document.getElementById('mineTag');
     mt.textContent=v.t||'无标题';
@@ -635,7 +691,8 @@ body.share-open{overflow:hidden}
       if(VIEWED)return;VIEWED=true;
       call('/video_view',{id:v.id}).then(function(j){if(j.ok){v.views=j.views;renderActs(v)}})['catch'](function(){});
     };
-    pv.onloadedmetadata=function(){
+    function initialSeek(){
+      if(initialSeeked)return;initialSeeked=true;
       try{
         var saved=Number(localStorage.getItem(PK+v.id)||0);
         var seek=startAt>0?startAt:saved;
@@ -644,15 +701,24 @@ body.share-open{overflow:hidden}
           if(startAt>0){try{window.toast?window.toast('已定位到 '+fmtT(startAt)):0}catch(e){}}
         }
       }catch(e){}
+    }
+    pv.onloadedmetadata=function(){
+      if(switching){
+        switching=false;
+        try{if(isFinite(pv.duration)&&pv.duration>0)pv.currentTime=Math.min(swTime,Math.max(0,pv.duration-0.25));else pv.currentTime=swTime}catch(e){}
+        if(swPlay){var pr=pv.play();if(pr&&pr.catch)pr.catch(function(){})}
+        return;
+      }
+      initialSeek();
     };
-    if(pv.readyState>=1){try{pv.onloadedmetadata()}catch(e){}}
+    if(pv.readyState>=1){try{initialSeek()}catch(e){}}
     var last=0;
     pv.ontimeupdate=function(){
       if(Date.now()-last<4000)return;last=Date.now();
       try{if(pv.duration)localStorage.setItem(PK+v.id,String(pv.currentTime||0))}catch(e){}
     };
     pv.onended=function(){if(an.checked)nextVideo()};
-    pv.onerror=function(){sub.textContent='// 播放失败 · 可能是不支持的编码'};
+    pv.onerror=function(){sub.textContent='// 播放失败 · 可尝试切换其他清晰度或重新上传'};
     an.checked=localStorage.getItem('wtz_autonext')==='1';
     an.onchange=function(){try{localStorage.setItem('wtz_autonext',an.checked?'1':'0')}catch(e){}};
     nx.onclick=nextVideo;
