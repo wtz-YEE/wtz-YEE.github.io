@@ -250,6 +250,141 @@ body.mob #pstat{font-size:9px;padding:3px 6px;bottom:30px}
  #top{gap:6px}
  #affb b{max-width:96px}
 }
+/* ---------- 角色选择页重做 ---------- */
+#cfg{grid-template-columns:minmax(270px,340px) 1fr;gap:14px}
+#cfgChar{padding:12px;gap:9px}
+#cfgChar .chead{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:2px dashed rgba(242,242,242,.35);padding-bottom:7px;flex-wrap:wrap}
+#cfgChar .chead h3{font-size:13px;letter-spacing:2px;color:#F2F2F2;font-family:'KaiTi','楷体','STKaiti',cursive}
+#cfgChar .chead small{font-size:10px;color:#B9C6DA}
+.cmini{border:1px solid rgba(242,242,242,.35);background:#2f2f2f;color:#EAF2FF;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer;line-height:1.4}
+.cmini:hover{background:#3B6FE0;border-color:#7DB6FF;color:#fff}
+.cfilters{display:flex;gap:4px;flex-wrap:wrap}
+.cfilter{border:1px solid #465064;background:#252b36;color:#C7D2E2;border-radius:20px;padding:2px 8px;font-size:10px;cursor:pointer;line-height:1.5}
+.cfilter:hover{border-color:#7DB6FF;color:#fff}
+.cfilter.on{background:#3B6FE0;border-color:#7DB6FF;color:#fff}
+.charwrap{display:flex;align-items:stretch;gap:6px;min-width:0}
+.charnav{width:26px;flex-shrink:0;border:1px solid #465064;background:#262d38;color:#DCE5F2;border-radius:7px;font-size:12px;cursor:pointer}
+.charnav:hover{background:#3B6FE0;border-color:#7DB6FF;color:#fff}
+#charCard{flex:1;min-width:0;text-align:left;border:1px solid #465064;border-left:4px solid var(--cc,#4D9FFF);border-radius:10px;padding:10px 11px;background:linear-gradient(180deg,#202633,#181d27);display:flex;flex-direction:column;gap:7px;min-height:0}
+.chTop{display:flex;align-items:center;gap:10px}
+.chAv{width:52px;height:52px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font:700 24px 'KaiTi','楷体','STKaiti',cursive;color:#101625;background:var(--cc,#4D9FFF);box-shadow:0 0 14px rgba(255,255,255,.12)}
+.chHeadTxt{min-width:0}
+.chName{font-size:20px;font-family:'KaiTi','楷体','STKaiti',cursive;color:#F2F2F2;line-height:1.15;text-shadow:0 0 6px rgba(255,255,255,.2)}
+.chJutsu{font-size:11px;color:#C7D2E8;margin-top:2px;line-height:1.4}
+.chTags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.chTag{font-size:10px;padding:1px 6px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#DCE5F2;line-height:1.5}
+.chTag.diff{color:#FFD84D;border-color:rgba(255,216,77,.35);background:rgba(255,216,77,.06)}
+.chTip{font-size:11px;color:#9ED8FF;background:rgba(77,159,255,.08);border-left:2px solid #4D9FFF;padding:5px 7px;border-radius:4px;line-height:1.5}
+.chSkills{display:flex;flex-direction:column;gap:5px}
+.chSkill{display:flex;gap:7px;align-items:flex-start;background:#1c222d;border:1px solid #384456;border-radius:6px;padding:5px 7px;min-width:0}
+.chSkill .num{width:17px;height:17px;border-radius:4px;background:var(--cc,#4D9FFF);color:#101625;font:700 10px/17px sans-serif;text-align:center;flex-shrink:0}
+.chSkill .sMain{min-width:0;flex:1}
+.chSkill .sname{font-size:12px;color:#F2F2F2;font-weight:600}
+.chSkill .sdesc{font-size:10px;color:#AFC2DC;line-height:1.45;margin-top:1px}
+.chSkill .smeta{font-size:9px;color:#C7D2E8;white-space:nowrap;flex-shrink:0;padding-top:2px}
+.chDomain{font-size:11px;color:#E8D0FF;background:rgba(196,77,255,.12);border:1px solid rgba(196,77,255,.35);border-radius:6px;padding:5px 8px;line-height:1.45}
+#charList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;max-height:168px;overflow-y:auto;padding-right:3px}
+.chItem{display:flex;align-items:center;gap:4px;border:1px solid #3a4558;background:#222833;color:#DCE5F2;border-radius:6px;padding:4px 5px;font-size:11px;cursor:pointer;text-align:left;min-width:0}
+.chItem i{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--cc);color:#111;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:10px;flex-shrink:0}
+.chItem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chItem.on{border-color:#fff;background:#34435f;box-shadow:0 0 0 1px var(--cc) inset}
+.chItem:hover{border-color:#7DB6FF}
+#charList::-webkit-scrollbar{width:5px}
+#charList::-webkit-scrollbar-thumb{background:#4a566b;border-radius:4px}
+body.mob #cfg{grid-template-columns:1fr}
+body.mob #charList{grid-template-columns:repeat(4,minmax(0,1fr));max-height:146px}
+
+/* ---------- 战斗内实时函数曲线 HUD ---------- */
+#fxHud{position:absolute;left:10px;top:10px;z-index:4;pointer-events:none;background:rgba(18,22,30,.88);border:1px solid rgba(242,242,242,.28);border-radius:9px;padding:7px 8px 6px;width:246px;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none}
+#fxHud.show{display:block}
+#fxHud .fhTop{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10px;color:#DCE5F2;margin-bottom:4px;white-space:nowrap}
+#fxHud .fhTop b{color:#EAF2FF;font-size:11px;flex-shrink:0}
+#fxHud .fhTop span{overflow:hidden;text-overflow:ellipsis;font-family:Consolas,monospace;color:#D8C6FF}
+#fxHudCv{display:block;width:100%;height:96px;border:1px solid rgba(242,242,242,.25);border-radius:5px;background:#F7F9FC}
+#fxHud .fhBot{display:flex;justify-content:space-between;gap:6px;font-size:10px;margin-top:4px;color:#CFE0F5;line-height:1.4;white-space:nowrap}
+#fxHud .fhBot #fhPar{color:#FFD84D;font-weight:600}
+#fxHud .fhBot #fhHint{color:#9FB4D0;overflow:hidden;text-overflow:ellipsis}
+#fxHud .fhAff{font-size:9px;color:#9FB4D0;margin-top:3px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mob #fxHud{width:174px;padding:5px 6px;left:6px;top:6px;transform:scale(.94);transform-origin:top left}
+body.mob #fxHudCv{height:74px}
+body.mob #fxHud .fhBot{font-size:9px}
+
+/* ---------- 函数编辑器弹窗 ---------- */
+.fxedbox{width:min(1080px,calc(100vw - 20px))}
+#fxEdBody{display:flex;flex-direction:column;gap:10px}
+.fedTabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fedTab{border:1px dashed rgba(242,242,242,.5);background:#2E2E2E;color:#F2F2F2;border-radius:6px;padding:6px 15px;font-size:13px;cursor:pointer;font-family:'KaiTi','楷体',cursive;letter-spacing:1px}
+.fedTab:hover{border-color:#7DB6FF;color:#fff}
+.fedTab.on{background:#4D9FFF;border:1px solid #2A54B8;color:#101625;font-weight:700}
+.fedNote{font-size:11px;color:#AFC2DC;margin-left:auto}
+.fedRow{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#feIn{flex:1;min-width:190px;background:#111722;border:1px solid #45526b;border-radius:7px;color:#F2F2F2;font:14px Consolas,monospace;padding:8px 10px;letter-spacing:.3px}
+#feIn:focus{outline:none;border-color:#4D9FFF;box-shadow:0 0 0 2px rgba(77,159,255,.22)}
+.fedBtn{border:1px solid #4D9FFF;background:#25365C;color:#EAF2FF;border-radius:6px;padding:6px 11px;font-size:12px;cursor:pointer;line-height:1.4}
+.fedBtn:hover{background:#3B6FE0;color:#fff}
+.fedBtn.primary{border-color:#2A54B8;background:#3B6FE0;color:#fff}
+.fedBtn.ghost{border-color:rgba(242,242,242,.35);background:#2f2f2f;color:#DCE5F2}
+.fedBtn.ghost:hover{background:#444;color:#fff}
+.fedBtn.danger{border-color:#B84A4A;background:#4A2323;color:#FFD5D5}
+.fedBtn.danger:hover{background:#A23A3A}
+.fedBtn.on{background:#1E3A5F;border-color:#7DB6FF;color:#fff;box-shadow:0 0 0 1px rgba(125,182,255,.25) inset}
+.fedBtn:disabled{opacity:.4;cursor:not-allowed}
+#feStat{font-size:12px;line-height:1.5;min-height:18px;color:#B9C6DA}
+#feStat.err{color:#FF9A9A;font-weight:600}
+#feStat.ok{color:#8FE3B0}
+#feStat.warn{color:#FFB07A}
+#feCv{display:block;width:100%;height:226px;border:1px solid rgba(242,242,242,.3);border-radius:8px;background:#F7F9FC}
+.fedGrid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;align-items:start}
+.fedSec{background:#1A1F29;border:1px solid #3C4658;border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.fedSec h4{font-size:12px;color:#EAF2FF;letter-spacing:1px;font-weight:600;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
+.fedSec h4 small{font-weight:400;color:#AFC2DC;font-size:10px}
+.fedEmpty{font-size:11px;color:#AFC2DC;line-height:1.5}
+.fedPar{display:grid;grid-template-columns:30px minmax(60px,1fr) 52px 62px;gap:6px;align-items:center;font-size:12px;color:#DCE5F2}
+.fedPar b{font-family:Consolas,monospace;color:#FFD84D;font-size:14px}
+.fedPar input[type=range]{width:100%;accent-color:#4D9FFF;min-width:0}
+.fedPar .val{font-family:Consolas,monospace;text-align:right;color:#8FE3B0;font-size:12px;font-variant-numeric:tabular-nums}
+.fedPar .btns{display:flex;gap:3px;justify-content:flex-end}
+.fedPar .btns button{width:25px;height:24px;padding:0;font-size:13px;line-height:1}
+.fedTokens{display:flex;flex-wrap:wrap;gap:5px;max-height:132px;overflow-y:auto}
+.fedTok{border:1px dashed #51607a;background:#242c38;color:#EAF2FF;border-radius:6px;padding:4px 8px;font:12px Consolas,monospace;cursor:pointer}
+.fedTok:hover{border-color:#4D9FFF;background:#2a3d5d}
+.fedTok small{color:#8CC3FF;font-size:9px;margin-left:2px}
+.fedTok.base{border-style:solid;background:#1f3a2a;border-color:#2f7a52;color:#B7F3D0}
+.fedTok.base:hover{background:#26503a}
+.fedTplBtns{display:flex;flex-wrap:wrap;gap:5px}
+.fedTpl{border:1px solid #45546e;background:#242b37;color:#DCE5F2;border-radius:5px;padding:3px 7px;font:11px Consolas,monospace;cursor:pointer}
+.fedTpl:hover{border-color:#7DB6FF;background:#2a3a55}
+.fedTpl.lock{opacity:.42;cursor:not-allowed}
+.fedGeoTxt{font-size:10px;color:#AFC2DC;line-height:1.45}
+.fedFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px dashed rgba(242,242,242,.28);padding-top:10px}
+.fedMsg{font-size:12px;color:#FFB4B4;min-height:16px;flex:1;min-width:120px;line-height:1.45}
+.fedFootBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+body.mob .fxedbox{padding:11px}
+body.mob #feCv{height:168px}
+body.mob .fedPar{grid-template-columns:26px 1fr 46px 58px}
+@media(max-width:700px){
+ .fedGrid{grid-template-columns:1fr}
+ #cfg{grid-template-columns:1fr}
+}
+#lootFeed{position:absolute;right:12px;top:56px;z-index:7;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:260px}
+.lootToast{--lc:#2ECC71;font-size:11px;font-weight:600;letter-spacing:.3px;color:#EAF2FF;background:rgba(13,19,30,.92);border:1px solid rgba(120,140,170,.35);border-left:3px solid var(--lc);border-radius:6px;padding:4px 9px 4px 8px;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;animation:lootIn .22s cubic-bezier(.2,.9,.3,1.3);transition:opacity .34s,transform .34s}
+.lootToast.out{opacity:0;transform:translateX(14px)}
+@keyframes lootIn{from{opacity:0;transform:translateX(20px) scale(.94)}to{opacity:1;transform:none}}
+#fLv{display:inline-block}
+#fLv.pulse{animation:lvPulse .36s ease-out}
+@keyframes lvPulse{0%{transform:scale(1)}35%{transform:scale(1.45);color:#7DF9FF;text-shadow:0 0 10px #7DF9FF}100%{transform:scale(1);text-shadow:none}}
+body.mob #lootFeed{top:104px;right:6px;max-width:190px;gap:3px}
+body.mob .lootToast{font-size:9px;padding:3px 6px}
+/* 修正旧角色选择样式残留与顶部栏挤压 */
+#charPrev,#charNext{width:auto;height:auto;border:1px solid rgba(242,242,242,.35);background:#2f2f2f;color:#EAF2FF;font-size:11px;padding:4px 8px;border-radius:6px;letter-spacing:0;font-family:inherit}
+#charPrev:hover,#charNext:hover{background:#3B6FE0;border-color:#7DB6FF;color:#fff}
+#charSel{align-items:stretch;gap:0}
+.cmini{white-space:nowrap;flex-shrink:0}
+#fxHud{width:272px}
+@media(min-width:1000px){
+ #top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;zoom:.94}
+ #top::-webkit-scrollbar{display:none}
+}
 </style>
 </head>
 <body>
@@ -268,6 +403,7 @@ body.mob #pstat{font-size:9px;padding:3px 6px;bottom:30px}
   <div class="bar" id="affb" title="当前装备的函数词条"><span class="lb" style="background:#34D399">词</span><b id="affn">无</b></div>
   <button class="topbtn" id="guideBtn" type="button">? 指引</button>
   <button class="topbtn" id="colBtn" type="button">仓库</button>
+  <button class="topbtn" id="fxEditBtn" type="button" title="打开函数编辑器 (G)">函数编辑</button>
 </div>
 <div id="wrap">
   <canvas id="cv"></canvas>
@@ -290,8 +426,15 @@ body.mob #pstat{font-size:9px;padding:3px 6px;bottom:30px}
     </div>
   </div>
   <div id="msg"></div>
+  <div id="fxHud">
+    <div class="fhTop"><b id="fhTitle">主·弹丸</b><span id="fhExpr">x^2+1</span></div>
+    <canvas id="fxHudCv" width="260" height="120"></canvas>
+    <div class="fhBot"><span id="fhPar">θ = 0°</span><span id="fhHint">Q/E 选参数 · R/F 调值</span></div>
+    <div class="fhAff" id="fhAff"></div>
+  </div>
+  <div id="lootFeed"></div>
   <div id="pstat"></div>
-  <div id="hint">WASD 移动 · 左键 普攻 · 右键 发射函数 · 1/2/3 术式 · Q/E 参数 · R/F 调值 · V/C/B/N 调整函数 · 空格 领域 · Shift 闪避 · Esc 暂停</div>
+  <div id="hint">WASD 移动 · 左键 普攻 · 右键 发射函数 · 1/2/3 术式 · Q/E 参数 · R/F 调值 · V/C/B/N 几何 · G 函数编辑 · 空格 领域 · Shift 闪避 · Esc 暂停</div>
   <div id="ov">
     <div id="ovhead"></div>
     <div id="picks"></div>
@@ -332,8 +475,16 @@ body.mob #pstat{font-size:9px;padding:3px 6px;bottom:30px}
   </div>
 </div>
 
+<div id="fxEd" class="modal" role="dialog" aria-modal="true" aria-label="函数编辑器">
+  <div class="mbox fxedbox">
+    <div class="mhead"><h2 id="fxEdTitle">函数编辑</h2><button class="mclose" id="fxEdClose" type="button" aria-label="关闭">×</button></div>
+    <div id="fxEdBody"></div>
+  </div>
+</div>
+
 <script src="axs/data.js"></script>
 <script src="axs/ui.js"></script>
+<script src="axs/fxeditor.js"></script>
 <script src="axs/game.js"></script>
 </body>
 </html>
