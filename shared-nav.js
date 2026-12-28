@@ -12,8 +12,12 @@
   function LSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   function LDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
   function navApi(){
-    var v = String(LGet(K_API) || '').trim().replace(/\/+$/, '');
-    return /^https?:\/\//i.test(v) ? v : '';
+    var raw = String(LGet(K_API) || '').trim().split(/[\n,;]+/);
+    for(var i=0;i<raw.length;i++){
+      var v = String(raw[i] || '').trim().replace(/\/+$/, '');
+      if(/^https?:\/\//i.test(v)) return v;
+    }
+    return '';
   }
   function navUser(){
     try{ var s = JSON.parse(LGet(K_SESS) || 'null'); if(s && s.token && s.username) return s; }catch(e){}
@@ -221,6 +225,7 @@
               navSetUser({ username:j.username, is_admin:!!j.is_admin, token:j.token, pts:j.pts || 0, items:j.items || [] });
               toast('欢迎回来，' + j.username, true);
               renderLogin();
+              mask.classList.remove('on');
             } else {
               toast(j.msg || '登录失败', false);
               var h = document.getElementById('npLoginHint');
@@ -247,6 +252,10 @@
       }
     }
     renderLogin();
+    try{
+      window.addEventListener('gb-session-changed', renderLogin);
+      window.addEventListener('storage', function(e){ if(!e.key || e.key === K_SESS) renderLogin(); });
+    }catch(e){}
 
     /* API 地址兜底：本地无云端地址时从 CDN cloud.txt 拉取一次（raw 超时环境可用） */
     if(!navApi()){

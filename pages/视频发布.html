@@ -146,7 +146,7 @@ input:focus,textarea:focus{border-color:var(--teal)}
 <script src="../appearance.js?v=5"></script>
 </head>
 <body data-intro="video">
-<header>
+<header id="status">
   <span class="logo">ARCHIVE // UPLOAD</span>
   <nav>
     <a href="../index.html">◈ 主站</a>
@@ -346,12 +346,30 @@ input:focus,textarea:focus{border-color:var(--teal)}
     a.push({t:b.t,d:b.d,zn:b.zn,tg:b.tg,time:Date.now(),fn:b.fn,sz:b.sz,cov:b.cov});
     sv(a);mine(a);
   }
+  function openLogin(){
+    var mask=document.getElementById('navMask');
+    if(mask){mask.classList.add('on');var u=document.getElementById('npUser');if(u)setTimeout(function(){try{u.focus()}catch(e){}},60);return}
+    var btn=document.getElementById('navLoginBtn');if(btn)btn.click();
+  }
+  function clearSession(){
+    try{localStorage.removeItem('gb_session')}catch(e){}
+    try{window.dispatchEvent(new CustomEvent('gb-session-changed'))}catch(e){}
+  }
+  function loginLost(msg){
+    clearSession();
+    say('// '+(msg||'登录已失效')+' · 请在右上角登录后重试（表单已保留）',1);
+    openLogin();
+  }
   sb.onclick=function(){
     var b=body();
     if(!b.t){say('// 错误：标题不能为空',1);return}
     if(!bl){say('// 错误：请先选择并压缩视频',1);return}
     if(zs_<0){say('// 错误：请选择分区',1);return}
-    sb.disabled=true;say('// 正在上传压缩视频…');
+    if(!apiToken()){
+      say('// 请先登录后再投稿 · 已打开登录面板，登录后点此按钮重试',1);
+      openLogin();return;
+    }
+    sb.disabled=true;
     function fin(){
       sb.disabled=false;sb.textContent='上传并发布';
       t.value='';d.value='';tc.textContent='0 / 80';dc.textContent='0 / 1000';tg.innerHTML='';
@@ -364,20 +382,40 @@ input:focus,textarea:focus{border-color:var(--teal)}
     if(!cloud()){
       lok();say('// 无云端连接 · 已存本地草稿');fin();return;
     }
-    var fd=new FormData();
-    fd.append('file',bl,bln||'v.webm');
-    fd.append('token',apiToken());
-    fetch(apiBase()+'/video_up',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){
-      if(!j.ok){sb.disabled=false;sb.textContent='重试上传';say('// 上传失败：'+j.msg+' · 表单已保留，点击按钮重试',1);return}
-      b.src=j.src;
-      call('/video_add',b).then(function(j2){
-        if(j2.ok){say('// 已发布云端 #'+j2.id);fin()}
-        else{sb.disabled=false;sb.textContent='重试上传';say('// 发布失败：'+j2.msg+' · 表单已保留，点击按钮重试',1)}
-      }).catch(function(){sb.disabled=false;sb.textContent='重试上传';say('// 云端中断 · 压缩结果已保留，点击按钮重试',1)});
-    }).catch(function(){sb.disabled=false;sb.textContent='重试上传';say('// 上传失败（网络中断）· 压缩结果已保留，点击按钮重试',1)});
+    sb.disabled=true;say('// 正在验证登录状态…');
+    call('/token_state').then(function(r){
+      if(r && r.state && r.state!=='valid'){
+        sb.disabled=false;sb.textContent='上传并发布';
+        loginLost(r.state==='expired'?'登录已过期':'登录已失效');return;
+      }
+      doUp(b);
+    }).catch(function(){doUp(b)});
+    function doUp(b){
+      sb.disabled=true;say('// 正在上传压缩视频…');
+      var fd=new FormData();
+      fd.append('file',bl,bln||'v.webm');
+      fd.append('token',apiToken());
+      fetch(apiBase()+'/video_up',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){
+        if(!j.ok){
+          sb.disabled=false;sb.textContent='重试上传';
+          if(/请先登录|登录已失效|登录状态/.test(j.msg||'')){loginLost('登录已失效');return}
+          say('// 上传失败：'+j.msg+' · 表单已保留，点击按钮重试',1);return
+        }
+        b.src=j.src;
+        call('/video_add',b).then(function(j2){
+          if(j2.ok){say('// 已发布云端 #'+j2.id);fin()}
+          else{
+            sb.disabled=false;sb.textContent='重试上传';
+            if(/请先登录|登录已失效|登录状态/.test(j2.msg||'')){loginLost('登录已失效');return}
+            say('// 发布失败：'+j2.msg+' · 表单已保留，点击按钮重试',1)
+          }
+        }).catch(function(){sb.disabled=false;sb.textContent='重试上传';say('// 云端中断 · 压缩结果已保留，点击按钮重试',1)});
+      }).catch(function(){sb.disabled=false;sb.textContent='重试上传';say('// 上传失败（网络中断）· 压缩结果已保留，点击按钮重试',1)});
+    }
   };
 })();
 </script>
+<script src="../shared-nav.js?v=20261228"></script>
 <script src="../shared-ui.js"></script>
 <script src="../nav.js"></script>
 <script src="../intro.js"></script>
