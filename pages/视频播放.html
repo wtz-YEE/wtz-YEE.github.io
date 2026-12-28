@@ -34,6 +34,12 @@ header nav a{color:var(--ink3);text-decoration:none;font-family:Consolas,monospa
 header nav a:hover{color:var(--accent);border-color:var(--line2)}
 main{max-width:1080px;margin:0 auto;padding:40px 24px}
 h1{font-size:24px;letter-spacing:.16em;font-weight:600;margin:0 0 6px}
+.vtitle{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 6px}
+.vtitle h1{margin:0}
+.vpost-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:Consolas,monospace;font-size:12px;letter-spacing:.12em;color:var(--on-acc,#fff);background:var(--teal);border:1px solid var(--teal);padding:10px 17px;transition:.18s;white-space:nowrap}
+.vpost-btn:hover{background:#fff;color:var(--teal);box-shadow:0 0 16px var(--acc-a18,rgba(0,152,168,.18))}
+.empty a{color:var(--teal);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px;margin-left:4px}
+.empty a:hover{filter:brightness(.85)}
 h1 b{color:var(--gold)}
 .sub{color:var(--ink3);font-size:12px;letter-spacing:.06em;margin:0 0 30px}
 #player-box{display:none}
@@ -87,7 +93,7 @@ h1 b{color:var(--gold)}
 .gcard .gi .gm .u{color:var(--gold)}
 .gcard .gi .zn{margin-left:auto;font-size:10.5px;border:1px solid var(--line2);color:var(--ink3);padding:2px 8px}
 .empty{color:var(--ink3);font-size:12px;text-align:center;padding:60px 0;letter-spacing:.1em;border:1px dashed var(--line2)}
-@media(max-width:760px){main{padding:26px 14px}#grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media(max-width:760px){main{padding:26px 14px}#grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.vpost-btn{padding:8px 13px;font-size:11px}}
 
 /* ===== 视频库 · 白底 / 青字主题 ===== */
 :root{--bg:#fff;--panel:#fff;--line2:rgba(0,152,168,.22);--accent:var(--acc);--ink:#123B40;--ink3:#6B8E93;--gold:var(--acc2);--red:#C94A4A;--grn:#00897B;--teal:var(--acc);--teal2:var(--acc2);--soft:#F2FBFB}
@@ -248,7 +254,10 @@ body.share-open{overflow:hidden}
 </header>
 <main>
   <div id="list-view">
-    <h1>视频<b>库</b></h1>
+    <div class="vtitle">
+      <h1>视频<b>库</b></h1>
+      <a class="vpost-btn" href="视频发布.html">▲ 投稿视频</a>
+    </div>
     <p class="sub" id="sub">正在连接云端…</p>
     <section class="vhero" id="vhero" style="display:none"></section>
     <div class="vfilter">
@@ -542,14 +551,14 @@ body.share-open{overflow:hidden}
     sub.textContent='// '+ALL.length+' 条视频 · 当前显示 '+arr.length+' 条 · 点击卡片进入播放';
     renderHero(arr[0]);
     g.innerHTML='';
-    if(!arr.length){g.innerHTML='<div class="empty">'+(ALL.length?'// 没有匹配的视频':'// 暂无视频 · 去投稿页上传第一支')+'</div>';return}
+    if(!arr.length){g.innerHTML='<div class="empty">'+(ALL.length?'// 没有匹配的视频':'// 暂无视频 · <a href="视频发布.html">去投稿页上传第一支 →</a>')+'</div>';return}
     arr.slice(1).forEach(function(v){
       var c=document.createElement('div');c.className='gcard';
       c.innerHTML='<div class="ph">'+cover(v,false)+'</div><div class="gi"><b>'+esc(v.t||'无标题')+'</b><div class="gm"><span class="u">@'+esc(v.user||'匿名')+'</span><span>♥'+n((v.likes||[]).length)+'</span><span>▶'+n(v.views)+'</span><span class="zn">'+esc(v.zn||'')+'</span></div></div>';
       c.onclick=function(){location.href='视频播放.html?id='+encodeURIComponent(v.id)};
       g.appendChild(c);
     });
-    if(arr.length===1)g.innerHTML='<div class="empty">// 只有一条视频 · 去投稿页再传一支</div>';
+    if(arr.length===1)g.innerHTML='<div class="empty">// 只有一条视频 · <a href="视频发布.html">去投稿页再传一支 →</a></div>';
   }
   function bindFilters(){
     if(vq._bound)return;
