@@ -169,7 +169,7 @@ input:focus,textarea:focus{border-color:var(--teal)}
   <div class="wrap">
     <div class="left">
       <div class="panel">
-        <h2>视频文件 <span class="n">≤55MB 原片直传保留原声 · 大文件自动压缩</span></h2>
+        <h2>视频文件 <span class="n">自动适配云端带宽 · 高码率自动压缩保留原声</span></h2>
         <div class="up" id="up"><span class="ic">▶</span><span class="t">点击或拖拽上传视频</span><span class="s">mp4 / webm / mov · 压缩后上传云端</span></div>
         <input type="file" id="f" accept="video/*" hidden>
         <div class="finfo" id="finfo"></div>
@@ -288,25 +288,42 @@ input:focus,textarea:focus{border-color:var(--teal)}
   f.onchange=function(){if(f.files[0])pick(f.files[0])};
   function pick(x){
     if(x.type.indexOf('video')<0){fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">不是视频文件</span>';fi.classList.add('show');return}
-    var LIMIT=55*1024*1024;
-    pv.classList.remove('show');pv.removeAttribute('src');
-    if(x.size<=LIMIT&&/\.(mp4|webm)$/i.test(x.name||'')){
-      bl=x;bln=x.name;bar.classList.remove('show');
-      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span style="color:var(--teal)">原片直传（保留原声）</span>';
+    var LIMIT=55*1024*1024,MAXBPS=850000;
+    pv.classList.remove('show');pv.removeAttribute('src');bar.classList.remove('show');
+    function direct(){
+      bl=x;bln=x.name;
+      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span style="color:var(--teal)">已适配云端带宽 · 原片直传（保留原声）</span>';
       fi.classList.add('show');
       pv.src=URL.createObjectURL(x);pv.classList.add('show');
-      return;
     }
-    fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span class="warn">超过 55MB，压缩中（保留原声）…</span>';
-    fi.classList.add('show');bar.classList.add('show');
-    com(x,function(b,err){
-      bar.classList.remove('show');
-      if(err||!b){fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">'+esc(err||'压缩失败')+'</span> · <span id="retryCom" style="cursor:pointer;text-decoration:underline">点击重试压缩</span>';var rc=document.getElementById('retryCom');if(rc)rc.onclick=function(){pick(x)};return}
-      bl=b;bln=x.name;
-      var r=bl.size/x.size;
-      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB → 压 '+(bl.size/1048576).toFixed(1)+' MB · '+Math.round(r*100)+'%';
-      pv.src=URL.createObjectURL(bl);pv.classList.add('show');
-    },function(c,d){barin.style.width=Math.round(c/d*100)+'%'});
+    function compress(){
+      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span class="warn">压缩适配云端播放（保留原声）…</span>';
+      fi.classList.add('show');bar.classList.add('show');
+      com(x,function(b,err){
+        bar.classList.remove('show');
+        if(err||!b){fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">'+esc(err||'压缩失败')+'</span> · <span id="retryCom" style="cursor:pointer;text-decoration:underline">点击重试压缩</span>';var rc=document.getElementById('retryCom');if(rc)rc.onclick=function(){pick(x)};return}
+        bl=b;bln=x.name.replace(/\.[^.]+$/,'')+'.webm';
+        var r=bl.size/x.size;
+        fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB → 压 '+(bl.size/1048576).toFixed(1)+' MB · '+Math.round(r*100)+'%';
+        pv.src=URL.createObjectURL(bl);pv.classList.add('show');
+      },function(c,d){if(isFinite(d)&&d>0)barin.style.width=Math.round(Math.min(1,c/d)*100)+'%'});
+    }
+    if(!/\.(mp4|webm)$/i.test(x.name||'')||x.size>LIMIT){compress();return}
+    var probe=document.createElement('video'),u=URL.createObjectURL(x),done=false;
+    function finish(directOk){
+      if(done)return;done=true;
+      try{probe.removeAttribute('src');probe.load()}catch(e){}
+      try{URL.revokeObjectURL(u)}catch(e){}
+      if(directOk)direct();else compress();
+    }
+    probe.preload='metadata';probe.muted=true;probe.src=u;
+    probe.onloadedmetadata=function(){
+      var d=probe.duration;
+      var bps=(isFinite(d)&&d>0)?x.size*8/d:0;
+      finish(bps>0&&bps<=MAXBPS);
+    };
+    probe.onerror=function(){finish(false)};
+    setTimeout(function(){finish(false)},2500);
   }
   function com(x,cb,prg){
     var v=document.createElement('video');
@@ -345,7 +362,7 @@ input:focus,textarea:focus{border-color:var(--teal)}
         }
       }catch(e){}
       function mk(o){try{return new MediaRecorder(st,o)}catch(e){return null}}
-      var base={videoBitsPerSecond:1500000,audioBitsPerSecond:128000};
+      var base={videoBitsPerSecond:750000,audioBitsPerSecond:64000};
       m=mk(Object.assign({},base,{mimeType:'video/webm;codecs=vp9,opus'}));
       if(!m)m=mk(Object.assign({},base,{mimeType:'video/webm;codecs=vp8,opus'}));
       if(!m)m=mk(base);
