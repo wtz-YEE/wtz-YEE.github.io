@@ -85,7 +85,20 @@ textarea{resize:vertical;min-height:88px}
 @media(max-width:860px){.wrap{flex-direction:column}.left,.right{flex:1;width:100%}main{padding:28px 16px}}
 
 /* ===== 视频发布 · 白底 / 青字主题 ===== */
-:root{--bg:#fff;--panel:#fff;--line2:rgba(0,152,168,.22);--accent:var(--acc);--ink:#123B40;--ink3:#6B8E93;--gold:var(--acc2);--red:#C94A4A;--grn:#00897B;--teal:var(--acc);--teal2:var(--acc2);--soft:#F2FBFB}
+:root{
+  --bg:#fff;--bg2:#F7FCFC;--bg3:#EFF9FA;--bg0:#F7FCFC;--bg1:#EFF9FA;
+  --panel:#fff;--panel2:#F2FBFB;--panel3:#E7F7F8;
+  --line:rgba(0,152,168,.14);--line2:rgba(0,152,168,.22);
+  --ink:#123B40;--ink2:#3E676C;--ink3:#6B8E93;
+  --accent:#0098A8;--accent2:#00897B;--accent-soft:rgba(0,152,168,.10);
+  --acc:#0098A8;--acc2:#00897B;--acc-soft:rgba(0,152,168,.10);
+  --gold:#00897B;--gold2:#00897B;--gold-b:#00897B;--gold-dim:rgba(0,152,168,.10);
+  --teal:#0098A8;--teal2:#00897B;--teal-soft:rgba(0,152,168,.10);--soft:#F2FBFB;
+  --red:#C94A4A;--grn:#00897B;--ok:#00897B;--warn:#B86E00;--bad:#C94A4A;--on-acc:#fff;
+  --mono:Consolas,"Courier New",monospace;
+  --w02:rgba(0,152,168,.02);--w03:rgba(0,152,168,.03);--w04:rgba(0,152,168,.04);--w07:rgba(0,152,168,.07);--w08:rgba(0,152,168,.08);--w1:rgba(0,152,168,.10);--w14:rgba(0,152,168,.22);--w3:rgba(0,152,168,.30);--w4:rgba(0,152,168,.40);--w8:rgba(0,152,168,.80);--w94:rgba(255,255,255,.94);
+  --acc-a1:rgba(0,152,168,.10);--acc-a12:rgba(0,152,168,.12);--acc-a13:rgba(0,152,168,.13);--acc-a14:rgba(0,152,168,.14);--acc-a18:rgba(0,152,168,.18);--acc-a22:rgba(0,152,168,.22);--acc-a35:rgba(0,152,168,.35);
+}
 body{background:#fff;color:var(--ink)}
 body::after{display:none}
 header{background:var(--w94);border-bottom:1px solid var(--teal);backdrop-filter:blur(8px)}
@@ -142,8 +155,6 @@ input:focus,textarea:focus{border-color:var(--teal)}
 #gTst b{color:var(--teal)!important}
 </style>
 <link rel="stylesheet" href="../shared-ui.css">
-<link rel="stylesheet" href="../appearance.css?v=4">
-<script src="../appearance.js?v=5"></script>
 </head>
 <body data-intro="video">
 <header id="status">
@@ -158,7 +169,7 @@ input:focus,textarea:focus{border-color:var(--teal)}
   <div class="wrap">
     <div class="left">
       <div class="panel">
-        <h2>视频文件 <span class="n">自动压缩至 1280p · ~1.5Mbps</span></h2>
+        <h2>视频文件 <span class="n">≤55MB 原片直传保留原声 · 大文件自动压缩</span></h2>
         <div class="up" id="up"><span class="ic">▶</span><span class="t">点击或拖拽上传视频</span><span class="s">mp4 / webm / mov · 压缩后上传云端</span></div>
         <input type="file" id="f" accept="video/*" hidden>
         <div class="finfo" id="finfo"></div>
@@ -276,31 +287,73 @@ input:focus,textarea:focus{border-color:var(--teal)}
   up.addEventListener('drop',function(ev){var x=ev.dataTransfer.files[0];if(x)pick(x)});
   f.onchange=function(){if(f.files[0])pick(f.files[0])};
   function pick(x){
-    if(x.type.indexOf('video')<0){fi.innerHTML='<b>'+x.name+'</b> · <span class="warn">不是视频文件</span>';fi.classList.add('show');return}
-    fi.innerHTML='<b>'+x.name+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span class="warn">压缩中…</span>';
-    fi.classList.add('show');bar.classList.add('show');
+    if(x.type.indexOf('video')<0){fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">不是视频文件</span>';fi.classList.add('show');return}
+    var LIMIT=55*1024*1024;
     pv.classList.remove('show');pv.removeAttribute('src');
+    if(x.size<=LIMIT&&/\.(mp4|webm)$/i.test(x.name||'')){
+      bl=x;bln=x.name;bar.classList.remove('show');
+      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span style="color:var(--teal)">原片直传（保留原声）</span>';
+      fi.classList.add('show');
+      pv.src=URL.createObjectURL(x);pv.classList.add('show');
+      return;
+    }
+    fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB · <span class="warn">超过 55MB，压缩中（保留原声）…</span>';
+    fi.classList.add('show');bar.classList.add('show');
     com(x,function(b,err){
       bar.classList.remove('show');
-      if(err||!b){fi.innerHTML='<b>'+x.name+'</b> · <span class="warn">'+err+'</span>';return}
+      if(err||!b){fi.innerHTML='<b>'+esc(x.name)+'</b> · <span class="warn">'+esc(err||'压缩失败')+'</span> · <span id="retryCom" style="cursor:pointer;text-decoration:underline">点击重试压缩</span>';var rc=document.getElementById('retryCom');if(rc)rc.onclick=function(){pick(x)};return}
       bl=b;bln=x.name;
       var r=bl.size/x.size;
-      fi.innerHTML='<b>'+x.name+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB → 压 '+(bl.size/1048576).toFixed(1)+' MB · '+Math.round(r*100)+'%';
+      fi.innerHTML='<b>'+esc(x.name)+'</b> · 原 '+(x.size/1048576).toFixed(1)+' MB → 压 '+(bl.size/1048576).toFixed(1)+' MB · '+Math.round(r*100)+'%';
       pv.src=URL.createObjectURL(bl);pv.classList.add('show');
     },function(c,d){barin.style.width=Math.round(c/d*100)+'%'});
   }
   function com(x,cb,prg){
     var v=document.createElement('video');
-    v.src=URL.createObjectURL(x);v.muted=true;v.playsInline=true;
-    var go=false,ch=[],m,c,g;
+    var srcUrl=URL.createObjectURL(x);
+    v.src=srcUrl;v.playsInline=true;v.preload='auto';
+    var go=false,ch=[],m,c,g,st,ac=null,srcNode=null,destNode=null;
+    // 在用户选择文件的同一手势里创建并恢复 AudioContext，避免自动播放策略把音轨静音
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC){ac=new AC();try{ac.resume()['catch'](function(){})}catch(e){}}
+    }catch(e){ac=null}
+    function cleanup(){
+      go=false;
+      try{v.pause()}catch(e){}
+      try{if(srcNode)srcNode.disconnect()}catch(e){}
+      try{if(destNode)destNode.disconnect()}catch(e){}
+      try{if(st)st.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}
+      try{if(ac&&ac.state!=='closed'){var cp=ac.close();if(cp&&cp.catch)cp.catch(function(){})}}catch(e){}
+      try{URL.revokeObjectURL(srcUrl)}catch(e){}
+    }
     v.onloadedmetadata=function(){
-      var w=Math.min(v.videoWidth||1280,1280),h=Math.round((v.videoHeight||720)*w/(v.videoWidth||1280));
+      var vw=v.videoWidth||1280,vh=v.videoHeight||720;
+      var w=Math.min(vw,1280),h=Math.max(1,Math.round(vh*w/vw));
       c=document.createElement('canvas');c.width=w;c.height=h;
       g=c.getContext('2d');
-      var st=c.captureStream(30);
-      try{m=new MediaRecorder(st,{videoBitsPerSecond:1500000,mimeType:'video/webm;codecs=vp9'})}catch(e){try{m=new MediaRecorder(st,{videoBitsPerSecond:1500000})}catch(e2){cb(null,'浏览器不支持视频压缩');return}}
+      st=c.captureStream(30);
+      // 把原视频音轨接入压缩输出流（画面走 canvas，声音走 Web Audio）
+      try{
+        if(ac){
+          if(ac.state==='suspended'){try{ac.resume()}catch(e){}}
+          srcNode=ac.createMediaElementSource(v);
+          destNode=ac.createMediaStreamDestination();
+          srcNode.connect(destNode); // 只接到录制目标，不接扬声器
+          var ats=destNode.stream.getAudioTracks();
+          for(var i=0;i<ats.length;i++)st.addTrack(ats[i]);
+        }
+      }catch(e){}
+      function mk(o){try{return new MediaRecorder(st,o)}catch(e){return null}}
+      var base={videoBitsPerSecond:1500000,audioBitsPerSecond:128000};
+      m=mk(Object.assign({},base,{mimeType:'video/webm;codecs=vp9,opus'}));
+      if(!m)m=mk(Object.assign({},base,{mimeType:'video/webm;codecs=vp8,opus'}));
+      if(!m)m=mk(base);
+      if(!m){cleanup();cb(null,'浏览器不支持视频压缩');return}
+      var ended=false;
       m.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
-      m.onstop=function(){cb(new Blob(ch,{type:'video/webm'}))};
+      m.onerror=function(){if(ended)return;ended=true;cleanup();cb(null,'视频压缩失败')};
+      m.onstop=function(){if(ended)return;ended=true;var blob=new Blob(ch,{type:'video/webm'});cleanup();cb(blob)};
       m.start(500);go=true;
       (function dr(){
         if(!go)return;
@@ -308,10 +361,15 @@ input:focus,textarea:focus{border-color:var(--teal)}
         if(prg)prg(v.currentTime||0,v.duration||1);
         requestAnimationFrame(dr);
       })();
-      v.play()['catch'](function(){});
+      var pr=v.play();
+      if(pr&&pr['catch'])pr['catch'](function(){
+        if(ended)return;ended=true;
+        try{if(m&&m.state!=='inactive')m.stop()}catch(e){}
+        cleanup();cb(null,'浏览器阻止了带声音播放，请点击重试压缩');
+      });
     };
-    v.onended=function(){go=false;setTimeout(function(){try{m.stop()}catch(e){}},250)};
-    v.onerror=function(){cb(null,'视频解码失败')};
+    v.onended=function(){go=false;setTimeout(function(){try{if(m&&m.state!=='inactive')m.stop()}catch(e){}},250)};
+    v.onerror=function(){cleanup();cb(null,'视频解码失败')};
   }
   var cup=document.getElementById('cup'),cf=document.getElementById('cf'),cfi=document.getElementById('cfinfo'),pvi=document.getElementById('pvi');
   var cov='';

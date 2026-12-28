@@ -96,7 +96,20 @@ h1 b{color:var(--gold)}
 @media(max-width:760px){main{padding:26px 14px}#grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.vpost-btn{padding:8px 13px;font-size:11px}}
 
 /* ===== 视频库 · 白底 / 青字主题 ===== */
-:root{--bg:#fff;--panel:#fff;--line2:rgba(0,152,168,.22);--accent:var(--acc);--ink:#123B40;--ink3:#6B8E93;--gold:var(--acc2);--red:#C94A4A;--grn:#00897B;--teal:var(--acc);--teal2:var(--acc2);--soft:#F2FBFB}
+:root{
+  --bg:#fff;--bg2:#F7FCFC;--bg3:#EFF9FA;--bg0:#F7FCFC;--bg1:#EFF9FA;
+  --panel:#fff;--panel2:#F2FBFB;--panel3:#E7F7F8;
+  --line:rgba(0,152,168,.14);--line2:rgba(0,152,168,.22);
+  --ink:#123B40;--ink2:#3E676C;--ink3:#6B8E93;
+  --accent:#0098A8;--accent2:#00897B;--accent-soft:rgba(0,152,168,.10);
+  --acc:#0098A8;--acc2:#00897B;--acc-soft:rgba(0,152,168,.10);
+  --gold:#00897B;--gold2:#00897B;--gold-b:#00897B;--gold-dim:rgba(0,152,168,.10);
+  --teal:#0098A8;--teal2:#00897B;--teal-soft:rgba(0,152,168,.10);--soft:#F2FBFB;
+  --red:#C94A4A;--grn:#00897B;--ok:#00897B;--warn:#B86E00;--bad:#C94A4A;--on-acc:#fff;
+  --mono:Consolas,"Courier New",monospace;
+  --w02:rgba(0,152,168,.02);--w03:rgba(0,152,168,.03);--w04:rgba(0,152,168,.04);--w07:rgba(0,152,168,.07);--w08:rgba(0,152,168,.08);--w1:rgba(0,152,168,.10);--w14:rgba(0,152,168,.22);--w3:rgba(0,152,168,.30);--w4:rgba(0,152,168,.40);--w8:rgba(0,152,168,.80);--w94:rgba(255,255,255,.94);
+  --acc-a1:rgba(0,152,168,.10);--acc-a12:rgba(0,152,168,.12);--acc-a13:rgba(0,152,168,.13);--acc-a14:rgba(0,152,168,.14);--acc-a18:rgba(0,152,168,.18);--acc-a22:rgba(0,152,168,.22);--acc-a35:rgba(0,152,168,.35);
+}
 body{background:#fff;color:var(--ink)}
 body::after{display:none}
 header{background:var(--w94);border-bottom:1px solid var(--teal);backdrop-filter:blur(8px)}
@@ -241,8 +254,6 @@ body.share-open{overflow:hidden}
 }
 </style>
 <link rel="stylesheet" href="../shared-ui.css">
-<link rel="stylesheet" href="../appearance.css?v=4">
-<script src="../appearance.js?v=5"></script>
 </head>
 <body data-intro="video">
 <header>
