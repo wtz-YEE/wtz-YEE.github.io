@@ -97,9 +97,9 @@
 | 等级 | 解锁内容 | 获取方式 |
 |---|---|---|
 | 0 | 仅权限提升按钮 | 初始 |
-| 1 | 泰拉大典、莱茵生命终端 + 2 小游戏 | 问题：wtz 的年龄 → 13 |
-| 2 | 6 小游戏 | 问题：wtz 微信头像中的物品 → 扳手 |
-| 3 | 密钥小游戏与密码访问 | 问题：wtz 的 CN → 81A |
+| 1 | 泰拉大典、莱茵生命终端 + 2 小游戏 | 站内答题解锁（题目与答案不在 README 公开） |
+| 2 | 6 小游戏 | 站内答题解锁（题目与答案不在 README 公开） |
+| 3 | 密钥小游戏与密码访问 | 站内答题解锁（题目与答案不在 README 公开） |
 | 乱码 9999 | 无视所有锁定内容（界面变红） | 2048 彩蛋解锁（上下上下左右左右新游戏） |
 
 ## 本地运行
@@ -108,11 +108,11 @@
 # 1. 纯静态：直接双击 index.html 即可浏览（无云端功能）
 
 # 2. 完整功能（留言/论坛/私聊/诺玛 AI）：
-python D:\WTZ\prts\_cloud\guestbook_server.py
+python _cloud/guestbook_server.py
 #    页面自动读取 localStorage['gb_api_url'] 指向 http://127.0.0.1:8701
 
 # 3. 云端模式（多主机共享）：
-python D:\WTZ\prts\_cloud\start_services.py   # 启动 cpolar 隧道 + 留言服务，自动把地址写入 cloud.txt
+python _cloud/start_services.py   # 启动 cpolar 隧道 + 留言服务，自动把地址写入 cloud.txt
 ```
 
 **管理员账号**：由部署者在本地 `_cloud/users.json` 中配置；仓库 README 不公开任何密码。
