@@ -260,3 +260,22 @@
     }
   };
 })();
+/* ===== 全站跨年倒计时 / 字符烟花 · 自动加载 newyear.js ===== */
+(function(){
+  'use strict';
+  if(window.__WTZ_NEWYEAR_LOADER__) return;
+  window.__WTZ_NEWYEAR_LOADER__=1;
+  var self=document.currentScript;
+  var base='';
+  try{ if(self&&self.src) base=new URL('.',self.src).href; }catch(e){}
+  if(window.__WTZ_NEWYEAR__) return;
+  var s=document.createElement('script');
+  s.id='wtzNewYearScript';
+  s.async=true;
+  s.src=(base||'')+'newyear.js?v=2027';
+  s.onerror=function(){
+    s.onerror=null;
+    s.src='https://fastly.jsdelivr.net/gh/wtz-YEE/wtz-YEE.github.io@main/newyear.js?v=2027';
+  };
+  (document.head||document.documentElement).appendChild(s);
+})();
