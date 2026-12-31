@@ -336,6 +336,13 @@ var S={api:'',user:null,img:'',audio:'',video:'',poll:null,tags:[]};
 var K_API='gb_api_url',K_SESS='gb_session';
 function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
 function say(m,ok){$('say').textContent=m||'';$('say').style.color=ok?'#5ce08a':'';if(m)setTimeout(function(){var e=$('say');if(e.textContent===m)e.textContent=''},3000)}
+function sendProg(btn,label){
+  if(btn&&window.WTZLoader&&WTZLoader.send) return WTZLoader.send(btn,label);
+  if(btn){btn.disabled=true;btn.textContent=(label||'发送中')+'…';}
+  return null;
+}
+function sendProgDone(sp,btn,idle){ if(sp)sp.done(); else if(btn){btn.disabled=false;btn.textContent=idle;} }
+function sendProgFail(sp,btn,idle){ if(sp)sp.fail(); else if(btn){btn.disabled=false;btn.textContent=idle;} }
 function parseApis(raw){
   var out=[];
   String(raw||'').replace(/^\uFEFF/,'').split(/[\n,;]+/).forEach(function(x){
@@ -376,19 +383,20 @@ S.api=(S.apis&&S.apis[0])||'';
 try{ var sv=JSON.parse(localStorage.getItem(K_SESS)||'null'); if(sv&&sv.token&&sv.username) S.user=sv; }catch(e){}
 function autoCloud(){
   $('st').textContent='连接云端中…';
-  var em=$('empty');if(em){em.style.display='block';em.textContent='加载中…'}
+  var emLd=null;
+  var em=$('empty');if(em){em.style.display='block'; if(window.WTZLoader&&WTZLoader.inline) emLd=WTZLoader.inline(em,'加载中'); else em.textContent='加载中…'}
   var er=$('err');if(er)er.style.display='none';
   fetch('https://wtz-YEE.github.io/cloud.txt?t='+Date.now()).then(function(r){
     if(!r.ok) throw 0; return r.text();
   }).then(function(t){
     var apis=parseApis(t||'').filter(function(x){return x.indexOf('36c3116e')<0});
-    if(!apis.length) return;
+    if(!apis.length){ if(emLd) emLd.fail('未配置云端'); return; }
     S.apis=apis; S.api=apis[0];
     try{ localStorage.setItem(K_API,apis.join('\n')); }catch(e){}
     $('st').textContent='云端 · '+S.api.replace(/^https?:\/\//,'');
     applyAuth();
     loadPosts();
-  }).catch(function(){ $('st').textContent='云端不可达'; });
+  }).catch(function(){ $('st').textContent='云端不可达'; if(emLd) emLd.fail('云端不可达'); });
 }
 function applyAuth(){
   var on=!!S.user;
@@ -716,7 +724,10 @@ function send(){
   if(!t&&!S.img&&!S.audio&&!S.video&&!poll) return say('至少写点内容，或附带图片/音频/视频/投票',false);
   var anon=document.getElementById('anonChk')?document.getElementById('anonChk').checked:false;
   var capSel=document.getElementById('capSel');var cap=capSel?parseInt(capSel.value||'0')||0:0;
+  var sbtn=$('send');
+  var sp=sendProg(sbtn,'发布中');
   call('/post_add',{text:t,tags:S.tags,image:S.img,audio:S.audio,video:S.video,poll:poll,anon:anon,capsule:cap}).then(function(j){
+    sendProgDone(sp,sbtn,'发布');
     if(!j.ok) return say(j.msg||'发布失败',false);
     $('pt').value='';S.img='';S.audio='';S.video='';S.tags=[];S.poll=null;
     $('att').style.display='none';$('pf').value='';
@@ -729,7 +740,7 @@ function send(){
     var all=$('tags').querySelectorAll('.tag');all.forEach(function(x){x.classList.remove('on')});
     say('发布成功',true);
     loadPosts();
-  }).catch(function(e){ say('发布失败：'+ferr(e.message),false); });
+  }).catch(function(e){ sendProgFail(sp,sbtn,'发布'); say('发布失败：'+ferr(e.message),false); });
 }
 var POST_ALL=null;
 function sortPosts(ps){
@@ -824,11 +835,13 @@ return '<div class="citem"><div class="cmt">'+esc(c.time)+' · '+esc(c.shown||c.
 function loadPosts(){
   if(!S.api) return;
   var er=$('err');if(er)er.style.display='none';
-  var em=$('empty');if(em){em.style.display='block';em.textContent='加载中…'}
+  var emLd=null;
+  var em=$('empty');if(em){em.style.display='block'; if(window.WTZLoader&&WTZLoader.inline) emLd=WTZLoader.inline(em,'加载中'); else em.textContent='加载中…'}
   call('/post_get',{}).then(function(j){
-    if(!j.ok) return;
+    if(!j.ok){ if(emLd) emLd.fail('加载失败'); return; }
     render(j.list||[]);
   }).catch(function(e){
+    if(emLd) emLd.fail('加载失败');
     var er=$('err');er.style.display='block';er.textContent='加载失败 · '+ferr(e.message);
   });
 }
@@ -932,10 +945,12 @@ function bindList(){
       var v=inp?inp.value.trim():'';
       if(!v) return say('评论不能为空',false);
       var cano=document.querySelector('[data-cano="'+id+'"]');var anonV=cano?cano.checked:false;
+      var csp=sendProg(cs,'发送中');
       call('/comment_add',{pid:id,text:v,anon:anonV}).then(function(j){
+        sendProgDone(csp,cs,'发送');
         if(!j.ok) return say(j.msg||'评论失败',false);
         say('评论成功',true); loadPosts();
-      }).catch(function(e){ say('评论失败：'+ferr(e.message),false); });
+      }).catch(function(e){ sendProgFail(csp,cs,'发送'); say('评论失败：'+ferr(e.message),false); });
       return;
     }
     var im=t.closest('.bd img');

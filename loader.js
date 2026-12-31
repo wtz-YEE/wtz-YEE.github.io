@@ -20,8 +20,9 @@
   var domReady=false, winReady=false, finished=false, display=0;
   var timer=null, maxTimer=null, quietTimer=null;
   var netSeq=0, netPending={}, netStarted=0, netFinished=0;
-  // 这些是后台心跳/挂件轮询，不阻塞首屏内容进度
-  var NET_BG=/^\/(?:health|tfrag|tfrag_catch|frag_get)\/?$/i;
+  // 这些是后台心跳/挂件轮询，不阻塞首屏内容进度；
+  // 社区/论坛/留言/访客墙/评论等动态资源进度改由对应页面原“加载中”位置的局部进度条显示。
+  var NET_BG=/^\/(?:health|tfrag|tfrag_catch|frag_get|guests_new|visitors_get|visitors_detail|notify_get|37_list|post_get|video_cmt|changelog_get|score_top|rank|shop)\/?$/i;
   var SELECTOR='link[rel~="stylesheet"][href], link[rel~="preload"][href], script[src], img[src]:not([loading="lazy"])';
 
   function now(){return (window.performance&&performance.now)?performance.now():Date.now();}
@@ -248,6 +249,138 @@
     finish();
   },MAX_WAIT);
 
+  /* ---------- 资源区域内的局部加载进度条 ----------
+     用于动态资源（社区留言、论坛帖子、访客墙、评论等）原本显示“加载中…”的位置。
+     用法：var h=WTZLoader.inline(elOrId,'加载中'); 完成后调用 h.done()，
+     成功时通常由业务代码直接覆盖容器内容；失败可调用 h.fail('加载失败')。 */
+  function inlineStyle(){
+    if(document.getElementById('wtzInlineLdStyle')) return;
+    var st=document.createElement('style');
+    st.id='wtzInlineLdStyle';
+    st.textContent=
+      '.wtz-ip{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;vertical-align:middle;font:inherit;line-height:1.2;letter-spacing:.06em}'+
+      '.wtz-ip .wtz-ip-t{white-space:nowrap}'+
+      '.wtz-ip .wtz-ip-b{position:relative;display:inline-block;flex:0 1 112px;width:112px;min-width:56px;height:3px;overflow:hidden;background:var(--line,rgba(128,128,128,.3))}'+
+      '.wtz-ip .wtz-ip-b>i{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--accent,var(--acc,var(--teal,currentColor)));box-shadow:0 0 8px var(--accent,var(--acc,transparent));transition:width .16s ease-out}'+
+      '.wtz-ip .wtz-ip-p{font-variant-numeric:tabular-nums;opacity:.72;min-width:30px;text-align:right;font-size:.92em}'+
+      '.wtz-ip.wtz-ip-done .wtz-ip-b>i{opacity:.55}'+
+      '.wtz-ip.wtz-ip-fail .wtz-ip-t{opacity:.85}'+
+      '.wtz-send{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;vertical-align:middle;white-space:nowrap;line-height:1}'+
+      '.wtz-send .wtz-send-t{font:inherit;letter-spacing:inherit}'+
+      '.wtz-send .wtz-send-b{position:relative;display:inline-block;flex:0 0 54px;width:54px;height:3px;overflow:hidden;background:rgba(128,128,128,.38)}'+
+      '.wtz-send .wtz-send-b>i{display:block;height:100%;width:0%;background:currentColor;transition:width .16s ease-out}'+
+      '.wtz-send .wtz-send-p{font:inherit;font-size:.86em;opacity:.76;min-width:27px;text-align:right;font-variant-numeric:tabular-nums}'+
+      '@media(prefers-reduced-motion:reduce){.wtz-ip .wtz-ip-b>i,.wtz-send .wtz-send-b>i{transition:none}}';
+    (document.head||document.documentElement).appendChild(st);
+  }
+  function inlineStart(target,label){
+    var host=(typeof target==='string')?document.getElementById(target):target;
+    if(!host) return {el:null,update:function(){},done:function(){},fail:function(){}};
+    inlineStyle();
+    var wrap=document.createElement('span');
+    wrap.className='wtz-ip';
+    wrap.setAttribute('role','progressbar');
+    wrap.setAttribute('aria-valuemin','0');
+    wrap.setAttribute('aria-valuemax','100');
+    wrap.setAttribute('aria-valuenow','4');
+    var tl=document.createElement('span'); tl.className='wtz-ip-t'; tl.textContent=label||'加载中';
+    var bb=document.createElement('span'); bb.className='wtz-ip-b'; bb.setAttribute('aria-hidden','true');
+    var fi=document.createElement('i');
+    var pc=document.createElement('span'); pc.className='wtz-ip-p'; pc.textContent='4%';
+    bb.appendChild(fi); wrap.appendChild(tl); wrap.appendChild(bb); wrap.appendChild(pc);
+    try{ host.innerHTML=''; }catch(e){}
+    host.appendChild(wrap);
+    var val=4, done=false, timer=null;
+    function paint(v){
+      v=Math.max(0,Math.min(100,v));
+      fi.style.width=v.toFixed(1)+'%';
+      pc.textContent=Math.round(v)+'%';
+      wrap.setAttribute('aria-valuenow',String(Math.round(v)));
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;} }
+    function step(){
+      if(done) return;
+      if(!document.documentElement.contains(wrap)){ stop(); return; }
+      val=Math.min(90,val+Math.max(0.7,(90-val)*0.055));
+      paint(val);
+    }
+    paint(4);
+    timer=setInterval(step,90);
+    return {
+      el:wrap,
+      update:function(v){ if(done) return; val=Math.max(val,Math.min(96,Number(v)||0)); paint(val); },
+      done:function(){
+        if(done) return; done=true; stop(); paint(100);
+        wrap.classList.add('wtz-ip-done');
+      },
+      fail:function(txt){
+        if(done) return; done=true; stop();
+        wrap.className='wtz-ip wtz-ip-fail';
+        wrap.removeAttribute('role');
+        try{ wrap.innerHTML=''; wrap.appendChild(tl); tl.textContent=txt||'加载失败'; }catch(e){}
+      }
+    };
+  }
+
+  function sendStart(btn,label){
+    if(!btn) return {el:null,update:function(){},done:function(){},fail:function(){}};
+    if(btn.__wtzSending) return {el:null,update:function(){},done:function(){},fail:function(){}};
+    inlineStyle();
+    btn.__wtzSending=true;
+    var origHTML=btn.innerHTML, origDisabled=!!btn.disabled, origMinW=btn.style.minWidth;
+    var rect=null;
+    try{ rect=btn.getBoundingClientRect(); }catch(e){}
+    btn.disabled=true;
+    var wrap=document.createElement('span');
+    wrap.className='wtz-send';
+    wrap.setAttribute('role','progressbar');
+    wrap.setAttribute('aria-valuemin','0');
+    wrap.setAttribute('aria-valuemax','100');
+    wrap.setAttribute('aria-valuenow','5');
+    var tl=document.createElement('span'); tl.className='wtz-send-t'; tl.textContent=label||'发送中';
+    var bb=document.createElement('span'); bb.className='wtz-send-b'; bb.setAttribute('aria-hidden','true');
+    var fi=document.createElement('i');
+    var pc=document.createElement('span'); pc.className='wtz-send-p'; pc.textContent='5%';
+    bb.appendChild(fi); wrap.appendChild(tl); wrap.appendChild(bb); wrap.appendChild(pc);
+    btn.innerHTML=''; btn.appendChild(wrap);
+    if(rect&&rect.width>0) btn.style.minWidth=Math.max(Math.min(rect.width,240),104)+'px';
+    var val=5, done=false, timer=null;
+    function paint(v){
+      v=Math.max(0,Math.min(100,v));
+      fi.style.width=v.toFixed(1)+'%';
+      pc.textContent=Math.round(v)+'%';
+      wrap.setAttribute('aria-valuenow',String(Math.round(v)));
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;} }
+    function step(){
+      if(done) return;
+      if(!document.documentElement.contains(btn)){ stop(); return; }
+      val=Math.min(92,val+Math.max(0.7,(92-val)*0.06));
+      paint(val);
+    }
+    paint(5);
+    timer=setInterval(step,90);
+    function restore(){
+      if(!btn) return;
+      btn.__wtzSending=false;
+      stop();
+      try{ btn.innerHTML=origHTML; }catch(e){}
+      try{ btn.disabled=origDisabled; }catch(e){}
+      try{ btn.style.minWidth=origMinW||''; }catch(e){}
+    }
+    return {
+      el:wrap,
+      update:function(v){ if(done) return; val=Math.max(val,Math.min(98,Number(v)||0)); paint(val); },
+      done:function(){
+        if(done) return; done=true; stop(); paint(100);
+        setTimeout(restore,180);
+      },
+      fail:function(){
+        if(done) return; done=true; restore();
+      }
+    };
+  }
+
   // 可选：给页面里非 fetch/XHR 的自定义异步加载使用
   window.WTZLoader={
     active:function(){return !finished;},
@@ -257,7 +390,9 @@
       if(p&&typeof p.then==='function') p.then(end,function(){end();});
       else end();
       return p;
-    }
+    },
+    inline:inlineStart,
+    send:sendStart
   };
 })();
 /* ===== 全站跨年倒计时 / 字符烟花 · 自动加载 newyear.js ===== */

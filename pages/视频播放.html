@@ -496,7 +496,12 @@ body.share-open{overflow:hidden}
   function loadCmt(v){
     var ul=document.getElementById('cmtList');
     if(!v.cmts){
-      ul.innerHTML='<li class="empty">加载中…</li>';
+      if(window.WTZLoader&&WTZLoader.inline){
+        ul.innerHTML='<li class="empty"></li>';
+        WTZLoader.inline(ul.firstChild,'加载中');
+      }else{
+        ul.innerHTML='<li class="empty">加载中…</li>';
+      }
       call('/video_cmt',{id:v.id}).then(function(j){
         if(j.ok){v.cmts=j.cmts||[];loadCmt(v)}else ul.innerHTML='<li class="empty">// 加载失败</li>';
       }).catch(function(){ul.innerHTML='<li class="empty">// 云端中断</li>'});
@@ -729,12 +734,16 @@ body.share-open{overflow:hidden}
       var c=cin.value.trim();
       if(!c)return;
       if(!apiToken()){try{window.toast?window.toast('请先登录'):alert('请先登录')}catch(e){}return}
-      cs.disabled=true;
+      var csp=(window.WTZLoader&&WTZLoader.send)?WTZLoader.send(cs,'发送中'):null;
+      if(!csp){cs.disabled=true;cs.textContent='发送中…';}
       call('/video_cmt_add',{id:v.id,c:c}).then(function(j){
-        cs.disabled=false;
+        if(csp)csp.done(); else {cs.disabled=false;cs.textContent='发表';}
         if(j.ok){v.cmts=j.cmts;cin.value='';loadCmt(v);renderActs(v)}
         else{try{window.toast?window.toast(j.msg):alert(j.msg)}catch(e){}}
-      }).catch(function(){cs.disabled=false;try{window.toast?window.toast('云端中断'):alert('云端中断')}catch(e){}});
+      }).catch(function(){
+        if(csp)csp.fail(); else {cs.disabled=false;cs.textContent='发表';}
+        try{window.toast?window.toast('云端中断'):alert('云端中断')}catch(e){}
+      });
     };
   }
   function run(list){

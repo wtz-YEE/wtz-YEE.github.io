@@ -85,7 +85,7 @@ a{color:var(--ink);text-decoration:none}
   }
   function render(){
     var el=$('list'),tot=$('btot');
-    if(!fl){el.innerHTML='<div class="err">云端未连接 · 请检查云端服务</div>';return}
+    if(!fl){ if(tot) tot.textContent='加载失败'; el.innerHTML='<div class="err">云端未连接 · 请检查云端服务</div>';return}
     if(mode===0){
       tot.textContent='累计 '+fl.visits+' 次 · 今日 '+fl.today+' · 访客 '+((fl.list||[]).length)+' 人';
       var arr=(fl.list||[]).slice();
@@ -111,6 +111,11 @@ a{color:var(--ink);text-decoration:none}
   for(var i=0;i<tabs.length;i++)tabs[i].addEventListener('click',function(){mode=this.getAttribute('data-m')==='1'?1:0;for(var j=0;j<tabs.length;j++)tabs[j].classList.toggle('on',tabs[j]===this);render()});
   $('rf').addEventListener('click',function(){boot()});
   function boot(){
+    var bt=$('btot');
+    if(bt){
+      if(window.WTZLoader&&WTZLoader.inline) WTZLoader.inline(bt,'加载中');
+      else bt.textContent='加载中…';
+    }
     var saved='';try{saved=localStorage.getItem('gb_api_url')||''}catch(e){}
     var s=(saved||'').replace(/^\uFEFF/,'').split(/[\n,;]+/).filter(function(x){var v=String(x||'').trim().replace(/\/+$/,'');return /^https?:\/\//i.test(v)&&v.indexOf('36c3116e')<0});
     if(!s.length){status('读取云端地址…');fresh().then(function(a){

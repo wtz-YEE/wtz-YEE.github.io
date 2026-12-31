@@ -376,7 +376,15 @@ function postHTML(p,u){
 function renderList(){
   var box=$('dbList'),cnt=$('dbCount');if(!box)return;
   var u=me();
-  if(state.loading){box.innerHTML='<div class="db-empty">正在读取论战档案…</div>';if(cnt)cnt.textContent='读取中…';return}
+  if(state.loading){
+    if(window.WTZLoader&&WTZLoader.inline){
+      box.innerHTML='<div class="db-empty" id="dbLoading"></div>';
+      WTZLoader.inline(document.getElementById('dbLoading'),'正在读取论战档案');
+    }else{
+      box.innerHTML='<div class="db-empty">正在读取论战档案…</div>';
+    }
+    if(cnt)cnt.textContent='读取中…';return
+  }
   if(!state.posts.length){box.innerHTML='<div class="db-empty">还没有论战。登录后发起第一场。</div>';if(cnt)cnt.textContent='0 帖';return}
   var active=[],history=[];
   state.posts.forEach(function(p){
@@ -499,14 +507,16 @@ function publish(e){
   if(!u){say('请先登录再发起论战',false);return}
   var c=$('dbChar').value.trim(),t=$('dbTarget').value.trim(),b=$('dbBody').value.trim();
   if(!c||!t){say('角色和挑战目标都要填',false);return}
-  var btn=$('dbPublish');btn.disabled=true;btn.textContent='发布中…';
+  var btn=$('dbPublish');
+  var sp=(window.WTZLoader&&WTZLoader.send)?WTZLoader.send(btn,'发布中'):null;
+  if(!sp){btn.disabled=true;btn.textContent='发布中…';}
   callApi('/debate_add',{char:c,target:t,body:b,card:state.card||'',code:state.code||'',arc:state.arc||''}).then(function(j){
-    btn.disabled=false;btn.textContent='发布论战';
+    if(sp)sp.done(); else {btn.disabled=false;btn.textContent='发布论战';}
     if(!j.ok){say(j.msg||'发布失败',false);return}
     $('dbChar').value='';$('dbTarget').value='';$('dbBody').value='';state.card='';state.code='';state.arc='';
     say(j.msg||'论战已发布',true);load();
   }).catch(function(err){
-    btn.disabled=false;btn.textContent='发布论战';
+    if(sp)sp.fail(); else {btn.disabled=false;btn.textContent='发布论战';}
     say('发布失败：'+errText(err),false);
   });
 }
@@ -520,9 +530,10 @@ function reply(pid,btn){
   var text=input?input.value.trim():'',char=charInput?charInput.value.trim():'';
   if(!char){say('先填写你的角色名',false);return}
   if(!text){say('先写点言论',false);return}
-  btn.disabled=true;btn.textContent='发送中…';
+  var sp=(window.WTZLoader&&WTZLoader.send)?WTZLoader.send(btn,'发送中'):null;
+  if(!sp){btn.disabled=true;btn.textContent='发送中…';}
   callApi('/debate_arg',{pid:pid,text:text,char:char}).then(function(j){
-    btn.disabled=false;btn.textContent=idle;
+    if(sp)sp.done(); else {btn.disabled=false;btn.textContent=idle;}
     if(!j.ok){say(j.msg||'发言失败',false);return}
     if(input)input.value='';
     if(charInput)charInput.value='';
@@ -530,7 +541,7 @@ function reply(pid,btn){
     load();
     runAI(pid,j.id);
   }).catch(function(err){
-    btn.disabled=false;btn.textContent=idle;
+    if(sp)sp.fail(); else {btn.disabled=false;btn.textContent=idle;}
     say('发言失败：'+errText(err),false);
   });
 }

@@ -34,6 +34,19 @@ function rid(){ return Math.random().toString(36).slice(2,10)+Date.now().toStrin
 function on(id,ev,fn){ var el=$(id); if(el) el.addEventListener(ev,fn); }
 function txt(id,val){ var el=$(id); if(el) el.textContent=val; }
 function show(id,disp){ var el=$(id); if(el) el.style.display=disp; }
+function sendProg(btn,label){
+  if(btn&&window.WTZLoader&&WTZLoader.send) return WTZLoader.send(btn,label);
+  if(btn){ btn.disabled=true; btn.textContent=(label||'发送中')+'…'; }
+  return null;
+}
+function sendProgDone(h,btn,idle){
+  if(h) h.done();
+  else if(btn){ btn.disabled=false; btn.textContent=idle; }
+}
+function sendProgFail(h,btn,idle){
+  if(h) h.fail();
+  else if(btn){ btn.disabled=false; btn.textContent=idle; }
+}
 
 var TOAST_T=null;
 function toast(msg,sub){
@@ -855,7 +868,10 @@ function loadGuestBook(){
   if(cache&&cache.list&&cache.list.length){
     renderGuests(cache.list);
   }else if(lb){
-    lb.innerHTML='<div class="gb-empty">正在加载留言…</div>';
+    if(window.WTZLoader&&WTZLoader.inline){
+      lb.innerHTML='<div class="gb-empty"></div>';
+      WTZLoader.inline(lb.firstChild,'正在加载留言');
+    }else lb.innerHTML='<div class="gb-empty">正在加载留言…</div>';
   }
   return call('/guests_new',{since:cache?Math.max(0,cache.maxId||0):0},'GET').then(function(j){
     if(!j||!j.ok){ throw new Error((j&&j.msg)||'留言加载失败'); }
@@ -1012,9 +1028,9 @@ function submitGuestBook(){
   var oldInfo=S.replyToInfo;
   if(oldReply) body.reply_to=oldReply;
   var btn=$('gb_submit');
-  if(btn){ btn.disabled=true; btn.textContent='发送中…'; }
+  var sp=sendProg(btn,'发送中');
   return call('/guest_add',body).then(function(j){
-    if(btn){ btn.disabled=false; btn.textContent='发留言'; }
+    sendProgDone(sp,btn,'发留言');
     if(!j.ok){
       say(j.msg||'提交失败',false);
       if(oldReply&&/不存在|已删除/.test(String(j.msg||''))){
@@ -1044,7 +1060,7 @@ function submitGuestBook(){
     say(oldReply?('回复发送成功'+(oldInfo&&oldInfo.name?(' · @'+oldInfo.name):'')):'留言发送成功',true);
     setTimeout(loadGuestBook,2600);
   }).catch(function(e){
-    if(btn){ btn.disabled=false; btn.textContent='发留言'; }
+    sendProgFail(sp,btn,'发留言');
     say('提交失败：'+ferr(e.message),false);
   });
 }
@@ -1089,14 +1105,16 @@ function hitCloud(){
 function wallLoad(){
   var t=$('wall_tot'),el=$('wall_list');
   if(!localStorage.getItem(K_API)){ txt('wall_tot','本地模式 · 无访客数据'); return; }
+  if(window.WTZLoader&&WTZLoader.inline) WTZLoader.inline(t,'加载中');
+  else if(t) t.textContent='加载中…';
   call('/visitors_get',{}).then(function(j){
-    if(!j||!j.ok) return;
+    if(!j||!j.ok){ if(t) t.textContent='访客墙加载失败'; return; }
     if(t) t.textContent='累计 '+j.visits+' 次 · 今日 '+j.today+' · 访客 '+((j.list)||[]).length+' 人';
     if(!el) return;
     el.innerHTML=(j.list||[]).slice(0,8).map(function(x){
       return '<span class="wall-it" title="'+esc(x.name)+' 访问 '+x.n+' 次">'+esc(String(x.name||'').slice(0,5))+'<i>×'+x.n+'</i></span>';
     }).join('')||'<span style="color:var(--ink3);font-size:10.5px">暂无访客</span>';
-  }).catch(function(){});
+  }).catch(function(){ if(t) t.textContent='访客墙加载失败'; });
 }
 
 /* ---------- 签到 ---------- */
@@ -1240,7 +1258,10 @@ function pmSend(){
   if(!msg&&!img) return say('消息不能为空',false);
   var body={to:to,msg:msg};
   if(img) body.img=img;
+  var btn=$('pm_send_btn');
+  var sp=sendProg(btn,'发送中');
   return call('/pm_send',body).then(function(j){
+    sendProgDone(sp,btn,'发送');
     if(!j.ok) return say(j.msg||'发送失败',false);
     $('pm_msg').value=''; clearPmImg();
     say('发送成功',true);
@@ -1253,7 +1274,7 @@ function pmSend(){
     renderThread(S.thread);
     setTimeout(pmRefreshThread,2600);
     pmRefreshConversations();
-  }).catch(function(e){ say('发送失败：'+ferr(e.message),false); });
+  }).catch(function(e){ sendProgFail(sp,btn,'发送'); say('发送失败：'+ferr(e.message),false); });
 }
 function clearPmImg(){
   S.pmImg='';
@@ -1279,6 +1300,10 @@ function ntRefresh(){
   if(!b) return Promise.resolve();
   if(!S.user){ b.style.display='none'; return Promise.resolve(); }
   b.style.display='';
+  var ls0=$('ntList'), ntLd=null;
+  if(ls0&&(!ls0.innerText||ls0.innerText.replace(/\s/g,'')==='加载中…')){
+    if(window.WTZLoader&&WTZLoader.inline) ntLd=WTZLoader.inline(ls0,'加载中');
+  }
   return call('/notify_get',{}).then(function(j){
     var un=(j&&j.unread)||0;
     if(d){
@@ -1310,7 +1335,9 @@ function ntRefresh(){
       }).join('');
     }
     try{ ntPush(arr); }catch(e){}
-  }).catch(function(){});
+  }).catch(function(){
+    if(ntLd){ if(ntLd.el&&ntLd.el.parentNode) ntLd.fail('通知加载失败'); }
+  });
 }
 function ntPush(arr){
   if(!arr||!arr.length) return;
@@ -1442,7 +1469,10 @@ function openRank(by){
   var m=$('rankMask');if(m)m.classList.add('on');
   rkTabs();
   var bd=$('rankBody');if(!bd)return;
-  bd.innerHTML='<div class="rk-empty">载入中…</div>';
+  if(window.WTZLoader&&WTZLoader.inline){
+    bd.innerHTML='<div class="rk-empty"></div>';
+    WTZLoader.inline(bd.firstChild,'载入中');
+  }else bd.innerHTML='<div class="rk-empty">载入中…</div>';
   call('/rank',{by:_rkBy,limit:10}).then(function(j){
     if(!j||!j.ok){bd.innerHTML='<div class="rk-empty">排行榜加载失败</div>';return}
     var l=j.list||[];
@@ -1479,7 +1509,13 @@ function shopRender(){
   var bd=$('shopBody');if(!bd)return;
   var pts=$('shopPts');
   if(pts)pts.textContent=(S.user?(+S.user.pts||0):0)+' 积分';
-  if(!_shopCat){bd.innerHTML='<div class="rk-empty">载入中…</div>';return}
+  if(!_shopCat){
+    if(window.WTZLoader&&WTZLoader.inline){
+      bd.innerHTML='<div class="rk-empty"></div>';
+      WTZLoader.inline(bd.firstChild,'载入中');
+    }else bd.innerHTML='<div class="rk-empty">载入中…</div>';
+    return;
+  }
   var t=$('shopTabs');
   if(t)t.innerHTML=[['title','称号'],['frame','头像框'],['weapon','武器'],['mat','材料']].map(function(x){
     return '<div class="th-card rt'+(_shopKind===x[0]?' on':'')+'" data-sk="'+x[0]+'"><div class="tn">'+x[1]+'</div></div>';}).join('');
@@ -1549,7 +1585,10 @@ function voteRender(){
 function loadVoteList(){
   var st=$('voteStat');
   if(!S.api){voteRender();return}
-  if(st)st.textContent='加载中…';
+  if(st){
+    if(window.WTZLoader&&WTZLoader.inline) WTZLoader.inline(st,'加载中');
+    else st.textContent='加载中…';
+  }
   call('/37_list',{},'GET').then(function(j){
     if(!j||!j.ok){if(st)st.textContent='加载失败';return}
     VOTE37.items=j.list||[];
@@ -1595,9 +1634,10 @@ function voteSubmit(){
   if(!VOTE37.img)return toast('请先选择图片',false);
   var title=$('voteTitle'),desc=$('voteDesc'),sayEl=$('voteSay');
   if(!title||!title.value.trim())return toast('请填写标题',false);
-  var btn=$('voteSubmit');if(btn){btn.disabled=true;btn.textContent='提交中…'}
+  var btn=$('voteSubmit');
+  var sp=sendProg(btn,'提交中');
   call('/37_submit',{title:title.value.trim(),desc:desc?desc.value.trim():'',img:VOTE37.img}).then(function(j){
-    if(btn){btn.disabled=false;btn.textContent='提交投稿'}
+    sendProgDone(sp,btn,'提交投稿');
     if(!j||!j.ok){
       if(sayEl){sayEl.className='gb-say bad';sayEl.textContent=(j&&j.msg)||'投稿失败'}
       return;
@@ -1609,7 +1649,7 @@ function voteSubmit(){
     if(sayEl){sayEl.className='gb-say ok';sayEl.textContent='投稿成功，已进入投票榜'}
     loadVoteList();
   }).catch(function(){
-    if(btn){btn.disabled=false;btn.textContent='提交投稿'}
+    sendProgFail(sp,btn,'提交投稿');
     if(sayEl){sayEl.className='gb-say bad';sayEl.textContent='服务不可达'}
   });
 }
